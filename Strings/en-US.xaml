@@ -78,6 +78,7 @@
     <sys:String x:Key="Str_Done_Title">Done</sys:String>
     <sys:String x:Key="Str_Done_All">Everything you picked is installed.</sys:String>
     <sys:String x:Key="Str_Done_Some">Some of it wasn't installed. The reason is beside each one.</sys:String>
+    <sys:String x:Key="Str_Done_None">Nothing was installed. The reason is beside each app.</sys:String>
     <sys:String x:Key="Str_Done_Restart">Restart Windows to finish installing .NET 10.</sys:String>
 
     <!-- What a row says about its app while it is worked on. {0} and {1} are megabytes, in the texts that start with Done the version. -->

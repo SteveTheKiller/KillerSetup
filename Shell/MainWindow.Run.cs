@@ -64,7 +64,8 @@ public partial class MainWindow
 
     private static string Outcome(InstallRun run)
     {
-        string text = LocaleManager.Loc(run.Steps.All(step => step.State == StepState.Done) ? "Str_Done_All" : "Str_Done_Some");
+        int done = run.Steps.Count(step => step.State == StepState.Done);
+        string text = LocaleManager.Loc(done == run.Steps.Count ? "Str_Done_All" : done > 0 ? "Str_Done_Some" : "Str_Done_None");
         return run.NeedsRestart ? text + " " + LocaleManager.Loc("Str_Done_Restart") : text;
     }
 
