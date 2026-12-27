@@ -17,7 +17,7 @@ namespace KillerSetup.Services
         internal static string Version =>
             Assembly.GetExecutingAssembly()
                     .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-            ?? "0.1.0";
+            ?? "2.0.0";
 
         /// <summary>Baked in from the csproj's ReleaseDate.</summary>
         internal static string ReleaseDate =>

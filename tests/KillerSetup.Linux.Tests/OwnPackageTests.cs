@@ -25,16 +25,16 @@ public sealed class OwnPackageTests : IDisposable
         Directory.CreateDirectory(Kept);
         // The names in a release, as every Killer app has them.
         string file = kind == PackageKind.Deb ? "KillerSetup-linux-amd64.deb" : "KillerSetup-linux-x86_64.rpm";
-        const string release = "https://github.com/SteveTheKiller/KillerSetup/releases/download/v0.1.0/";
+        const string release = "https://github.com/SteveTheKiller/KillerSetup/releases/download/v2.0.0/";
         var web = new FakeGitHub(asked => asked.RequestUri!.AbsoluteUri switch
         {
             release + "SHA256SUMS.txt" when _list is not null => _list(),
-            release + "SHA256SUMS.txt" => new(HttpStatusCode.OK) { Content = new StringContent($"Version  0.1.0\n{Convert.ToHexString(SHA256.HashData(Package))}  {file}\n") },
+            release + "SHA256SUMS.txt" => new(HttpStatusCode.OK) { Content = new StringContent($"Version  2.0.0\n{Convert.ToHexString(SHA256.HashData(Package))}  {file}\n") },
             release + "SHA256SUMS.txt.sig" => new(HttpStatusCode.OK) { Content = new ByteArrayContent([7]) },
             var url when url == release + file => new(HttpStatusCode.OK) { Content = new ByteArrayContent(Package) },
             _ => new(HttpStatusCode.NotFound),
         });
-        return new(kind, "0.1.0", suse, Path.Combine(_root, "get"), Kept, (program, arguments) =>
+        return new(kind, "2.0.0", suse, Path.Combine(_root, "get"), Kept, (program, arguments) =>
         {
             if (program != "pkexec") { _ran.Add(program + " " + string.Join(" ", arguments)); return Task.FromResult(-1); }   // it isn't there
             // Root's own shell with a fixed script, and then its name, the file, what it is called, its hash and the package manager.

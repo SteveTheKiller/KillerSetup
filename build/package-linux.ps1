@@ -1,7 +1,7 @@
 # package-linux.ps1 - builds KillerSetup's Linux packages in WSL and checks them.
 # release.ps1 calls it; run it alone to try the Linux step without a release.
 #
-#   .\build\package-linux.ps1 -Version 0.1.0 -OutputDir bin\Release\net48\publish
+#   .\build\package-linux.ps1 -Version 2.0.0 -OutputDir bin\Release\net48\publish
 #
 # It packs the committed tree (git archive HEAD) into a folder in the WSL home and builds there, so
 # nothing is written into this checkout and the packages are built from exactly what gets tagged.

@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.1.0] - Unreleased
+## [2.0.0] - Unreleased
 
 A setup wizard that installs the Killer Tools you pick and updates the ones you have, on Windows and Linux.
 
