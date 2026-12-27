@@ -127,8 +127,8 @@
     <sys:String x:Key="Str_App_Shot">Encrypted screenshot album, editor, recorder, and virtual camera</sys:String>
     <sys:String x:Key="Str_App_MCP">Connects AI agents to your Killer apps over one local MCP server</sys:String>
 
-    <!-- The license and "Killer Tools" stand between these two in the window, so no language can change them. -->
-    <sys:String x:Key="Str_About_DescA" xml:space="preserve">One setup wizard for every Killer app, in development. A </sys:String>
+    <!-- One sentence, with the link "Killer Tools" between the two parts. Spaces at the ends count. -->
+    <sys:String x:Key="Str_About_DescA" xml:space="preserve">One setup wizard for every Killer app. A GPLv3 </sys:String>
     <sys:String x:Key="Str_About_DescB" xml:space="preserve"> utility.</sys:String>
     <sys:String x:Key="Str_About_Version">Version</sys:String>
     <sys:String x:Key="Str_KS_TickAll">Select all apps, or clear them</sys:String>
