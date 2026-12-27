@@ -4,13 +4,14 @@ using KillerSetup.Features.Catalog;
 namespace KillerSetup.Features.Wizard;
 
 /// <summary>What a tile says about its app. Each has its words in Str_State_ and the name.</summary>
-public enum AppState { New, NewChecking, NewUnknown, Current, Update, InstalledChecking, InstalledUnknown }
+public enum AppState { New, NewChecking, NewUnknown, NewNeedsAdmin, Current, Update, UpdateNeedsAdmin, InstalledChecking, InstalledUnknown, Twice }
 
 /// <summary>One tile on the Choose apps page: the app, the version that is here, the latest one, and its tick.</summary>
 public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
 {
     private bool _isChosen, _failed;
     private Version? _installed;
+    private Computer _computer = new(HasNet10: true, CanElevate: true);
 
     public KillerApp App { get; } = app;
     public string Name => App.Name;
@@ -20,6 +21,9 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     public IReadOnlyList<InstalledCopy> Copies { get; private set; } = [];
     public Version? Latest { get; private set; }
 
+    /// <summary>The latest release's own tag, which its files are fetched by.</summary>
+    public string? Tag { get; private set; }
+
     /// <summary>The installer's size in bytes, when GitHub named it.</summary>
     public long? Size { get; private set; }
 
@@ -28,11 +32,17 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
 
     public AppState State => (_installed, Latest) switch
     {
+        // Several installers remove one of the two copies, and that is the user's to decide.
+        _ when Copies.Count > 1 => AppState.Twice,
         (null, null) => _failed ? AppState.NewUnknown : AppState.NewChecking,
-        (null, _) => AppState.New,
+        (null, _) => NeedsAdmin ? AppState.NewNeedsAdmin : AppState.New,
         (_, null) => _failed ? AppState.InstalledUnknown : AppState.InstalledChecking,
-        _ => _installed < Latest ? AppState.Update : AppState.Current,
+        _ when _installed >= Latest => AppState.Current,
+        _ => NeedsAdmin ? AppState.UpdateNeedsAdmin : AppState.Update,
     };
+
+    /// <summary>It takes administrator rights that this account can't give.</summary>
+    private bool NeedsAdmin => !_computer.CanElevate && (Copies.Any(copy => copy.AllUsers) || App.NeedsNet10 && !_computer.HasNet10);
 
     /// <summary>There is something to do: a known release that is not here yet.</summary>
     public bool CanChoose => State is AppState.New or AppState.Update;
@@ -49,8 +59,9 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
         }
     }
 
-    internal void Found(IReadOnlyList<InstalledCopy> copies)
+    internal void Found(IReadOnlyList<InstalledCopy> copies, Computer? computer = null)
     {
+        _computer = computer ?? _computer;
         Copies = copies;
         _installed = copies.Min(copy => copy.Version);
         _failed = false;
@@ -60,6 +71,7 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     internal void Answered(ReleaseAnswer answer)
     {
         Latest = answer.Version;
+        Tag = answer.Tag;
         Size = answer.Size;
         _failed = answer.Version is null;
         Changed();

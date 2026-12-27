@@ -13,9 +13,12 @@ public partial class MainWindow : Window
     internal static System.Net.Http.HttpMessageHandler? GitHub { get; set; }
 
     /// <summary>What Windows lists as installed: an app's version, for everyone or for this account. Tests put another
-    /// computer in its place, and so with the .NET versions.</summary>
+    /// computer in its place, and so with the .NET versions and the account's rights.</summary>
     internal static Func<string, bool, string?> Installed { get; set; } = UninstallEntries.DisplayVersion;
     internal static Func<IReadOnlyList<string>> DotNetVersions { get; set; } = InstalledDotNet.DesktopVersions;
+    internal static Func<bool> CanElevate { get; set; } = AccountRights.IsAdministratorAccount;
+
+    private static Computer ThisComputer() => new(DotNet.Has10(DotNetVersions()), CanElevate());
 
     private readonly SetupFlow _flow = new([.. KillerApps.All.Select(app => new AppChoice(app))]);
     private readonly GitHubReleases _releases = new(GitHub);
@@ -58,7 +61,7 @@ public partial class MainWindow : Window
         ShowNote(false);
         try
         {
-            _failure = await AppCheck.RunAsync(_flow.Apps, Installed, _releases, _closing.Token);
+            _failure = await AppCheck.RunAsync(_flow.Apps, Installed, _releases, ThisComputer(), _closing.Token);
             if (_failure is null) return;
             CheckNoteText.SetResourceReference(System.Windows.Controls.TextBlock.TextProperty, "Str_Check_" + _failure);
             ShowNote(true);

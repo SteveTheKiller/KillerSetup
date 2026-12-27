@@ -75,14 +75,14 @@ public class AppCheckTests
     }
 
     [Fact]
-    public async Task With_two_copies_the_older_one_decides()
+    public async Task With_two_copies_both_are_found()
     {
         var row = Row();
 
         await Check(row, Windows(allUsers: "2.0.1", justMe: "1.8.0"), _ => Release("v2.0.1"));
 
         Assert.Equal("1.8.0", row.InstalledText);
-        Assert.True(row.IsChosen);
+        Assert.Equal(AppState.Twice, row.State);
         Assert.Equal([new InstalledCopy(new Version(2, 0, 1), true), new InstalledCopy(new Version(1, 8, 0), false)], row.Copies);
     }
 
@@ -107,7 +107,7 @@ public class AppCheckTests
 
         var answer = new TaskCompletionSource<bool>();
         var releases = new GitHubReleases(new FakeGitHub(_ => Release("v2.0.1")) { Wait = answer.Task });
-        var check = AppCheck.RunAsync([here, gone], (app, _) => app == "KillerPDF" ? "2.0.1" : null, releases);
+        var check = AppCheck.RunAsync([here, gone], (app, everyone) => app == "KillerPDF" && !everyone ? "2.0.1" : null, releases);
 
         Assert.Equal(AppState.InstalledChecking, here.State);
         Assert.Equal(AppState.NewChecking, gone.State);

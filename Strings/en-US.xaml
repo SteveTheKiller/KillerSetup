@@ -29,6 +29,9 @@
     <sys:String x:Key="Str_State_New">Not installed, {1}</sys:String>
     <sys:String x:Key="Str_State_NewChecking">Not installed, checking...</sys:String>
     <sys:String x:Key="Str_State_NewUnknown">Not installed</sys:String>
+    <sys:String x:Key="Str_State_NewNeedsAdmin">Needs an administrator to install</sys:String>
+    <sys:String x:Key="Str_State_UpdateNeedsAdmin">Needs an administrator to update</sys:String>
+    <sys:String x:Key="Str_State_Twice">Installed twice</sys:String>
     <sys:String x:Key="Str_State_Current">Installed, up to date</sys:String>
     <sys:String x:Key="Str_State_Update">Update from {0} to {1}</sys:String>
     <sys:String x:Key="Str_State_InstalledChecking">{0} installed, checking...</sys:String>

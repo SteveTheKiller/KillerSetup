@@ -14,6 +14,7 @@
   <ItemGroup>
     <Compile Include="..\..\Features\Wizard\*.cs" Link="Wizard\%(Filename)%(Extension)" />
     <Compile Include="..\..\Features\Catalog\*.cs" Link="Catalog\%(Filename)%(Extension)" />
+    <Compile Include="..\..\Features\Install\*.cs" Link="Install\%(Filename)%(Extension)" />
     <None Include="Recorded\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

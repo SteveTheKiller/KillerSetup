@@ -8,10 +8,10 @@ public static class AppCheck
     /// <summary>Returns why some rows have no latest version, or null when every row has one. A second run asks only
     /// for the rows that are still missing it.</summary>
     public static async Task<CheckFailure?> RunAsync(IReadOnlyList<AppChoice> rows, Func<string, bool, string?> displayVersion,
-        GitHubReleases releases, CancellationToken cancel = default)
+        GitHubReleases releases, Computer? computer = null, CancellationToken cancel = default)
     {
         var missing = rows.Where(row => row.Latest is null).ToList();
-        foreach (var row in missing) row.Found(InstalledCopies.Find(row.Name, displayVersion));
+        foreach (var row in missing) row.Found(InstalledCopies.Find(row.Name, displayVersion), computer);
 
         CheckFailure? failure = null;
         async Task Ask(AppChoice row)
