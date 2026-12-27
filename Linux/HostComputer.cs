@@ -8,11 +8,14 @@ namespace KillerSetup.Services;
 /// <summary>What the window asks of the system it runs on. This is Linux; Services/HostComputer.cs is the other one.</summary>
 internal static class HostComputer
 {
-    private static readonly PackageKind Kind = PackageSystem.Detect(File.Exists);
-    private static readonly InstalledPackages Packages = new(Kind, Ask);
+    /// <summary>Tests put another system in its place.</summary>
+    internal static PackageKind Kind { get; set; } = PackageSystem.Detect(File.Exists);
 
-    internal static IReadOnlyList<KillerApp> Apps { get; } = LinuxApps.For(Kind);
-    internal static string? Installed(string app, bool everyone) => Packages.Version(app, everyone);
+    internal static IReadOnlyList<KillerApp> Apps => LinuxApps.For(Kind);
+
+    /// <summary>A package manager gets its repository's version. GitHub's is for AppImages.</summary>
+    internal static IReleases Releases(HttpMessageHandler? network) => Kind == PackageKind.AppImage ? new GitHubReleases(network) : new PackageRepository(Kind, network);
+    internal static string? Installed(string app, bool everyone) => new InstalledPackages(Kind, Ask).Version(app, everyone);
 
     /// <summary>No app needs one here.</summary>
     internal static IReadOnlyList<string> DotNetVersions() => [];

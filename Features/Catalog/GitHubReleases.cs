@@ -7,12 +7,19 @@ namespace KillerSetup.Features.Catalog;
 
 public enum CheckFailure { Offline, Refused, Unreadable }
 
-/// <summary>What GitHub said about an app: its latest version, that release's tag and the installer's size in bytes, or
+/// <summary>What was said about an app: its latest version, that release's tag and the installer's size in bytes, or
 /// why there is none. The size is missing when only the release page answered.</summary>
-public sealed record ReleaseAnswer(Version? Version, string? Tag, CheckFailure? Failure, long? Size = null);
+/// <param name="OnGitHub">GitHub's version, when a package repository answered and has another one.</param>
+public sealed record ReleaseAnswer(Version? Version, string? Tag, CheckFailure? Failure, long? Size = null, Version? OnGitHub = null);
+
+/// <summary>Where the apps come from on this computer.</summary>
+public interface IReleases
+{
+    Task<ReleaseAnswer> LatestAsync(KillerApp app, CancellationToken cancel = default);
+}
 
 /// <summary>Reads each app's latest release from GitHub, the way the apps' own update check does. It only reads.</summary>
-public sealed class GitHubReleases
+public sealed class GitHubReleases : IReleases
 {
     private const string Owner = "SteveTheKiller";
     private readonly HttpClient _http;
@@ -47,15 +54,15 @@ public sealed class GitHubReleases
                 ? CheckFailure.Refused : CheckFailure.Unreadable);
         }
         catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { return Failed(CheckFailure.Offline); }
-        catch (HttpRequestException error)
-        {
-            // The network's own error is inside, and has no answer in it when none came. On Windows it is the first kind,
-            // on Linux one of the others.
-            return Failed(error.InnerException is WebException { Response: null } or System.Net.Sockets.SocketException or System.IO.IOException
-                ? CheckFailure.Offline : CheckFailure.Unreadable);
-        }
+        catch (HttpRequestException error) { return Failed(Why(error)); }
         catch (JsonException) { return Failed(CheckFailure.Unreadable); }
     }
+
+    /// <summary>The network's own error is inside, and has no answer in it when none came. On Windows it is the first kind,
+    /// on Linux one of the others.</summary>
+    internal static CheckFailure Why(HttpRequestException error) =>
+        error.InnerException is WebException { Response: null } or System.Net.Sockets.SocketException or System.IO.IOException
+            ? CheckFailure.Offline : CheckFailure.Unreadable;
 
     private static ReleaseAnswer Read(string json, string installer)
     {

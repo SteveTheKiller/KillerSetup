@@ -26,7 +26,7 @@ public partial class MainWindow : Window
     internal static IReadOnlyList<KillerApp> Wanted { get; set; } = [];
 
     private readonly SetupFlow _flow = new([.. HostComputer.Apps.Select(app => new AppChoice(app) { IsWanted = Wanted.Any(wanted => wanted.Name == app.Name) })]);
-    private readonly GitHubReleases _releases = new(GitHub);
+    private readonly IReleases _releases = HostComputer.Releases(GitHub);
     private readonly CancellationTokenSource _closing = new();
     private bool _checking;
     private CheckFailure? _failure;

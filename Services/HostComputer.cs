@@ -7,6 +7,7 @@ namespace KillerSetup.Services;
 internal static class HostComputer
 {
     internal static IReadOnlyList<KillerApp> Apps => KillerApps.All;
+    internal static IReleases Releases(System.Net.Http.HttpMessageHandler? network) => new GitHubReleases(network);
 
     /// <summary>The version of an installed app, for everyone or for this account.</summary>
     internal static string? Installed(string app, bool everyone) => UninstallEntries.DisplayVersion(app, everyone);

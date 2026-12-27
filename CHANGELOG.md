@@ -19,7 +19,7 @@ A setup wizard that installs the Killer Tools you pick and updates the ones you 
 - Choose apps has a tile for each app with its icon, its wordmark in its own color, and whether it's missing, up to date or has an update on GitHub. Apps with an update are ticked for you, and apps that are current can't be ticked.
 - An open box beside the list. Each app you tick drops into it on top of the ones before, and the ones above fall down when you take one out. Below it is the size of the download, whether .NET 10 is needed, and whether Windows will ask for permission.
 - The window opens large enough for all eight apps and can't be made smaller than that, also on a small laptop screen.
-- On Linux, the same window shows which Killer Tools have a Linux version and which of yours have an update.
+- On Linux, the same window shows which Killer Tools have a Linux version and which of yours have an update. With apt, dnf, or zypper it offers the version in the Killer Tools package repository, and says so when GitHub has another one.
 - An app icon: the open box.
 - A message and a Try again button when GitHub can't be reached or doesn't answer.
 - The fourteen Killer themes with their accents. It opens in Light with Green.

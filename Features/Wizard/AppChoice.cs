@@ -48,6 +48,10 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
         _ => NeedsAdmin ? AppState.UpdateNeedsAdmin : AppState.Update,
     };
 
+    /// <summary>The words for the state, after Str_State_. Where the version comes from is said only when GitHub has another one.</summary>
+    public string StateWords => State + (_differs && State is AppState.New or AppState.Update or AppState.Current ? "InRepo" : "");
+    private bool _differs;
+
     /// <summary>It takes administrator rights that this account can't give.</summary>
     private bool NeedsAdmin => !_computer.CanElevate && (ForEveryone || App.NeedsNet10 && !_computer.HasNet10);
 
@@ -104,6 +108,7 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
         Latest = answer.Version;
         Tag = answer.Tag;
         Size = answer.Size;
+        _differs = answer.OnGitHub is not null;
         _failed = answer.Version is null;
         Changed();
         // An update is ticked for the user. A new app is theirs to pick, unless they came here for it.

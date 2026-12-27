@@ -77,7 +77,7 @@ public sealed class AppTile : CheckBox
 
     private void Changed(object? sender, PropertyChangedEventArgs? change)
     {
-        this.SetResourceReference(WordsProperty, "Str_State_" + _app!.State);
+        this.SetResourceReference(WordsProperty, "Str_State_" + _app!.StateWords);
         Say();
     }
 
