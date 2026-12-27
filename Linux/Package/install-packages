@@ -17,7 +17,8 @@ trap '' HUP INT PIPE
 key=/usr/share/killersetup/killertools.asc
 source=/etc/apt/sources.list.d/killertools.sources
 
-if [ -x /usr/bin/apt-get ] && [ -x /usr/bin/dpkg-query ]; then manager=apt
+# An rpm system can have apt and dpkg as tools. Only where dpkg installed itself is there a list of its own files.
+if [ -x /usr/bin/apt-get ] && [ -x /usr/bin/dpkg-query ] && [ -e /var/lib/dpkg/info/dpkg.list ]; then manager=apt
 elif [ -x /usr/bin/zypper ] && grep -qi '^ID.*suse' /etc/os-release; then manager=zypper
 elif [ -x /usr/bin/dnf ]; then manager=dnf
 elif [ -x /usr/bin/zypper ]; then manager=zypper

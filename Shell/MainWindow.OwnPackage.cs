@@ -55,5 +55,11 @@ public partial class MainWindow
             _gettingPackage = false;
             SayOwnPackage("Str_Problem_" + error.Problem);
         }
+        // An error nobody expected would end the program without a word.
+        catch (Exception)
+        {
+            _gettingPackage = false;
+            SayOwnPackage("Str_Problem_" + Problem.Failed);
+        }
     }
 }

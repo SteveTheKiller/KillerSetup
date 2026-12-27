@@ -119,6 +119,30 @@ public class PackageRepositoryTests
         }
     }
 
+    /// <summary>Installed from GitHub, where a release is first.</summary>
+    [Fact]
+    public async Task A_newer_version_than_the_repositorys_is_not_called_its_newest()
+    {
+        var row = new AppChoice(App(PackageKind.Deb));
+
+        await AppCheck.RunAsync([row], (_, everyone) => everyone ? "2.1.0" : null, new PackageRepository(PackageKind.Deb, Network(PackageKind.Deb, "2.1.0")));
+
+        Assert.Equal("Current", row.StateWords);
+    }
+
+    [Fact]
+    public async Task An_app_that_was_missing_is_found_once_it_is_published()
+    {
+        bool published = false;
+        var network = new FakeGitHub(request => request.RequestUri!.Host != "packages.killertools.net" ? new(HttpStatusCode.NotFound) : Ok(published ? DebList : ""));
+        var repository = new PackageRepository(PackageKind.Deb, network);
+        Assert.Equal(CheckFailure.Unreadable, (await repository.LatestAsync(App(PackageKind.Deb))).Failure);
+
+        published = true;
+
+        Assert.Equal(new Version(2, 0, 10), (await repository.LatestAsync(App(PackageKind.Deb))).Version);
+    }
+
     [Fact]
     public async Task Without_github_the_repository_answers_all_the_same()
     {

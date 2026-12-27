@@ -12,7 +12,8 @@ public static class PackageSystem
     {
         // Their package managers are there too, and either refuse or change nothing until a restart.
         if (exists("/run/ostree-booted") || exists("/usr/sbin/transactional-update")) return PackageKind.AppImage;
-        if (exists("/usr/bin/apt-get") && exists("/usr/bin/dpkg-query")) return PackageKind.Deb;
+        // Fedora has apt and dpkg as tools too. dpkg only keeps this list of itself where it was installed by dpkg.
+        if (exists("/usr/bin/apt-get") && exists("/usr/bin/dpkg-query") && exists("/var/lib/dpkg/info/dpkg.list")) return PackageKind.Deb;
         if (exists("/usr/bin/rpm") && (exists("/usr/bin/dnf") || exists("/usr/bin/zypper"))) return PackageKind.Rpm;
         return PackageKind.AppImage;
     }

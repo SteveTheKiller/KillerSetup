@@ -27,9 +27,10 @@ EOF
         chmod +x "$root/bin/$name"
     done
     : > "$root/did"; : > "$root/rpm.lock"; : > "$root/locks"
+    case $(cat "$root/etc/os-release") in *debian*|*ubuntu*) : > "$root/dpkg.list" ;; esac
     # The same script, looking for its programs in that folder.
     tr -d '\r' < "$here/install-packages" | sed -e "s#/usr/bin/#$root/bin/#g" -e "s#/etc/os-release#$root/etc/os-release#g" \
-        -e "s#/proc/locks#$root/locks#g" > "$root/run"
+        -e "s#/proc/locks#$root/locks#g" -e "s#/var/lib/dpkg/info/dpkg.list#$root/dpkg.list#g" > "$root/run"
 }
 # Another program installs something for a second, the way the kernel lists its lock.
 busy() {
@@ -55,6 +56,10 @@ computer ID=ubuntu apt-get dpkg-query
 printf '%s\n' '#!/bin/sh' "echo \"\$*\" >> '$root/did'" "case \"\$*\" in *install*) [ -e '$root/second' ] || { : > '$root/second'; exit 100; } ;; esac" > "$root/bin/apt-get"
 check "old system lists are read again when an install fails" "ready killershot 0 " "$(answers killershot)"
 check "after one more reading" "1" "$(grep -c '^-o DPkg::Lock::Timeout=120 update$' "$root/did")"
+
+computer ID=fedora apt-get dpkg-query dnf rpm
+check "a Fedora with Debian's tools on it" "ready killerscan 0 " "$(answers killerscan)"
+check "is still a Fedora" "0" "$(grep -c '^apt-get' "$root/did" || true)"
 
 computer ID=fedora dnf rpm; : > "$root/has-killerpdf"
 check "Fedora" "ready killerpdf 0 killermcp 0 " "$(answers killerpdf killermcp)"

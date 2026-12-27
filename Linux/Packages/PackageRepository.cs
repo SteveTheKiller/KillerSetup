@@ -35,6 +35,8 @@ public sealed class PackageRepository(PackageKind kind, HttpMessageHandler? hand
             // An older version stays in the list.
             var newest = (await reading.ConfigureAwait(false)).Where(package => package.Name == name).MaxBy(package => package.Version);
             var elsewhere = (await gitHub.ConfigureAwait(false)).Version;
+            // It may be published by the time someone tries again, so that reads a new list.
+            if (newest is null) lock (_one) if (_list == reading) _list = null;
             return newest is null ? Failed(CheckFailure.Unreadable)
                 : new(newest.Version, "v" + newest.Version, null, newest.Size, elsewhere == newest.Version ? null : elsewhere);
         }

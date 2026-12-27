@@ -14,7 +14,7 @@ public class PackagesTests
     [Fact]
     public void The_package_manager_decides_and_not_the_distros_name()
     {
-        Assert.Equal(PackageKind.Deb, On("/usr/bin/apt-get", "/usr/bin/dpkg-query"));
+        Assert.Equal(PackageKind.Deb, On("/usr/bin/apt-get", "/usr/bin/dpkg-query", OwnList));
         Assert.Equal(PackageKind.Rpm, On("/usr/bin/dnf", "/usr/bin/rpm"));
         Assert.Equal(PackageKind.Rpm, On("/usr/bin/zypper", "/usr/bin/rpm"));
         Assert.Equal(PackageKind.AppImage, On("/usr/bin/pacman"));
@@ -24,7 +24,14 @@ public class PackagesTests
 
     [Fact]
     public void A_debian_system_with_rpm_tools_on_it_stays_a_debian_system() =>
-        Assert.Equal(PackageKind.Deb, On("/usr/bin/apt-get", "/usr/bin/dpkg-query", "/usr/bin/rpm", "/usr/bin/dnf"));
+        Assert.Equal(PackageKind.Deb, On("/usr/bin/apt-get", "/usr/bin/dpkg-query", OwnList, "/usr/bin/rpm", "/usr/bin/dnf"));
+
+    /// <summary>What dpkg writes about itself where it was installed as a Debian package.</summary>
+    private const string OwnList = "/var/lib/dpkg/info/dpkg.list";
+
+    [Fact]
+    public void A_fedora_system_with_debian_tools_on_it_stays_a_fedora_system() =>
+        Assert.Equal(PackageKind.Rpm, On("/usr/bin/apt-get", "/usr/bin/dpkg-query", "/usr/bin/rpm", "/usr/bin/dnf"));
 
     [Theory]
     [InlineData("/run/ostree-booted")]              // Fedora Silverblue and its relatives
