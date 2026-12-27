@@ -14,9 +14,9 @@ One installer for every [Killer Tools](https://killertools.net) app on Windows a
 Open the downloaded `.deb` or `.rpm` with your system's software app, or use the package manager in the folder you saved it in:
 
 ```bash
-sudo apt install ./killersetup_*_amd64.deb
-sudo dnf install ./killersetup-*.x86_64.rpm
-sudo zypper install --allow-unsigned-rpm ./killersetup-*.x86_64.rpm
+sudo apt install ./KillerSetup-linux-amd64.deb
+sudo dnf install ./KillerSetup-linux-x86_64.rpm
+sudo zypper install --allow-unsigned-rpm ./KillerSetup-linux-x86_64.rpm
 ```
 
 The packages themselves aren't signed, so your system says that this one comes from a third party. The release's `SHA256SUMS.txt` is signed and has the checksum of each file. Apps and updates that come from the repository afterwards are checked against its signed list. The packages need glibc 2.34 or newer.

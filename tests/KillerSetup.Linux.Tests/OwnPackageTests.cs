@@ -20,7 +20,8 @@ public sealed class OwnPackageTests : IDisposable
     private OwnPackage Own(PackageKind kind, int code, bool there = true, bool suse = false, bool signed = true)
     {
         Directory.CreateDirectory(Kept);
-        string file = OwnPackage.FileName(kind, "0.1.0");
+        // The names in a release, as every Killer app has them.
+        string file = kind == PackageKind.Deb ? "KillerSetup-linux-amd64.deb" : "KillerSetup-linux-x86_64.rpm";
         const string release = "https://github.com/SteveTheKiller/KillerSetup/releases/download/v0.1.0/";
         var web = new FakeGitHub(asked => asked.RequestUri!.AbsoluteUri switch
         {
@@ -40,9 +41,9 @@ public sealed class OwnPackageTests : IDisposable
     }
 
     [Theory]
-    [InlineData(PackageKind.Deb, false, "pkexec /usr/bin/apt-get -y install killersetup_0.1.0_amd64.deb")]
-    [InlineData(PackageKind.Rpm, false, "pkexec /usr/bin/dnf -y install killersetup-0.1.0-1.x86_64.rpm")]
-    [InlineData(PackageKind.Rpm, true, "pkexec /usr/bin/zypper --non-interactive install --allow-unsigned-rpm killersetup-0.1.0-1.x86_64.rpm")]
+    [InlineData(PackageKind.Deb, false, "pkexec /usr/bin/apt-get -y install KillerSetup-linux-amd64.deb")]
+    [InlineData(PackageKind.Rpm, false, "pkexec /usr/bin/dnf -y install KillerSetup-linux-x86_64.rpm")]
+    [InlineData(PackageKind.Rpm, true, "pkexec /usr/bin/zypper --non-interactive install --allow-unsigned-rpm KillerSetup-linux-x86_64.rpm")]
     public async Task The_package_of_this_very_release_goes_to_the_systems_installer(PackageKind kind, bool suse, string ran)
     {
         bool asked = false;
@@ -66,7 +67,7 @@ public sealed class OwnPackageTests : IDisposable
 
         string? kept = await Own(PackageKind.Deb, code, there).InstallAsync((_, _) => { }, () => { }, default);
 
-        Assert.Equal(Path.Combine(Kept, "killersetup_0.1.0_amd64.deb"), kept);
+        Assert.Equal(Path.Combine(Kept, "KillerSetup-linux-amd64.deb"), kept);
         Assert.Equal(Package, File.ReadAllBytes(kept!));
         // Trying again writes over it.
         Assert.Equal(kept, await Own(PackageKind.Deb, code, there).InstallAsync((_, _) => { }, () => { }, default));

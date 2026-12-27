@@ -12,13 +12,12 @@ namespace KillerSetup.Packages;
 public sealed class OwnPackage(PackageKind kind, string version, bool isSuse, string folder, string keepIn, Func<string, string[], Task<int>> run,
     Func<bool> isThere, HttpMessageHandler? network = null, Func<byte[], byte[], bool>? signed = null, Action? open = null) : IOwnPackage
 {
-    /// <summary>What Linux/Package/build-packages.sh names it.</summary>
-    internal static string FileName(PackageKind kind, string version) =>
-        kind == PackageKind.Deb ? $"killersetup_{version}_amd64.deb" : $"killersetup-{version}-1.x86_64.rpm";
+    /// <summary>What it is called in a release, as for every Killer app. Linux/Package/build-packages.sh puts the version in.</summary>
+    private static string FileName(PackageKind kind) => kind == PackageKind.Deb ? "KillerSetup-linux-amd64.deb" : "KillerSetup-linux-x86_64.rpm";
 
     public async Task<string?> InstallAsync(Action<long, long?> progress, Action installing, CancellationToken cancel)
     {
-        string name = FileName(kind, version);
+        string name = FileName(kind);
         using var downloads = new AppImageDownloads(folder, network, signed);
         var file = await downloads.AppAsync(new(new("KillerSetup", name, ""), Version.Parse(version), "v" + version, Everyone: true), progress, cancel);
         installing();
