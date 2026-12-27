@@ -10,7 +10,8 @@ namespace KillerSetup.Controls;
 
 /// <summary>
 /// An app's name as its own title bar draws it: "Killer" in the typewriter face and the second word in the brush face,
-/// with the theme's shadows, bevel and marker stroke, in the app's own color. A theme with a plain title gets the plain name.
+/// with the theme's shadows, bevel and marker stroke, in the app's own color. 98SE's tiles are white, where half of those
+/// colors can't be read, so there the word is black on the app's marker, as in Light. High Contrast gets the plain name.
 /// </summary>
 public sealed class AppWordmark : Grid
 {
@@ -51,8 +52,19 @@ public sealed class AppWordmark : Grid
     public AppWordmark()
     {
         FlowDirection = FlowDirection.LeftToRight;
-        Loaded += (_, _) => { ThemeManager.ThemeChanged -= Tint; ThemeManager.ThemeChanged += Tint; Tint(); };
-        Unloaded += (_, _) => ThemeManager.ThemeChanged -= Tint;
+        Loaded += (_, _) => { ThemeManager.ThemeChanged -= Follow; ThemeManager.ThemeChanged += Follow; Follow(); };
+        Unloaded += (_, _) => ThemeManager.ThemeChanged -= Follow;
+    }
+
+    // What the lettering was drawn for: a marker of its own, or the plain name.
+    private (bool Marked, bool Plain) _drawn;
+    private static (bool Marked, bool Plain) Kind() =>
+        ThemeManager.Current != Services.Theme.SE98 ? (false, false) : (!SystemParameters.HighContrast, SystemParameters.HighContrast);
+
+    private void Follow()
+    {
+        if (_drawn == Kind()) Tint();
+        else Draw();
     }
 
     /// <summary>Gives the lettering the app's color in place of the window's accent: on the word, or on the marker where the
@@ -62,7 +74,7 @@ public sealed class AppWordmark : Grid
         Resources.Remove("AccentLogo");
         Resources.Remove("MarkerBrush");
         if (SystemParameters.HighContrast || !Colors.TryGetValue(App, out var color)) return;
-        bool ink = Marker.ThemeHasInk();
+        bool ink = _drawn.Marked || Marker.ThemeHasInk();
         var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ink ? color.Ink : color.Word));
         brush.Freeze();
         Resources[ink ? "MarkerBrush" : "AccentLogo"] = brush;
@@ -76,25 +88,29 @@ public sealed class AppWordmark : Grid
     {
         Children.Clear();
         if (string.IsNullOrEmpty(App)) return;
+        _drawn = Kind();
         Tint();
         // The brush face's line is far taller than its letters, so the letters' own height counts here.
         Height = Math.Round(Size * 1.6);
+        if (_drawn.Plain)
+        {
+            var plain = new TextBlock { Text = App, FontSize = Size, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center };
+            plain.SetResourceReference(TextBlock.FontFamilyProperty, "UiFont");
+            plain.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+            Children.Add(plain);
+            return;
+        }
         var mark = new Grid { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -Above * Size, 0, -Below * Size), RenderTransform = new TranslateTransform(0, -Lift * Size) };
-        mark.SetResourceReference(VisibilityProperty, "WordmarkVisibility");
         mark.Children.Add(Shadow("WordmarkShadowOpacity", both: true));
         mark.Children.Add(Shadow("WordmarkAccentShadowOpacity", both: false));
         var name = Lettering(out var first, out var second);
         first.SetResourceReference(TextElement.ForegroundProperty, "TextBrush");
-        second.SetResourceReference(TextElement.ForegroundProperty, "AccentLogo");
-        Bevel.SetEnabled(name, true);
+        second.SetResourceReference(TextElement.ForegroundProperty, _drawn.Marked ? "TextBrush" : "AccentLogo");
+        // The bevel finds the marker's word itself, and ink has no bevel.
+        if (_drawn.Marked) Marker.FindWordmark(name);
+        else Bevel.SetEnabled(name, true);
         mark.Children.Add(name);
         Children.Add(mark);
-
-        var plain = new TextBlock { Text = App, FontSize = Size, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center };
-        plain.SetResourceReference(TextBlock.FontFamilyProperty, "UiFont");
-        plain.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-        plain.SetResourceReference(VisibilityProperty, "PlainTitleVisibility");
-        Children.Add(plain);
     }
 
     private TextBlock Shadow(string opacity, bool both)

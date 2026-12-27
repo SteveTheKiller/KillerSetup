@@ -52,10 +52,12 @@
         </Style>
         <!-- One app on the Working and Done pages: its picture, its name, how far it is, and what to do when it is open. -->
         <DataTemplate x:Key="RunRowTemplate">
-            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
-                    CornerRadius="{DynamicResource ControlCornerRadius}" Margin="0,0,0,4" Padding="12,5"
-                    kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="SurfaceBrush" kui:ThemeMotif.Screen="True">
-                <Grid>
+            <Grid Margin="0,0,0,4">
+                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                        CornerRadius="{DynamicResource ControlCornerRadius}"
+                        kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="SurfaceBrush" kui:ThemeMotif.Screen="True"/>
+                <kui:FieldFace/>
+                <Grid Margin="13,6">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="42"/><ColumnDefinition Width="150"/><ColumnDefinition/><ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
@@ -73,7 +75,7 @@
                         <Button Style="{StaticResource SurfaceButton}" MinWidth="60" Height="30" Content="{DynamicResource Str_Run_Skip}" Click="SkipApp_Click"/>
                     </StackPanel>
                 </Grid>
-            </Border>
+            </Grid>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding App}" Value="">
                     <Setter TargetName="PlainName" Property="Visibility" Value="Visible"/>
@@ -111,7 +113,8 @@
                                     CornerRadius="{DynamicResource ControlCornerRadius}"
                                     kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="SurfaceBrush" kui:ThemeMotif.Screen="True"/>
                             <Border IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
-                            <Border x:Name="Ring" IsHitTestVisible="False" BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="2"
+                            <kui:FieldFace/>
+                            <Border x:Name="Ring" IsHitTestVisible="False" Margin="{DynamicResource TileRingMargin}" BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="2"
                                     CornerRadius="{DynamicResource ControlCornerRadius}" Visibility="Collapsed"/>
                             <DockPanel x:Name="Inside" Margin="12,8">
                                 <kui:AppPicture x:Name="Picture" DockPanel.Dock="Left" App="{Binding Name}" Width="58" Height="58" Margin="0,0,12,0" VerticalAlignment="Center"/>
@@ -130,7 +133,7 @@
                                 <Border x:Name="BoxFace" CornerRadius="{DynamicResource SmallCornerRadius}" Background="{DynamicResource CheckBoxBackgroundBrush}"
                                         BorderBrush="{DynamicResource CheckBoxBorderBrush}" BorderThickness="1"/>
                                 <Border BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource CheckBoxSunkenDarkThickness}"/>
-                                <Border BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="{DynamicResource CheckBoxSunkenLightThickness}"/>
+                                <!-- No light edge: on 98SE's white tile it can't be seen, and the box looked open. -->
                                 <TextBlock x:Name="Check" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource CheckBoxCheckBrush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
                             </Grid>
@@ -249,20 +252,24 @@
 
             <!-- The steps, with the page buttons of every Killer app at the foot. -->
             <DockPanel Margin="18,26,8,12" Panel.ZIndex="1">
-                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal">
-                    <Button x:Name="ShortcutsButton" Style="{StaticResource RailButton}" Content="?" FontFamily="Consolas" FontSize="18" Margin="0,0,12,0"
+                <!-- A quarter of the sidebar each. The margins take back the panel's own, so the quarters are the sidebar's. -->
+                <Grid DockPanel.Dock="Bottom" Margin="-18,-4,-8,-4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="ShortcutsButton" Style="{StaticResource RailButton}" Content="?" FontFamily="Consolas" FontSize="22" Width="NaN" Height="28"
                             Click="ShortcutsButton_Click" ToolTip="{DynamicResource Str_KS_Title}"/>
-                    <Button x:Name="LangButton" Style="{StaticResource RailButton}" Content="&#xF2B7;" Margin="0,0,12,0"
+                    <Button x:Name="LangButton" Grid.Column="1" Style="{StaticResource RailButton}" Content="&#xF2B7;" FontSize="20" Width="NaN" Height="28"
                             Click="LangButton_Click" ToolTip="{DynamicResource Str_TT_Language}">
                         <Button.ContextMenu><ContextMenu x:Name="LangMenu"/></Button.ContextMenu>
                     </Button>
-                    <Button x:Name="ThemeButton" Style="{StaticResource RailButton}" Content="&#xE790;" Margin="0,0,12,0"
+                    <Button x:Name="ThemeButton" Grid.Column="2" Style="{StaticResource RailButton}" Content="&#xE790;" FontSize="20" Width="NaN" Height="28"
                             Click="ThemeButton_Click" ToolTip="{DynamicResource Str_TT_Theme}">
                         <Button.ContextMenu><ContextMenu x:Name="ThemeMenu"/></Button.ContextMenu>
                     </Button>
-                    <Button x:Name="AboutButton" Style="{StaticResource RailButton}" Content="&#xE946;"
+                    <Button x:Name="AboutButton" Grid.Column="3" Style="{StaticResource RailButton}" Content="&#xE946;" FontSize="20" Width="NaN" Height="28"
                             Click="AboutButton_Click" ToolTip="{DynamicResource Str_TT_About}"/>
-                </StackPanel>
+                </Grid>
                 <!-- Each step has a tab behind it that joins the page, out to the page's own edge. MainWindow.ShowPage shows the current one. -->
                 <StackPanel DockPanel.Dock="Top" Margin="-10,-8,-8,8">
                     <Grid Height="33"><kui:SideTabFace x:Name="WelcomeTab"/><TextBlock x:Name="WelcomeStep" Style="{StaticResource StepName}" Text="{DynamicResource Str_Step_Welcome}"/></Grid>
@@ -283,8 +290,8 @@
                 <Border IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource PaneBevelDarkThickness}"/>
                 <Border BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}">
                     <!-- 8 at the sides for the tiles; the words stand 16 further in. -->
-                    <DockPanel Margin="8,20,8,8">
-                        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                    <DockPanel x:Name="PageArea" Margin="8,20,8,8">
+                        <StackPanel x:Name="PageButtons" DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
                             <Button x:Name="CancelButton" Style="{StaticResource SurfaceButton}" MinWidth="84" Height="30" Margin="0,0,16,0"
                                     Content="{DynamicResource Str_Btn_Cancel}" Click="Cancel_Click"/>
                             <Button x:Name="BackButton" Style="{StaticResource SurfaceButton}" MinWidth="84" Height="30" Margin="0,0,8,0"

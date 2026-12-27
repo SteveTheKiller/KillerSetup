@@ -19,5 +19,8 @@ internal static class AppTokens
         ThemeManager.SetIfAbsent(d, "MainTitleIconMargin", flat ? new Thickness(0, 0, 4, 0) : new Thickness(8, 0, 7, 0));
         ThemeManager.SetIfAbsent(d, "FooterStatusInset", flat ? new Thickness(4, 0, 4, 0) : new Thickness(18, 0, 0, 0));
         ThemeManager.SetIfAbsent(d, "FooterVersionDividerVisibility", Visibility.Collapsed);
+        // 98SE's tiles are white fields, and the frame of a ticked one lies inside their sunken edge.
+        ThemeManager.SetIfAbsent(d, "FieldFaceVisibility", flat ? Visibility.Visible : Visibility.Collapsed);
+        ThemeManager.SetIfAbsent(d, "TileRingMargin", new Thickness(flat ? 2 : 0));
     }
 }

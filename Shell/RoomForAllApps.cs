@@ -9,7 +9,7 @@ namespace KillerSetup.Shell;
 // The window never gets smaller than every app's tile needs, with the heading, the buttons and a full box beside them.
 // The size is measured from the page itself, with the longest words each tile can show, so it follows the language, the
 // theme, the app size and the number of apps. On a low screen a wider window has room for all of them, because the
-// descriptions then take one line. Then come tighter tiles beside a narrower box. The list scrolls only when that isn't enough either.
+// descriptions then take one line. Then come tighter tiles and margins beside a narrower box. The list scrolls only when that isn't enough either.
 public partial class MainWindow
 {
     private const double NarrowestWindow = 860, WiderBy = 20, WideSideBar = 232, NarrowSideBar = 172;
@@ -64,6 +64,8 @@ public partial class MainWindow
             foreach (var tile in tiles) tile.ShowLongest(tight);
             Box.IsTight = tight;
             SideBarColumn.Width = new GridLength(tight ? NarrowSideBar : WideSideBar);
+            PageArea.Margin = new Thickness(8, tight ? 10 : 20, 8, 8);
+            PageButtons.Margin = new Thickness(0, tight ? 6 : 12, 0, 0);
             room = NarrowestThatFits(screen);
             if (room is not null) { RoomFound = tight ? "tight" : "full"; break; }
         }
