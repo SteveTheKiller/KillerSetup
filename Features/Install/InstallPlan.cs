@@ -12,11 +12,11 @@ public sealed record InstallPlan(bool Net10, IReadOnlyList<AppJob> Apps)
     /// <summary>Whether Windows asks for permission. It asks once, for all of it together.</summary>
     public bool NeedsPermission => Net10 || Apps.Any(job => job.Everyone);
 
-    /// <summary>An update keeps the kind of copy that is there. A new app is for this account.</summary>
+    /// <summary>An update keeps the kind of copy that is there. A new app is for this account, unless it is a package.</summary>
     public static InstallPlan For(IEnumerable<AppChoice> chosen, Computer computer)
     {
         var apps = chosen.Where(app => app.CanChoose)
-            .Select(app => new AppJob(app.App, app.Latest!, app.Tag!, app.Copies.Any(copy => copy.AllUsers)))
+            .Select(app => new AppJob(app.App, app.Latest!, app.Tag!, app.ForEveryone))
             .OrderByDescending(job => job.Everyone).ToList();
         return new(!computer.HasNet10 && apps.Any(job => job.App.NeedsNet10), apps);
     }

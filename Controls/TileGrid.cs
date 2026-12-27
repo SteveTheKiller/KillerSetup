@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace KillerSetup.Controls;
 
@@ -13,7 +14,7 @@ public sealed class TileGrid : Panel
         nameof(MinTileWidth), typeof(double), typeof(TileGrid),
         new FrameworkPropertyMetadata(230.0, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
-    public double MinTileWidth { get => (double)GetValue(MinTileWidthProperty); set => SetValue(MinTileWidthProperty, value); }
+    public double MinTileWidth { get => GetValue(MinTileWidthProperty) is double width ? width : 230; set => SetValue(MinTileWidthProperty, value); }
 
     private static int Columns(int tiles, double width, double minTileWidth) =>
         tiles > 1 && width >= 2 * minTileWidth + Gap ? 2 : 1;
@@ -23,9 +24,9 @@ public sealed class TileGrid : Panel
     protected override Size MeasureOverride(Size available)
     {
         double width = double.IsInfinity(available.Width) ? MinTileWidth : available.Width;
-        int columns = Columns(InternalChildren.Count, width, MinTileWidth), rows = (InternalChildren.Count + columns - 1) / columns;
+        int columns = Columns(Children.Count, width, MinTileWidth), rows = (Children.Count + columns - 1) / columns;
         double tall = 0;
-        foreach (UIElement tile in InternalChildren)
+        foreach (UIElement tile in Children)
         {
             tile.Measure(new Size(TileWidth(width, columns), double.PositiveInfinity));
             tall = Math.Max(tall, tile.DesiredSize.Height);
@@ -35,14 +36,17 @@ public sealed class TileGrid : Panel
 
     protected override Size ArrangeOverride(Size final)
     {
-        int count = InternalChildren.Count, columns = Columns(count, final.Width, MinTileWidth), rows = (count + columns - 1) / columns;
+        int count = Children.Count, columns = Columns(count, final.Width, MinTileWidth), rows = (count + columns - 1) / columns;
         if (count == 0) return final;
         double tall = Math.Max(0, (final.Height - Gap * (rows - 1)) / rows);
+        // Rows start and end on whole pixels. Rounded one by one, their heights can add up to more than the grid's.
+        double pixels = VisualTreeHelper.GetDpi(this).DpiScaleY;
+        double Whole(double y) => Math.Floor(y * pixels + 0.01) / pixels;
         for (int i = 0; i < count; i++)
         {
             int row = i / columns, across = row == rows - 1 ? count - row * columns : columns;
-            double wide = TileWidth(final.Width, across);
-            InternalChildren[i].Arrange(new Rect(i % columns * (wide + Gap), row * (tall + Gap), wide, tall));
+            double wide = TileWidth(final.Width, across), top = Whole(row * (tall + Gap));
+            Children[i].Arrange(new Rect(i % columns * (wide + Gap), top, wide, Math.Max(0, Whole(row * (tall + Gap) + tall) - top)));
         }
         return final;
     }

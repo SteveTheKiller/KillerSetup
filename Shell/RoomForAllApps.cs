@@ -1,7 +1,5 @@
-using System.ComponentModel;
-using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Interop;
+using System.Windows.Controls;
 using KillerFamily.Windowing;
 using KillerSetup.Controls;
 using KillerSetup.Services;
@@ -27,18 +25,17 @@ public partial class MainWindow
         ThemeManager.ThemeChanged += MakeRoom;
         LocaleManager.LocaleChanged += MakeRoom;
         DpiChanged += (_, _) => MakeRoom();
-        var zoom = DependencyPropertyDescriptor.FromProperty(LayoutTransformProperty, typeof(FrameworkElement));
-        EventHandler zoomed = (_, _) => MakeRoom();
-        zoom.AddValueChanged(ScaleHost, zoomed);
         Closed += (_, _) =>
         {
             ThemeManager.ThemeChanged -= MakeRoom;
             LocaleManager.LocaleChanged -= MakeRoom;
-            zoom.RemoveValueChanged(ScaleHost, zoomed);
         };
     }
 
     partial void BeforeWorkAreaFit() => FindRoom();
+
+    /// <summary>The app size is about to change, and the room is looked for once it has.</summary>
+    partial void ApplyAppScaleTo(double scale, ref bool handled) => MakeRoom();
 
     private void MakeRoom()
     {
@@ -121,9 +118,9 @@ public partial class MainWindow
         ShowNote(true);
         string longest = Enum.GetNames(typeof(Features.Catalog.CheckFailure)).Select(why => "Str_Check_" + why)
             .OrderByDescending(key => LocaleManager.Loc(key).Length).First();
-        CheckNoteText.SetResourceReference(System.Windows.Controls.TextBlock.TextProperty, longest);
+        CheckNoteText.SetResourceReference(TextBlock.TextProperty, longest);
         height = Math.Max(height, Tall());
-        if (_failure is { } own) CheckNoteText.SetResourceReference(System.Windows.Controls.TextBlock.TextProperty, "Str_Check_" + own);
+        if (_failure is { } own) CheckNoteText.SetResourceReference(TextBlock.TextProperty, "Str_Check_" + own);
         return height;
     }
 
@@ -160,20 +157,4 @@ public partial class MainWindow
         ChoosePage.Visibility = _flow.Page == Features.Wizard.SetupPage.ChooseApps ? Visibility.Visible : Visibility.Collapsed;
         return tiles;
     }
-
-    /// <summary>The part of the window's screen that the taskbar leaves free, in the window's own units.</summary>
-    private Size WorkArea()
-    {
-        var fallback = new Size(SystemParameters.WorkArea.Width, SystemParameters.WorkArea.Height);
-        // Before it is shown, a centered window goes to the screen with the pointer on it.
-        IntPtr screen = !IsLoaded && WindowStartupLocation == WindowStartupLocation.CenterScreen && GetCursorPos(out POINT pointer)
-            ? MonitorFromPoint(pointer, MONITOR_DEFAULTTONEAREST)
-            : MonitorFromWindow(new WindowInteropHelper(this).Handle, MONITOR_DEFAULTTONEAREST);
-        var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
-        if (screen == IntPtr.Zero || !GetMonitorInfo(screen, ref info)) return fallback;
-        if (GetDpiForMonitor(screen, 0, out uint dpi, out _) != 0 || dpi == 0) return fallback;
-        return new Size((info.rcWork.right - info.rcWork.left) * 96.0 / dpi, (info.rcWork.bottom - info.rcWork.top) * 96.0 / dpi);
-    }
-
-    [DllImport("shcore.dll")] private static extern int GetDpiForMonitor(IntPtr screen, int kind, out uint x, out uint y);
 }

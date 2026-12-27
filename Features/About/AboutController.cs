@@ -30,7 +30,7 @@ namespace KillerSetup.Features.About
         {
             try
             {
-                using var file = File.OpenRead(typeof(AboutController).Assembly.Location);
+                using var file = File.OpenRead(HostComputer.OwnFile);
                 using var sha = SHA256.Create();
                 string hash = BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "");
                 return hash[..32] + "\n" + hash[32..];

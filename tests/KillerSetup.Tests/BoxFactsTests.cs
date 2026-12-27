@@ -58,6 +58,19 @@ public class BoxFactsTests
         Assert.Equal(["Size 5"], Lines(false, await App(forEveryone: "2.0.0", forMe: "1.0.0")));
     }
 
+    [Fact]
+    public async Task An_app_that_comes_as_a_package_needs_permission_when_it_is_new_too()
+    {
+        var app = new AppChoice(new KillerApp("Any", "any.deb", "text", IsPackage: true));
+        await AppCheck.RunAsync([app], (_, _) => null, new GitHubReleases(new FakeGitHub(_ => new(HttpStatusCode.OK)
+        {
+            Content = new StringContent("""{"tag_name":"v2.0.0","assets":[{"name":"any.deb","size":5242880}]}"""),
+        })));
+
+        Assert.True(app.ForEveryone);
+        Assert.Equal(["Size 5", "Permission"], Lines(false, app));
+    }
+
     [Theory]
     [InlineData(true, "8.0.34", "10.0.16")]
     [InlineData(false, "8.0.34", "9.0.23", "11.0.1")]

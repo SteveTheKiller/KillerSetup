@@ -1,0 +1,19 @@
+using KillerSetup.Features.Catalog;
+using KillerSetup.Features.Install;
+
+namespace KillerSetup.Services;
+
+/// <summary>What the window asks of the system it runs on. This is Windows; Linux/HostComputer.cs is the other one.</summary>
+internal static class HostComputer
+{
+    internal static IReadOnlyList<KillerApp> Apps => KillerApps.All;
+
+    /// <summary>The version of an installed app, for everyone or for this account.</summary>
+    internal static string? Installed(string app, bool everyone) => UninstallEntries.DisplayVersion(app, everyone);
+    internal static IReadOnlyList<string> DotNetVersions() => InstalledDotNet.DesktopVersions();
+    internal static bool CanElevate() => AccountRights.IsAdministratorAccount();
+    internal static IInstallWork Work() => new InstallWork();
+
+    /// <summary>The program's own file, for its checksum on the About card.</summary>
+    internal static string OwnFile => typeof(HostComputer).Assembly.Location;
+}

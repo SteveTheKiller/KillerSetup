@@ -10,7 +10,7 @@ public static class AppCheck
     public static async Task<CheckFailure?> RunAsync(IReadOnlyList<AppChoice> rows, Func<string, bool, string?> displayVersion,
         GitHubReleases releases, Computer? computer = null, CancellationToken cancel = default)
     {
-        var missing = rows.Where(row => row.Latest is null).ToList();
+        var missing = rows.Where(row => !row.IsAnswered).ToList();
         foreach (var row in missing) row.Found(InstalledCopies.Find(row.Name, displayVersion), computer);
 
         CheckFailure? failure = null;

@@ -11,7 +11,7 @@ namespace KillerSetup.Shell;
 public partial class MainWindow
 {
     /// <summary>What a run does to the computer. Tests put a computer of their own in its place.</summary>
-    internal static Func<IInstallWork> Work { get; set; } = () => new InstallWork();
+    internal static Func<IInstallWork> Work { get; set; } = HostComputer.Work;
 
     private InstallRun? _run;
     private bool _stopping, _closeAfterRun;
@@ -42,7 +42,7 @@ public partial class MainWindow
         bool done = _flow.Page == SetupPage.Done;
         RunTitle.SetResourceReference(TextBlock.TextProperty, done ? "Str_Done_Title" : "Str_Working_Title");
         RunText.Text = done ? Outcome(run) : Announcement(run);
-        foreach (RunRow row in RunList.ItemsSource) row.Say();
+        foreach (RunRow row in RunList.ItemsSource!) row.Say();
         // An app goes in the box when it is installed.
         var installed = run.Steps.Where(step => step.State == StepState.Done).Select(step => step.Job?.App);
         Box.Show([.. _flow.Chosen.Where(app => installed.Contains(app.App))], canTick: false, facts: false);

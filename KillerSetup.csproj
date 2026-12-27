@@ -23,7 +23,7 @@
     <!-- Shown on the About card beside the version. The release puts the date from its CHANGELOG section here. -->
     <ReleaseDate>Unreleased</ReleaseDate>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**;**\bin\**;**\obj\**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**;Linux\**;**\bin\**;**\obj\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

@@ -3,6 +3,9 @@ using KillerSetup.Features.Catalog;
 
 namespace KillerSetup.Features.Install;
 
+/// <summary>A file that was fetched and checked.</summary>
+public sealed record ReadyFile(string Path, string Sha256, Version Version);
+
 /// <summary>What a run does to the computer. A null job is .NET 10.</summary>
 public interface IInstallWork
 {

@@ -8,9 +8,6 @@ using KillerSetup.Services;
 
 namespace KillerSetup.Features.Install;
 
-/// <summary>A file that was fetched and checked.</summary>
-public sealed record ReadyFile(string Path, string Sha256, Version Version);
-
 /// <summary>Fetches the files of a run into a folder of its own. A file is only given out when its hash is the one its
 /// release lists and it passes PackageRules. Any other is deleted.</summary>
 public sealed class Downloads : IDisposable

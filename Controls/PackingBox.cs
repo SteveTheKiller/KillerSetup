@@ -27,7 +27,7 @@ public sealed class PackingBox : Panel
         internal readonly AppChoice App = app;
         internal readonly TranslateTransform Move = new();
         internal readonly RotateTransform Tilt = new();
-        internal readonly AppPicture Picture = new() { App = app.Name, Width = IconSize, Height = IconSize, RenderTransformOrigin = new Point(.5, .5) };
+        internal readonly AppPicture Picture = new() { App = app.Name, Width = IconSize, Height = IconSize, RenderTransformOrigin = GradientPoint.At(.5, .5) };
     }
 
     private readonly Canvas _art = new() { Width = BoxWidth, Height = BoxHeight, IsHitTestVisible = false };
@@ -68,7 +68,12 @@ public sealed class PackingBox : Panel
 
     private static Image Wall(string name)
     {
-        var picture = new BitmapImage(new Uri("/KillerSetup;component/Assets/Box/" + name + ".png", UriKind.Relative));
+        using var file = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/Box/" + name + ".png"))!.Stream;
+        var picture = new BitmapImage();
+        picture.BeginInit();
+        picture.CacheOption = BitmapCacheOption.OnLoad;   // the stream closes here
+        picture.StreamSource = file;
+        picture.EndInit();
         var wall = new Image { Source = picture, Width = BoxWidth, Height = BoxHeight, Stretch = Stretch.Fill };
         RenderOptions.SetBitmapScalingMode(wall, BitmapScalingMode.HighQuality);
         return wall;
@@ -91,7 +96,7 @@ public sealed class PackingBox : Panel
             packed.Picture.RenderTransform = new TransformGroup { Children = { packed.Tilt, packed.Move } };
             _pile.Children.Add(packed.Picture);
             // Each one goes in behind those before it.
-            SetZIndex(packed.Picture, --_behind);
+            Panel.SetZIndex(packed.Picture, --_behind);
             Place(packed);
             // The updates are ticked one by one as GitHub answers, often in the same moment, and still fall in turn.
             double now = _clock.Elapsed.TotalMilliseconds, start = Math.Max(now, _nextDrop);

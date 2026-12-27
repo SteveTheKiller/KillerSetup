@@ -16,72 +16,76 @@ public sealed class AppTile : CheckBox
         nameof(StateText), typeof(string), typeof(AppTile), new PropertyMetadata(""));
     public static readonly DependencyProperty StateTextProperty = StateTextKey.DependencyProperty;
 
-    public string StateText => (string)GetValue(StateTextProperty);
+    public string StateText => GetValue(StateTextProperty) as string ?? "";
 
     private static readonly DependencyPropertyKey IsRoomyKey = DependencyProperty.RegisterReadOnly(
         nameof(IsRoomy), typeof(bool), typeof(AppTile), new PropertyMetadata(false));
     public static readonly DependencyProperty IsRoomyProperty = IsRoomyKey.DependencyProperty;
 
     /// <summary>True in a tile large enough for the large picture, which with its margins is 112 high.</summary>
-    public bool IsRoomy => (bool)GetValue(IsRoomyProperty);
+    public bool IsRoomy => GetValue(IsRoomyProperty) is true;
 
     private static readonly DependencyPropertyKey IsTightKey = DependencyProperty.RegisterReadOnly(
         nameof(IsTight), typeof(bool), typeof(AppTile), new PropertyMetadata(false));
     public static readonly DependencyProperty IsTightProperty = IsTightKey.DependencyProperty;
 
     /// <summary>True on a screen too low for the usual tiles.</summary>
-    public bool IsTight => (bool)GetValue(IsTightProperty);
+    public bool IsTight => GetValue(IsTightProperty) is true;
 
-    protected override void OnRenderSizeChanged(SizeChangedInfo change)
+    // The window's own rows, so they live as long as the tile does.
+    private AppChoice? _app;
+
+    private void SeeRoom() => this.SetValue(IsRoomyKey, this.ActualWidth >= 380 && this.ActualHeight >= 112);
+
+    public AppTile()
     {
-        base.OnRenderSizeChanged(change);
-        SetValue(IsRoomyKey, ActualWidth >= 380 && ActualHeight >= 112);
+        SizeChanged += (_, _) => SeeRoom();
+        DataContextChanged += (_, _) =>
+        {
+            if (_app is not null) _app.PropertyChanged -= Changed;
+            _app = DataContext as AppChoice;
+            if (_app is null) return;
+            _app.PropertyChanged += Changed;
+            this.SetResourceReference(AboutProperty, _app.DescriptionKey);
+            Changed(_app, null);
+        };
     }
 
     /// <summary>Takes on the longest words the tile can ever show, to be measured. ShowOwn ends it.</summary>
     internal void ShowLongest(bool tight)
     {
-        SetValue(IsRoomyKey, false);
-        SetValue(IsTightKey, tight);
+        this.SetValue(IsRoomyKey, false);
+        this.SetValue(IsTightKey, tight);
         const string version = "2.10.10";
         string longest = Enum.GetValues(typeof(AppState)).Cast<AppState>().Select(state =>
                 string.Format(Services.LocaleManager.Loc("Str_State_" + state), version, version) + (state == AppState.Current ? "  " + version : ""))
             .OrderByDescending(words => words.Length).First();
         // A current app already has its version after these words.
         int shown = DataContext is AppChoice { State: AppState.Current } app ? app.InstalledText!.Length + 1 : 0;
-        SetValue(StateTextKey, longest[..Math.Max(0, longest.Length - shown)]);
+        this.SetValue(StateTextKey, longest[..Math.Max(0, longest.Length - shown)]);
     }
 
     internal void ShowOwn(bool tight)
     {
-        SetValue(IsTightKey, tight);
-        SetValue(IsRoomyKey, ActualWidth >= 380 && ActualHeight >= 112);
+        this.SetValue(IsTightKey, tight);
+        SeeRoom();
         Say();
     }
-
-    public AppTile() => DataContextChanged += (_, change) =>
-    {
-        if (change.OldValue is AppChoice old) PropertyChangedEventManager.RemoveHandler(old, Changed, "");
-        if (change.NewValue is not AppChoice app) return;
-        PropertyChangedEventManager.AddHandler(app, Changed, "");
-        SetResourceReference(AboutProperty, app.DescriptionKey);
-        Changed(app, null);
-    };
 
     private static DependencyProperty Words(string name) => DependencyProperty.Register(
         "Localized" + name, typeof(string), typeof(AppTile), new PropertyMetadata("", (d, _) => ((AppTile)d).Say()));
 
     private void Changed(object? sender, PropertyChangedEventArgs? change)
     {
-        SetResourceReference(WordsProperty, "Str_State_" + ((AppChoice)DataContext).State);
+        this.SetResourceReference(WordsProperty, "Str_State_" + _app!.State);
         Say();
     }
 
     private void Say()
     {
         if (DataContext is not AppChoice app) return;
-        string state = string.Format((string?)GetValue(WordsProperty) ?? "", app.InstalledText, app.LatestText);
-        SetValue(StateTextKey, state);
+        string state = string.Format(GetValue(WordsProperty) as string ?? "", app.InstalledText, app.LatestText);
+        this.SetValue(StateTextKey, state);
         // The version of a current app stands beside its words, so it is read out after them.
         AutomationProperties.SetName(this, app.Name + ", " + GetValue(AboutProperty) + ", " + state
             + (app.State == AppState.Current ? ", " + app.InstalledText : ""));

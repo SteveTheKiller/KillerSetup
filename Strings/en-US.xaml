@@ -13,6 +13,8 @@
     <sys:String x:Key="Str_Box_Size">{0} MB to download</sys:String>
     <sys:String x:Key="Str_Box_Net10">Also gets .NET 10 from Microsoft</sys:String>
     <sys:String x:Key="Str_Box_Permission">Windows asks for permission once</sys:String>
+    <!-- A text whose key ends in Linux replaces the one without it there. -->
+    <sys:String x:Key="Str_Box_PermissionLinux">Your system asks for permission once</sys:String>
 
     <sys:String x:Key="Str_Setup_Back">Back</sys:String>
     <sys:String x:Key="Str_Setup_Next">Next</sys:String>
@@ -36,6 +38,9 @@
     <sys:String x:Key="Str_State_Update">Update from {0} to {1}</sys:String>
     <sys:String x:Key="Str_State_InstalledChecking">{0} installed, checking...</sys:String>
     <sys:String x:Key="Str_State_InstalledUnknown">{0} installed</sys:String>
+    <!-- Only on Linux. The second is for a system without one of these three package managers. -->
+    <sys:String x:Key="Str_State_NoVersion">No Linux version yet</sys:String>
+    <sys:String x:Key="Str_State_NoAppImage">Needs apt, dnf, or zypper</sys:String>
     <sys:String x:Key="Str_Choose_TryAgain">Try again</sys:String>
     <sys:String x:Key="Str_Check_Offline">KillerSetup can't reach GitHub, so it doesn't know the latest versions. Check your internet connection.</sys:String>
     <sys:String x:Key="Str_Check_Refused">GitHub isn't answering any more checks from your network right now. Try again in an hour.</sys:String>
@@ -44,6 +49,7 @@
     <sys:String x:Key="Str_Working_Text">Everything is downloaded and checked first, and then installed.</sys:String>
     <!-- {0} is a list of names, such as ".NET 10, KillerPDF". -->
     <sys:String x:Key="Str_Working_Permission">Installed for everyone on this computer: {0}. Windows will ask for permission once.</sys:String>
+    <sys:String x:Key="Str_Working_PermissionLinux">Installed for everyone on this computer: {0}. Your system will ask for permission once.</sys:String>
     <sys:String x:Key="Str_Done_Title">Done</sys:String>
     <sys:String x:Key="Str_Done_All">Everything you picked is installed.</sys:String>
     <sys:String x:Key="Str_Done_Some">Some of it wasn't installed. The reason is beside each one.</sys:String>
@@ -68,6 +74,7 @@
     <sys:String x:Key="Str_Problem_NotVerified">The downloaded file didn't pass its safety check, so it was not run.</sys:String>
     <sys:String x:Key="Str_Problem_DiskFull">There isn't enough free space on the disk.</sys:String>
     <sys:String x:Key="Str_Problem_NoPermission">It needs an administrator's permission, and Windows didn't get it.</sys:String>
+    <sys:String x:Key="Str_Problem_NoPermissionLinux">It needs an administrator's permission, and your system didn't get it.</sys:String>
     <sys:String x:Key="Str_Problem_AppOpen">Skipped, because the app is open.</sys:String>
     <sys:String x:Key="Str_Problem_Busy">The app is still open, or another installation is running.</sys:String>
     <sys:String x:Key="Str_Problem_NoNet10">It needs .NET 10, which wasn't installed.</sys:String>

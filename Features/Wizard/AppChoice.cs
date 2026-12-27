@@ -4,7 +4,7 @@ using KillerSetup.Features.Catalog;
 namespace KillerSetup.Features.Wizard;
 
 /// <summary>What a tile says about its app. Each has its words in Str_State_ and the name.</summary>
-public enum AppState { New, NewChecking, NewUnknown, NewNeedsAdmin, Current, Update, UpdateNeedsAdmin, InstalledChecking, InstalledUnknown, Twice }
+public enum AppState { New, NewChecking, NewUnknown, NewNeedsAdmin, Current, Update, UpdateNeedsAdmin, InstalledChecking, InstalledUnknown, Twice, NoVersion, NoAppImage }
 
 /// <summary>One tile on the Choose apps page: the app, the version that is here, the latest one, and its tick.</summary>
 public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
@@ -33,8 +33,12 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     public string? InstalledText => _installed?.ToString(3);
     public string? LatestText => Latest?.ToString(3);
 
+    /// <summary>There is nothing left to ask about it.</summary>
+    public bool IsAnswered => Latest is not null || App.Missing is not null;
+
     public AppState State => (_installed, Latest) switch
     {
+        _ when App.Missing is { } missing => missing == MissingBuild.Version ? AppState.NoVersion : AppState.NoAppImage,
         // Several installers remove one of the two copies, and that is the user's to decide.
         _ when Copies.Count > 1 => AppState.Twice,
         (null, null) => _failed ? AppState.NewUnknown : AppState.NewChecking,
@@ -45,7 +49,10 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     };
 
     /// <summary>It takes administrator rights that this account can't give.</summary>
-    private bool NeedsAdmin => !_computer.CanElevate && (Copies.Any(copy => copy.AllUsers) || App.NeedsNet10 && !_computer.HasNet10);
+    private bool NeedsAdmin => !_computer.CanElevate && (ForEveryone || App.NeedsNet10 && !_computer.HasNet10);
+
+    /// <summary>What a run installs is for every account: an update of such a copy, or a package.</summary>
+    public bool ForEveryone => Copies.Any(copy => copy.AllUsers) || Copies.Count == 0 && App.IsPackage;
 
     /// <summary>There is something to do: a known release that is not here yet.</summary>
     public bool CanChoose => State is AppState.New or AppState.Update;

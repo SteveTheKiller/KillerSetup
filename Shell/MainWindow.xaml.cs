@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using KillerSetup.Features.Catalog;
 using KillerSetup.Features.Wizard;
@@ -12,18 +13,18 @@ public partial class MainWindow : Window
     /// <summary>Stands in for GitHub in tests. Null is the network.</summary>
     internal static System.Net.Http.HttpMessageHandler? GitHub { get; set; }
 
-    /// <summary>What Windows lists as installed: an app's version, for everyone or for this account. Tests put another
+    /// <summary>What the system lists as installed: an app's version, for everyone or for this account. Tests put another
     /// computer in its place, and so with the .NET versions and the account's rights.</summary>
-    internal static Func<string, bool, string?> Installed { get; set; } = UninstallEntries.DisplayVersion;
-    internal static Func<IReadOnlyList<string>> DotNetVersions { get; set; } = InstalledDotNet.DesktopVersions;
-    internal static Func<bool> CanElevate { get; set; } = AccountRights.IsAdministratorAccount;
+    internal static Func<string, bool, string?> Installed { get; set; } = HostComputer.Installed;
+    internal static Func<IReadOnlyList<string>> DotNetVersions { get; set; } = HostComputer.DotNetVersions;
+    internal static Func<bool> CanElevate { get; set; } = HostComputer.CanElevate;
 
     private static Computer ThisComputer() => new(DotNet.Has10(DotNetVersions()), CanElevate());
 
     /// <summary>The app KillerSetup was started for, ticked when the window opens.</summary>
     internal static KillerApp? Wanted { get; set; }
 
-    private readonly SetupFlow _flow = new([.. KillerApps.All.Select(app => new AppChoice(app) { IsWanted = app == Wanted })]);
+    private readonly SetupFlow _flow = new([.. HostComputer.Apps.Select(app => new AppChoice(app) { IsWanted = app.Name == Wanted?.Name })]);
     private readonly GitHubReleases _releases = new(GitHub);
     private readonly CancellationTokenSource _closing = new();
     private bool _checking;
@@ -60,14 +61,14 @@ public partial class MainWindow : Window
     /// so opening the program on the Welcome page asks GitHub nothing.</summary>
     private async void CheckVersions()
     {
-        if (_checking || _flow.Apps.All(app => app.Latest is not null)) return;
+        if (_checking || _flow.Apps.All(app => app.IsAnswered)) return;
         _checking = true;
         ShowNote(false);
         try
         {
             _failure = await AppCheck.RunAsync(_flow.Apps, Installed, _releases, ThisComputer(), _closing.Token);
             if (_failure is null) return;
-            CheckNoteText.SetResourceReference(System.Windows.Controls.TextBlock.TextProperty, "Str_Check_" + _failure);
+            CheckNoteText.SetResourceReference(TextBlock.TextProperty, "Str_Check_" + _failure);
             ShowNote(true);
         }
         catch (OperationCanceledException) { }   // the window closed
@@ -85,7 +86,7 @@ public partial class MainWindow : Window
             bool here = i == (int)_flow.Page;
             pages[i].Page.Visibility = pages[i].Page == pages[(int)_flow.Page].Page ? Visibility.Visible : Visibility.Collapsed;
             KillerFamily.Theming.Marker.SetEnabled(pages[i].Step, here);
-            pages[i].Step.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, here ? "TextBrush" : "MutedTextBrush");
+            pages[i].Step.SetResourceReference(TextBlock.ForegroundProperty, here ? "TextBrush" : "MutedTextBrush");
         }
         if (_run is null) Box.Show([.. _flow.Chosen], canTick: _flow.Apps.Any(app => app.CanChoose));
         else ShowRun();

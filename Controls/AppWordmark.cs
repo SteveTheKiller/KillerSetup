@@ -15,19 +15,25 @@ namespace KillerSetup.Controls;
 public sealed class AppWordmark : Grid
 {
     // The two sizes of every title bar, 15 and 22.52, and the room its margins take off a line around the brush face.
-    private const double Ratio = 22.52 / 15, Above = 18 / 15d, Below = 22 / 15d, Lift = 5 / 15d;
+    private const double Ratio = 22.52 / 15, Above = 18 / 15d, Below = 22 / 15d;
+#if NET48 || WINDOWS
+    private const double Lift = 5 / 15d;
+#else
+    // Avalonia won't make the line shorter than its margins, so its letters start higher than in WPF and are lowered instead.
+    private const double Lift = -1.9 / 15;
+#endif
 
     public static readonly DependencyProperty AppProperty = DependencyProperty.Register(
         nameof(App), typeof(string), typeof(AppWordmark), new PropertyMetadata("", (d, _) => ((AppWordmark)d).Draw()));
 
     /// <summary>The app's plain name, such as KillerNotes.</summary>
-    public string App { get => (string)GetValue(AppProperty); set => SetValue(AppProperty, value); }
+    public string App { get => GetValue(AppProperty) as string ?? ""; set => SetValue(AppProperty, value); }
 
     public static readonly DependencyProperty SizeProperty = DependencyProperty.Register(
         nameof(Size), typeof(double), typeof(AppWordmark), new PropertyMetadata(15d, (d, _) => ((AppWordmark)d).Draw()));
 
     /// <summary>The size of the first word; a title bar has 15.</summary>
-    public double Size { get => (double)GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
+    public double Size { get => GetValue(SizeProperty) is double size ? size : 15; set => SetValue(SizeProperty, value); }
 
     // Each app's own wordmark color, as in its README and on the sites, and the ink its marker has on Light.
     private static readonly Dictionary<string, (string Word, string Ink)> Colors = new()
@@ -109,7 +115,8 @@ public sealed class AppWordmark : Grid
         var (one, two) = Words(App);
         first = new Run(one);
         second = new Run(two) { FontSize = Size * Ratio };
-        var text = new TextBlock(first) { FontSize = Size };
+        var text = new TextBlock { FontSize = Size };
+        text.Inlines!.Add(first);
         text.Inlines.Add(second);
         text.SetResourceReference(TextBlock.FontFamilyProperty, "WordmarkFont");
         second.SetResourceReference(TextElement.FontFamilyProperty, "WordmarkAccentFont");

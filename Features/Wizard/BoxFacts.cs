@@ -16,7 +16,7 @@ public static class BoxFacts
             facts.Add(new("Size", Math.Max(1, (long)Math.Round(chosen.Sum(app => app.Size!.Value) / (1024.0 * 1024)))));
         bool net10 = net10Missing && chosen.Any(app => app.App.NeedsNet10);
         if (net10) facts.Add(new("Net10"));
-        if (net10 || chosen.Any(app => app.Copies.Any(copy => copy.AllUsers && copy.Version < app.Latest)))
+        if (net10 || chosen.Any(app => app.Copies.Any(copy => copy.AllUsers && copy.Version < app.Latest) || app.Copies.Count == 0 && app.ForEveryone))
             facts.Add(new("Permission"));
         return facts;
     }

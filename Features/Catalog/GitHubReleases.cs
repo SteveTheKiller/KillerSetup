@@ -49,8 +49,10 @@ public sealed class GitHubReleases
         catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { return Failed(CheckFailure.Offline); }
         catch (HttpRequestException error)
         {
-            // The network's own error is inside, and has no answer in it when none came.
-            return Failed(error.InnerException is WebException { Response: null } ? CheckFailure.Offline : CheckFailure.Unreadable);
+            // The network's own error is inside, and has no answer in it when none came. On Windows it is the first kind,
+            // on Linux one of the others.
+            return Failed(error.InnerException is WebException { Response: null } or System.Net.Sockets.SocketException or System.IO.IOException
+                ? CheckFailure.Offline : CheckFailure.Unreadable);
         }
         catch (JsonException) { return Failed(CheckFailure.Unreadable); }
     }

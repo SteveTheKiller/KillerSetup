@@ -4,7 +4,13 @@ namespace KillerSetup.Features.Catalog;
 /// installed apps, and the installer is the file its GitHub releases carry.</summary>
 /// <param name="UpdatesWhileOpen">Its installer copes with a running copy: it puts the new version beside it, or ends
 /// KillerMCP, which has no window and nothing unsaved.</param>
-public sealed record KillerApp(string Name, string Installer, string DescriptionKey, bool NeedsNet10 = false, bool UpdatesWhileOpen = false);
+/// <param name="IsPackage">The system's package manager installs it, always for every account.</param>
+/// <param name="Missing">Why this system can't have it, or null when it can.</param>
+public sealed record KillerApp(string Name, string Installer, string DescriptionKey, bool NeedsNet10 = false, bool UpdatesWhileOpen = false,
+    bool IsPackage = false, MissingBuild? Missing = null);
+
+/// <summary>Version: there is none for this system yet. AppImage: there is one, and it needs a package manager.</summary>
+public enum MissingBuild { Version, AppImage }
 
 public static class KillerApps
 {
