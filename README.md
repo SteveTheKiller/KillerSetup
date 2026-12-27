@@ -1,44 +1,94 @@
 # KillerSetup
 
-One installer for every [Killer Tools](https://killertools.net) app on Windows and Linux.
+One installer for every [Killer Tools](https://killertools.net) app on Windows and Linux: KillerPDF, KillerNotes, KillerScan, KillerShell, Killendar, KillerBench, KillerShot, and KillerMCP.
 
-> **KillerSetup is in development, and there is no release yet.**
+It shows which of them you have and which have an update. Pick the ones you want, and it installs them one after another. The apps that need an update are already ticked. It's free, open source, needs no account, and has no telemetry. It only goes online for the version lists and for the files you asked for.
 
-- It installs the apps you pick, and updates the ones you already have. Portable copies are left alone, and an open app is never closed unasked.
-- On Windows, each app comes with its own installer from its GitHub release. The checksum, signature and version of every download are checked before it runs, and .NET 10 comes from Microsoft when an app needs it.
-- On Linux, KillerSetup's `.deb` or `.rpm` sets up the Killer Tools package repository, and apt, dnf, or zypper installs the apps from it. The repository stays when you remove KillerSetup. On other systems, KillerSetup is an AppImage and so are the apps. Where there is apt, dnf, or zypper, the AppImage installs the right package in its place.
-- It speaks 28 languages.
+## What it does
 
-## Installing on Linux
+- Installs the newest release of each app, and updates the ones you already have. Portable copies are left alone.
+- Checks every download before it runs. A file that fails is deleted.
+- Never closes an open app unasked. You close it yourself, let KillerSetup ask it to close, or skip it.
+- Says why when an app wasn't installed, right beside that app.
+- Has a Select all button, 28 languages, and the fourteen Killer themes. F1 shows the keyboard shortcuts.
 
-Open the downloaded `.deb` or `.rpm` with your system's software app, or use the package manager in the folder you saved it in:
+## Windows
 
-```bash
+[Download KillerSetup.exe](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup.exe) and run it. It's one file, and it doesn't install itself. It needs Windows 11, or Windows 10 version 1903 or newer, on a 64-bit PC.
+
+- **The apps' own installers.** KillerSetup downloads each app's installer from its GitHub release and checks the checksum, signature, publisher, and version. What you get is the same app you would get from its own site.
+- **.NET 10.** KillerPDF, KillerBench, KillerShot, and KillerMCP need the .NET 10 Desktop Runtime. When it's missing, KillerSetup gets it from Microsoft.
+- **For you or for everyone.** A new app is installed for your account, or for everyone on the PC if you tick that. An update keeps the kind of copy you have. KillerMCP is always for one account.
+- **Permission.** Windows asks once in a run, and only for .NET 10 and for apps that are installed for everyone.
+- **Installed twice.** An app that is there for everyone and for your account too says so. **Keep one** updates the copy for everyone, removes the other one, and keeps your settings.
+
+KillerSetup doesn't update itself on Windows. To get a newer one, download it again.
+
+### Starting with an app ticked
+
+The name of the file decides what is ticked when KillerSetup opens. `KillerSetup-KillerPDF.exe` opens with KillerPDF ticked, and `KillerSetup-All.exe` with every app. Each release has the same program under those names, and you can rename the file yourself.
+
+A switch does the same:
+
+```powershell
+.\KillerSetup.exe --app KillerPDF
+.\KillerSetup.exe --app All
+```
+
+Neither one installs anything by itself. You still press Install.
+
+## Linux
+
+64-bit only, for Ubuntu 22.04, Debian 12, Fedora, openSUSE Leap 16, and newer. No .NET install needed.
+
+Download the [.deb](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-linux-amd64.deb) for Ubuntu and Debian, or the [.rpm](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-linux-x86_64.rpm) for Fedora and openSUSE. Open it with your system's software app, or install it from the folder you saved it in.
+
+On Ubuntu and Debian:
+
+```sh
 sudo apt install ./KillerSetup-linux-amd64.deb
+```
+
+On Fedora:
+
+```sh
 sudo dnf install ./KillerSetup-linux-x86_64.rpm
+```
+
+On openSUSE:
+
+```sh
 sudo zypper install --allow-unsigned-rpm ./KillerSetup-linux-x86_64.rpm
 ```
 
-The packages themselves aren't signed, so your system says that this one comes from a third party. The release's `SHA256SUMS.txt` is signed and has the checksum of each file. Apps and updates that come from the repository afterwards are checked against its signed list. The packages need glibc 2.34 or newer.
+The package sets up the signed Killer Tools repository. KillerSetup then has apt, dnf, or zypper install the apps you pick, and your system asks for a password once in a run. After that, KillerSetup and the apps update with the rest of your system. Removing KillerSetup leaves the apps and the repository.
 
-## Building
+The package file itself isn't signed, so your system says that it comes from a third party. Its checksum is in the release's `SHA256SUMS.txt`, and that list is signed. Everything that comes from the repository afterwards is checked against its signed list.
 
-On Windows, KillerSetup runs on .NET Framework 4.8, which Windows 11 and Windows 10 from version 1903 already have. Building it needs the .NET 10 SDK on Windows.
+Without apt, dnf, or zypper, or when the base system is read-only, use [KillerSetup-x86_64.AppImage](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-x86_64.AppImage). Make it executable with `chmod +x KillerSetup-x86_64.AppImage` and start it. It installs the apps as AppImages for your account, checks each one against its signed release, and adds it to your menu. On a system that has a package manager, the AppImage installs the right package in its place.
+
+An app with no Linux version stays in the list in gray and says so. KillerMCP has no AppImage, so it needs apt, dnf, or zypper. After KillerMCP is installed, KillerSetup connects it to the AI apps in your account.
+
+## Build from source
+
+On Windows, with the .NET 10 SDK:
 
 ```powershell
-dotnet build KillerSetup.csproj
+git clone https://github.com/SteveTheKiller/KillerSetup.git
+cd KillerSetup
+dotnet build KillerSetup.csproj -c Release
 dotnet test tests\KillerSetup.Tests\KillerSetup.Tests.csproj
 ```
 
-The Linux version shares most of its code and uses Avalonia for the window. Building it needs the .NET 10 SDK and Python 3, which translates the window's layout first.
+The Linux version shares most of its code and uses Avalonia for the window. It needs the .NET 10 SDK and Python 3, which translates the window's layout first:
 
-```bash
+```sh
 python3 Linux/translate.py
 dotnet build Linux/KillerSetup.Linux.csproj
 dotnet test tests/KillerSetup.Linux.Tests/KillerSetup.Linux.Tests.csproj
 ```
 
-`Linux/Package/build-packages.sh` makes the `.deb`, the `.rpm` and the AppImage on 64-bit Linux, and `test-packages.sh` beside it checks them without installing anything.
+`Linux/Package/build-packages.sh` makes the `.deb`, the `.rpm`, and the AppImage on 64-bit Linux. `test-packages.sh` beside it checks them without installing anything.
 
 ## License
 
