@@ -18,8 +18,8 @@ public sealed class Downloads : CheckedFiles
     public Downloads(string folder, HttpMessageHandler? handler = null, Func<string, PackageFile>? read = null) : base(folder, handler) =>
         _read = read ?? PackageFile.Read;
 
-    /// <param name="progress">Gets the bytes that are here so far.</param>
-    public Task<ReadyFile> AppAsync(AppJob job, Action<long>? progress, CancellationToken cancel) => Explained(async () =>
+    /// <param name="progress">Gets the bytes that are here so far, and how many there will be when the server says so.</param>
+    public Task<ReadyFile> AppAsync(AppJob job, Action<long, long?>? progress, CancellationToken cancel) => Explained(async () =>
     {
         string sums = Encoding.UTF8.GetString(await ListAsync(Release(job) + "SHA256SUMS.txt", cancel).ConfigureAwait(false));
         string hash = UpdateService.ChecksumFor(sums, job.App.Installer) ?? throw new InstallException(Problem.NotVerified);
@@ -28,7 +28,7 @@ public sealed class Downloads : CheckedFiles
     }, cancel);
 
     /// <summary>The newest .NET 10 Desktop Runtime that Microsoft lists.</summary>
-    public Task<ReadyFile> Net10Async(Action<long>? progress, CancellationToken cancel) => Explained(async () =>
+    public Task<ReadyFile> Net10Async(Action<long, long?>? progress, CancellationToken cancel) => Explained(async () =>
     {
         var (version, url, hash) = Newest(await ListAsync(Net10List, cancel).ConfigureAwait(false));
         string name = PackageRules.Net10Name(version);

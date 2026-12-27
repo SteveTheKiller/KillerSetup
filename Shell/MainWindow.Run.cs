@@ -23,9 +23,15 @@ public partial class MainWindow
         var plan = InstallPlan.For(_flow.Chosen, ThisComputer());
         var work = Work();
         _run = new InstallRun(plan, work);
-        RunList.ItemsSource = _run.Steps.Select(step => new RunRow(step, _flow.Apps.FirstOrDefault(app => app.App == step.Job?.App)?.Size)).ToList();
+        long? Said(RunStep step) => _flow.Apps.FirstOrDefault(app => app.App == step.Job?.App)?.Size;
+        RunList.ItemsSource = _run.Steps.Select(step => new RunRow(step, Said(step))).ToList();
         foreach (var step in _run.Steps)
-            step.PropertyChanged += (_, change) => { if (change.PropertyName != nameof(RunStep.Bytes)) ShowPage(); };
+            step.PropertyChanged += (_, change) =>
+            {
+                if (change.PropertyName != nameof(RunStep.Bytes)) ShowPage();
+                // The bytes come from a download's own thread.
+                Dispatcher.BeginInvoke(new Action(() => TotalBar.Filled = RunProgress.Of(_run.Steps, Said)));
+            };
         ShowPage();
         try { await _run.RunAsync(); }
         finally { (work as IDisposable)?.Dispose(); }
@@ -40,6 +46,7 @@ public partial class MainWindow
     {
         if (_run is not { } run) return;
         bool done = _flow.Page == SetupPage.Done;
+        TotalBar.Visibility = done ? Visibility.Collapsed : Visibility.Visible;
         RunTitle.SetResourceReference(TextBlock.TextProperty, done ? "Str_Done_Title" : "Str_Working_Title");
         RunText.Text = done ? Outcome(run) : Announcement(run);
         foreach (RunRow row in RunList.ItemsSource!) row.Say();

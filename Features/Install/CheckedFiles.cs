@@ -16,13 +16,14 @@ public abstract class CheckedFiles : IDisposable
 
     private readonly string _folder;
     private readonly HttpClient _http;
+    private readonly Answer _answer;
 
     /// <param name="handler">Stands in for the network in tests.</param>
     protected CheckedFiles(string folder, HttpMessageHandler? handler)
     {
         _folder = folder;
         // Windows picks the newest TLS it has, because nothing here names one. The deadlines are per file.
-        _http = new HttpClient(handler ?? new HttpClientHandler()) { Timeout = Timeout.InfiniteTimeSpan };
+        _http = new HttpClient(_answer = new Answer(handler ?? new HttpClientHandler())) { Timeout = Timeout.InfiniteTimeSpan };
         _http.DefaultRequestHeaders.UserAgent.ParseAdd("KillerSetup");
     }
 
@@ -38,14 +39,14 @@ public abstract class CheckedFiles : IDisposable
     /// <param name="hash">SHA-256 from our own releases, SHA-512 from Microsoft's list.</param>
     /// <param name="mayRun">The check of the whole file, by its path.</param>
     protected async Task<ReadyFile> FileAsync(Uri from, string name, string hash, Version version, Func<string, bool> mayRun,
-        Action<long>? progress, CancellationToken cancel)
+        Action<long, long?>? progress, CancellationToken cancel)
     {
         // A folder for each, so no other file is beside a program when it starts.
         string folder = Path.Combine(_folder, Guid.NewGuid().ToString("N")), path = Path.Combine(folder, name);
         Directory.CreateDirectory(folder);
         try
         {
-            using (var file = new CountingFile(path, progress))
+            using (var file = new CountingFile(path, bytes => progress?.Invoke(bytes, _answer.Length)))
                 await HttpDownload.CopyToAsync(_http, from, file, FileTime, MostBytes, cancel).ConfigureAwait(false);
             cancel.ThrowIfCancellationRequested();
             using var held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -96,12 +97,26 @@ public abstract class CheckedFiles : IDisposable
         catch (UnauthorizedAccessException) { }
     }
 
-    private sealed class CountingFile(string path, Action<long>? progress) : FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None)
+    /// <summary>Notes how long the file is that the server is sending. Files are fetched one after another.</summary>
+    private sealed class Answer(HttpMessageHandler network) : DelegatingHandler(network)
+    {
+        public long? Length { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Length = null;
+            var answer = await base.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            Length = answer.Content?.Headers.ContentLength;
+            return answer;
+        }
+    }
+
+    private sealed class CountingFile(string path, Action<long> progress) : FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None)
     {
         public override async Task WriteAsync(byte[] array, int offset, int count, CancellationToken cancellationToken)
         {
             await base.WriteAsync(array, offset, count, cancellationToken).ConfigureAwait(false);
-            progress?.Invoke(Position);
+            progress(Position);
         }
     }
 }

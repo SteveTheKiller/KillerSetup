@@ -24,14 +24,14 @@ public class InstallRunTests
         public bool HasNet10 { get; set; } = true;
         public string? DisplayVersion(string app, bool everyone) => Versions.TryGetValue((app, everyone), out string version) ? version : null;
 
-        public Task<ReadyFile> DownloadAsync(AppJob? job, Action<long> progress, CancellationToken cancel)
+        public Task<ReadyFile> DownloadAsync(AppJob? job, Action<long, long?> progress, CancellationToken cancel)
         {
             string name = job?.App.Name ?? "NET";
             Did.Add("get " + name);
             Meanwhile?.Invoke("get " + name);
             cancel.ThrowIfCancellationRequested();
             if (NoDownload.TryGetValue(name, out var problem)) throw new InstallException(problem);
-            progress(7);
+            progress(7, 7);
             return Task.FromResult(new ReadyFile(name + ".exe", "hash", job?.Version ?? new Version(10, 0, 16)));
         }
 

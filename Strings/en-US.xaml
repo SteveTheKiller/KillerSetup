@@ -75,6 +75,7 @@
     <sys:String x:Key="Str_Run_Waiting">Waiting</sys:String>
     <sys:String x:Key="Str_Run_Downloading">Downloading, {0} MB so far</sys:String>
     <sys:String x:Key="Str_Run_DownloadingOf">Downloading, {0} of {1} MB</sys:String>
+    <sys:String x:Key="Str_Run_Checking">Checking the download</sys:String>
     <sys:String x:Key="Str_Run_Downloaded">Ready to install</sys:String>
     <sys:String x:Key="Str_Run_AppOpen">This app is open. Save your work and close it.</sys:String>
     <!-- The app runs as administrator, or only as an icon beside the clock. -->

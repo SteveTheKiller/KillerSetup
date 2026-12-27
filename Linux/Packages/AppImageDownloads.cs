@@ -12,7 +12,7 @@ public sealed class AppImageDownloads(string folder, HttpMessageHandler? handler
 {
     private readonly Func<byte[], byte[], bool> _signed = signed ?? ((list, signature) => ReleaseSignature.Verify(list, signature));
 
-    public Task<ReadyFile> AppAsync(AppJob job, Action<long>? progress, CancellationToken cancel) => Explained(async () =>
+    public Task<ReadyFile> AppAsync(AppJob job, Action<long, long?>? progress, CancellationToken cancel) => Explained(async () =>
     {
         byte[] list = await ListAsync(Release(job) + "SHA256SUMS.txt", cancel).ConfigureAwait(false);
         byte[] signature = await ListAsync(Release(job) + "SHA256SUMS.txt.sig", cancel).ConfigureAwait(false);

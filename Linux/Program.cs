@@ -122,10 +122,12 @@ internal static class Program
         var app = AppBuilder.Configure<App>().UsePlatformDetect().With(Fonts).LogToTrace(Avalonia.Logging.LogEventLevel.Warning);
         System.Diagnostics.Trace.Listeners.Add(new System.Diagnostics.TextWriterTraceListener(Console.Error));
         App.OnWayland = OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable("WAYLAND_DISPLAY") is { Length: > 0 } && !args.Contains("--x11");
+#pragma warning disable AVALONIA_WAYLAND_FORCE_CSD   // Avalonia may still rename it. A build with a newer Avalonia says so.
         if (OperatingSystem.IsLinux())
             app = App.OnWayland
                 ? app.With(new WaylandPlatformOptions { GlProfiles = [], ForceDrawnDecorations = true, AppId = "KillerSetup" }).UseWayland()
                 : app.With(new X11PlatformOptions { RenderingMode = [X11RenderingMode.Software] });
+#pragma warning restore AVALONIA_WAYLAND_FORCE_CSD
         return app.StartWithClassicDesktopLifetime(args);
     }
 }

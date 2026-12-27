@@ -17,7 +17,7 @@ internal sealed class InstallWork : IInstallWork, IDisposable
     public bool HasNet10 => DotNet.Has10(InstalledDotNet.DesktopVersions());
     public string? DisplayVersion(string app, bool everyone) => UninstallEntries.DisplayVersion(app, everyone);
 
-    public Task<ReadyFile> DownloadAsync(AppJob? job, Action<long> progress, CancellationToken cancel) =>
+    public Task<ReadyFile> DownloadAsync(AppJob? job, Action<long, long?> progress, CancellationToken cancel) =>
         job is null ? _downloads.Net10Async(progress, cancel) : _downloads.AppAsync(job, progress, cancel);
 
     public Task<int> InstallAsync(AppJob job, ReadyFile file)

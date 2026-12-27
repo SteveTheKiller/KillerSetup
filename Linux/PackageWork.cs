@@ -17,7 +17,7 @@ internal sealed class PackageWork : IInstallWork, IDisposable
     public string? DisplayVersion(string app, bool everyone) => HostComputer.Installed(app, everyone);
 
     // In the user's cache, because /tmp is often in memory and these files are large.
-    public Task<ReadyFile> DownloadAsync(AppJob? job, Action<long> progress, CancellationToken cancel) =>
+    public Task<ReadyFile> DownloadAsync(AppJob? job, Action<long, long?> progress, CancellationToken cancel) =>
         (_downloads ??= new(Path.Combine(HostComputer.UserFolder("XDG_CACHE_HOME", ".cache"), "KillerSetup-" + Guid.NewGuid().ToString("N")))).AppAsync(job!, progress, cancel);
 
     /// <summary>Only an AppImage is for one account.</summary>

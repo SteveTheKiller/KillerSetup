@@ -42,7 +42,7 @@ public sealed class DownloadsTests : IDisposable
     {
         var seen = new List<long>();
 
-        var file = await Files(Release()).AppAsync(_job, seen.Add, default);
+        var file = await Files(Release()).AppAsync(_job, (bytes, of) => { seen.Add(bytes); Assert.Equal(_program.Length, of); }, default);
 
         Assert.Equal(_program, File.ReadAllBytes(file.Path));
         Assert.Equal("KillerNotes.exe", Path.GetFileName(file.Path));
@@ -89,7 +89,7 @@ public sealed class DownloadsTests : IDisposable
     {
         using var cancel = new CancellationTokenSource();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Files(Release()).AppAsync(_job, _ => cancel.Cancel(), cancel.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Files(Release()).AppAsync(_job, (_, _) => cancel.Cancel(), cancel.Token));
 
         NothingIsLeft();
     }

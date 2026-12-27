@@ -11,7 +11,8 @@ public interface IInstallWork
 {
     bool HasNet10 { get; }
     string? DisplayVersion(string app, bool everyone);
-    Task<ReadyFile> DownloadAsync(AppJob? job, Action<long> progress, CancellationToken cancel);
+    /// <param name="progress">Gets the bytes that are here, and how many there will be when the server says so.</param>
+    Task<ReadyFile> DownloadAsync(AppJob? job, Action<long, long?> progress, CancellationToken cancel);
 
     /// <summary>Installs for this account, with its normal rights, and gives the installer's exit code.</summary>
     Task<int> InstallAsync(AppJob job, ReadyFile file);
@@ -62,6 +63,8 @@ public sealed class RunStep(AppJob? job) : INotifyPropertyChanged
     public Problem? Problem { get; private set; }
     /// <summary>How much of the download is here.</summary>
     public long Bytes { get; private set; }
+    /// <summary>How much it will be, once the server has said it.</summary>
+    public long? Total { get; private set; }
     public bool IsOver => State is StepState.Done or StepState.Failed;
 
     /// <summary>The file with the app's settings, when they could not be put back.</summary>
@@ -84,9 +87,9 @@ public sealed class RunStep(AppJob? job) : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
     }
 
-    internal void Has(long bytes)
+    internal void Has(long bytes, long? of = null)
     {
-        Bytes = bytes;
+        (Bytes, Total) = (bytes, of);
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Bytes)));
     }
 

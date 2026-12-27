@@ -28,19 +28,30 @@ public sealed class RunRow : INotifyPropertyChanged
     public bool IsDone => _step.State == StepState.Done;
     public bool HasFailed => _step.State == StepState.Failed;
 
+    // What the row's bar shows.
+    private RunBar _bar;
+    public double Filled => _bar.Filled;
+    public bool IsBusy => _bar.IsBusy;
+    public bool HasStopped => _bar.HasStopped;
+
     /// <summary>Says it again, for a new language too.</summary>
     internal void Say()
     {
         string text = Words();
-        if (text == Text && _step.State == StepState.Downloading) return;
-        Text = text;
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
+        var bar = RunProgress.Of(_step, _size);
+        // While it downloads, a screen reader hears the words only when they are new ones, and the bar moves on its own.
+        bool same = text == Text && _step.State == StepState.Downloading;
+        bool moved = bar != _bar;
+        (Text, _bar) = (text, bar);
+        if (!same) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
+        else if (moved) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Filled)));
     }
 
     private string Words() => _step switch
     {
         { State: StepState.Failed, Problem: { } problem } => string.Format(LocaleManager.Loc("Str_Problem_" + problem), _step.SavedSettings),
-        { State: StepState.Downloading } => _size is { } all
+        { State: StepState.Downloading } when RunProgress.IsChecking(_step, _size) => LocaleManager.Loc("Str_Run_Checking"),
+        { State: StepState.Downloading } => (_step.Total ?? _size) is { } all
             ? string.Format(LocaleManager.Loc("Str_Run_DownloadingOf"), Megabytes(Math.Min(_step.Bytes, all)), Megabytes(all))
             : string.Format(LocaleManager.Loc("Str_Run_Downloading"), Megabytes(_step.Bytes)),
         { State: StepState.Done, Job: { } job } => string.Format(LocaleManager.Loc(_step switch

@@ -65,7 +65,8 @@
                     <kui:AppWordmark Grid.Column="1" App="{Binding App}" Size="15" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                     <TextBlock x:Name="PlainName" Grid.Column="1" Text="{Binding Name}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"
                                Foreground="{DynamicResource TextBrush}" Visibility="Collapsed"/>
-                    <DockPanel Grid.Column="2" MinHeight="30">
+                    <DockPanel Grid.Column="2" MinHeight="30" VerticalAlignment="Center">
+                        <kui:ProgressLine DockPanel.Dock="Bottom" Margin="0,3,0,2" Filled="{Binding Filled, Mode=OneWay}" IsBusy="{Binding IsBusy, Mode=OneWay}" HasStopped="{Binding HasStopped, Mode=OneWay}"/>
                         <TextBlock x:Name="Mark" FontFamily="Segoe MDL2 Assets" FontSize="11" Margin="0,1,6,0" VerticalAlignment="Center" Visibility="Collapsed"/>
                         <TextBlock x:Name="Words" Text="{Binding Text, Mode=OneWay}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
                                    Foreground="{DynamicResource TextBrush}" AutomationProperties.LiveSetting="Polite"/>
@@ -374,9 +375,13 @@
                     </Border.Background>
                 </Border>
                 <Grid Grid.Column="0" Margin="{DynamicResource FooterCellMargin}">
-                    <TextBlock x:Name="StatusText" TextTrimming="CharacterEllipsis" Margin="{DynamicResource FooterStatusInset}"
-                               Foreground="{DynamicResource MutedTextBrush}" FontFamily="{DynamicResource BrandSansFont}"
-                               FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center"/>
+                    <DockPanel LastChildFill="False">
+                        <TextBlock x:Name="StatusText" TextTrimming="CharacterEllipsis" Margin="{DynamicResource FooterStatusInset}"
+                                   Foreground="{DynamicResource MutedTextBrush}" FontFamily="{DynamicResource BrandSansFont}"
+                                   FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center"/>
+                        <!-- The whole run. The words before it count the apps. -->
+                        <kui:ProgressLine x:Name="TotalBar" Width="180" Margin="12,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                    </DockPanel>
                     <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FooterBevelDarkBrush}" BorderThickness="{DynamicResource FooterCellLightThickness}"/>
                     <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FooterBevelLightBrush}" BorderThickness="{DynamicResource FooterCellDarkThickness}"/>
                 </Grid>
