@@ -7,7 +7,9 @@ public sealed class SetupFlow(IReadOnlyList<AppChoice> apps)
 {
     public IReadOnlyList<AppChoice> Apps { get; } = apps;
     public IEnumerable<AppChoice> Chosen => Apps.Where(a => a.IsChosen);
-    public SetupPage Page { get; private set; } = SetupPage.Welcome;
+
+    /// <summary>Someone who came for one app sees it ticked at once.</summary>
+    public SetupPage Page { get; private set; } = apps.Any(app => app.IsWanted) ? SetupPage.ChooseApps : SetupPage.Welcome;
 
     public bool CanGoBack => Page == SetupPage.ChooseApps;
     public bool CanGoNext => Page switch

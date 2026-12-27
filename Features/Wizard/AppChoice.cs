@@ -17,6 +17,9 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     public string Name => App.Name;
     public string DescriptionKey => App.DescriptionKey;
 
+    /// <summary>KillerSetup was started for this app.</summary>
+    public bool IsWanted { get; init; }
+
     /// <summary>Every installed copy. An app can be here for all users and for this account at once.</summary>
     public IReadOnlyList<InstalledCopy> Copies { get; private set; } = [];
     public Version? Latest { get; private set; }
@@ -75,8 +78,8 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
         Size = answer.Size;
         _failed = answer.Version is null;
         Changed();
-        // An update is ticked for the user. A new app is theirs to pick.
-        IsChosen = CanChoose && _installed is not null;
+        // An update is ticked for the user. A new app is theirs to pick, unless they came here for it.
+        IsChosen = CanChoose && (_installed is not null || IsWanted);
     }
 
     private void Changed() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));

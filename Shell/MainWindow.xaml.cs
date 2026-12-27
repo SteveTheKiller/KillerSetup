@@ -20,7 +20,10 @@ public partial class MainWindow : Window
 
     private static Computer ThisComputer() => new(DotNet.Has10(DotNetVersions()), CanElevate());
 
-    private readonly SetupFlow _flow = new([.. KillerApps.All.Select(app => new AppChoice(app))]);
+    /// <summary>The app KillerSetup was started for, ticked when the window opens.</summary>
+    internal static KillerApp? Wanted { get; set; }
+
+    private readonly SetupFlow _flow = new([.. KillerApps.All.Select(app => new AppChoice(app) { IsWanted = app == Wanted })]);
     private readonly GitHubReleases _releases = new(GitHub);
     private readonly CancellationTokenSource _closing = new();
     private bool _checking;
@@ -50,10 +53,11 @@ public partial class MainWindow : Window
         Box.Net10Missing = !DotNet.Has10(DotNetVersions());
         InitRoomForAllApps();
         ShowPage();
+        if (_flow.Page == SetupPage.ChooseApps) Loaded += (_, _) => CheckVersions();
     }
 
     /// <summary>Looks up what is installed and what is newest. It starts on the Choose apps page and never before it,
-    /// so opening the program alone asks GitHub nothing.</summary>
+    /// so opening the program on the Welcome page asks GitHub nothing.</summary>
     private async void CheckVersions()
     {
         if (_checking || _flow.Apps.All(app => app.Latest is not null)) return;

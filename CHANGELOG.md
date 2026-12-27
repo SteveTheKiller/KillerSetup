@@ -11,6 +11,7 @@ A setup wizard that installs the Killer Tools you pick and updates the ones you 
 - Windows asks for permission once, and only for .NET 10 and apps that are installed for everyone.
 - .NET 10 comes from Microsoft when a ticked app needs it and it's missing.
 - An open app is never closed unasked. You can close it yourself, let KillerSetup ask it to close, or skip it.
+- KillerSetup can open with one app already ticked: from its file name, such as `KillerSetup-KillerPDF.exe`, or with `--app KillerPDF`.
 - An app that is installed twice or needs an administrator says so and can't be ticked.
 - Four steps: Welcome, Choose apps, Working and Done, with Back, Next and Cancel. Choosing needs at least one app, and the ticks stay when you go back.
 - Choose apps has a tile for each app with its icon, its wordmark in its own color, and whether it's missing, up to date or has an update on GitHub. Apps with an update are ticked for you, and apps that are current can't be ticked.
