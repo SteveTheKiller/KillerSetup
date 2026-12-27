@@ -6,9 +6,10 @@ namespace KillerSetup.Features.Catalog;
 /// KillerMCP, which has no window and nothing unsaved.</param>
 /// <param name="IsPackage">The system's package manager installs it, always for every account.</param>
 /// <param name="OneAccountOnly">Its installer never installs for everyone.</param>
+/// <param name="OldOneRunsOn">An update replaces the file, and a running copy goes on undisturbed with the old one.</param>
 /// <param name="Missing">Why this system can't have it, or null when it can.</param>
 public sealed record KillerApp(string Name, string Installer, string DescriptionKey, bool NeedsNet10 = false, bool UpdatesWhileOpen = false,
-    bool IsPackage = false, bool OneAccountOnly = false, MissingBuild? Missing = null);
+    bool IsPackage = false, bool OneAccountOnly = false, bool OldOneRunsOn = false, MissingBuild? Missing = null);
 
 /// <summary>Version: there is none for this system yet. AppImage: there is one, and it needs a package manager.</summary>
 public enum MissingBuild { Version, AppImage }

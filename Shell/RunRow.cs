@@ -43,7 +43,12 @@ public sealed class RunRow : INotifyPropertyChanged
         { State: StepState.Downloading } => _size is { } all
             ? string.Format(LocaleManager.Loc("Str_Run_DownloadingOf"), Megabytes(Math.Min(_step.Bytes, all)), Megabytes(all))
             : string.Format(LocaleManager.Loc("Str_Run_Downloading"), Megabytes(_step.Bytes)),
-        { State: StepState.Done, Job: { } job } => string.Format(LocaleManager.Loc(_step.OldOneRuns ? "Str_Run_DoneOldRuns" : "Str_Run_DoneVersion"), job.Version.ToString(3)),
+        { State: StepState.Done, Job: { } job } => string.Format(LocaleManager.Loc(_step switch
+        {
+            { NotConnected: true } => "Str_Run_DoneNotConnected",
+            { OldOneRuns: true } => "Str_Run_DoneOldRuns",
+            _ => "Str_Run_DoneVersion",
+        }), job.Version.ToString(3)),
         { State: StepState.AppOpen, OnlyByHand: true } => LocaleManager.Loc("Str_Run_OnlyByHand"),
         _ => LocaleManager.Loc("Str_Run_" + _step.State),
     };

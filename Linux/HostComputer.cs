@@ -13,9 +13,13 @@ internal static class HostComputer
 
     internal static IReadOnlyList<KillerApp> Apps => LinuxApps.For(Kind);
 
+    internal static AppImages Images { get; } = new(Home, UserFolder("XDG_DATA_HOME", ".local/share"), Unpack);
+
     /// <summary>A package manager gets its repository's version. GitHub's is for AppImages.</summary>
     internal static IReleases Releases(HttpMessageHandler? network) => Kind == PackageKind.AppImage ? new GitHubReleases(network) : new PackageRepository(Kind, network);
-    internal static string? Installed(string app, bool everyone) => new InstalledPackages(Kind, Ask).Version(app, everyone);
+
+    internal static string? Installed(string app, bool everyone) => Kind != PackageKind.AppImage ? new InstalledPackages(Kind, (program, arguments) => Ask(program, arguments)).Version(app, everyone)
+        : everyone ? null : Images.Version(app);
 
     /// <summary>No app needs one here.</summary>
     internal static IReadOnlyList<string> DotNetVersions() => [];
@@ -30,11 +34,34 @@ internal static class HostComputer
     internal static string OwnFile => LinuxUpdateRules.RunningAppImage(Environment.GetEnvironmentVariable("APPIMAGE"),
         Environment.GetEnvironmentVariable("APPDIR"), Environment.ProcessPath) ?? Environment.ProcessPath!;
 
-    private static string? Ask(string program, string[] arguments)
+    private static string Home => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+    /// <summary>One of the user's folders. A setting that isn't a full path doesn't count.</summary>
+    internal static string UserFolder(string setting, string usual) =>
+        Environment.GetEnvironmentVariable(setting) is { Length: > 0 } set && Path.IsPathRooted(set) ? set : Path.Combine(Home, usual);
+
+    /// <summary>The files at the top of an AppImage. Its own starter unpacks them, which also works where AppImages can't start.</summary>
+    private static Dictionary<string, byte[]> Unpack(string image, string pattern)
+    {
+        var files = new Dictionary<string, byte[]>();
+        string? folder = null;
+        try
+        {
+            folder = Directory.CreateTempSubdirectory("KillerSetup-").FullName;
+            if (Ask(image, ["--appimage-extract", pattern], folder) is null) return files;
+            foreach (string file in Directory.EnumerateFiles(Path.Combine(folder, "squashfs-root")))
+                if (File.Exists(file)) files[Path.GetFileName(file)] = File.ReadAllBytes(file);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+        finally { try { if (folder is not null) Directory.Delete(folder, recursive: true); } catch (IOException) { } }
+        return files;
+    }
+
+    private static string? Ask(string program, string[] arguments, string folder = "")
     {
         try
         {
-            using var process = Process.Start(new ProcessStartInfo(program, arguments) { RedirectStandardOutput = true, RedirectStandardError = true });
+            using var process = Process.Start(new ProcessStartInfo(program, arguments) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = folder });
             if (process is null) return null;
             var output = process.StandardOutput.ReadToEndAsync();
             _ = process.StandardError.ReadToEndAsync();   // a full error pipe would stall it

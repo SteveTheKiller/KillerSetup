@@ -20,6 +20,7 @@ A setup wizard that installs the Killer Tools you pick and updates the ones you 
 - An open box beside the list. Each app you tick drops into it on top of the ones before, and the ones above fall down when you take one out. Below it is the size of the download, whether .NET 10 is needed, and whether Windows will ask for permission.
 - The window opens large enough for all eight apps and can't be made smaller than that, also on a small laptop screen.
 - On Linux, the same window shows which Killer Tools have a Linux version and which of yours have an update. With apt, dnf, or zypper it offers the version in the Killer Tools package repository, and says so when GitHub has another one.
+- On Linux, the package manager installs the apps from that repository after your system has asked for permission once. Without one of the three, each app is an AppImage from its signed GitHub release, in your Applications folder and in the menu. An open app can stay open. KillerMCP is connected to the AI apps in your account.
 - An app icon: the open box.
 - A message and a Try again button when GitHub can't be reached or doesn't answer.
 - The fourteen Killer themes with their accents. It opens in Light with Green.

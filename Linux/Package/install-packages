@@ -1,0 +1,72 @@
+#!/bin/sh
+# The only part of KillerSetup that runs as root. pkexec starts it once in a run, after the system asked for permission
+# (net.killertools.killersetup.policy). It reads one package name per line and answers each with the name and the package
+# manager's exit code. It installs nothing but the names below, and only as the package manager gets them: from the
+# repositories it knows, with their signatures checked. When the window is gone, the names end and so does this.
+set -u
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+LC_ALL=C
+DEBIAN_FRONTEND=noninteractive
+export PATH LC_ALL DEBIAN_FRONTEND
+
+# A window that closes takes the pipe with it. A package manager at work must not end because of that.
+trap '' HUP INT PIPE
+
+key=/usr/share/killersetup/killertools.asc
+source=/etc/apt/sources.list.d/killertools.sources
+
+if [ -x /usr/bin/apt-get ] && [ -x /usr/bin/dpkg-query ]; then manager=apt
+elif [ -x /usr/bin/zypper ] && grep -qi '^ID.*suse' /etc/os-release; then manager=zypper
+elif [ -x /usr/bin/dnf ]; then manager=dnf
+elif [ -x /usr/bin/zypper ]; then manager=zypper
+else echo unsupported; exit 1
+fi
+
+# The package manager gets no input, or it would read the next names, and its output has no reader. It keeps its own log.
+quietly() { "$@" < /dev/null > /dev/null 2>&1; }
+
+there() {
+    case $manager in
+        apt) [ "$(/usr/bin/dpkg-query -W -f '${db:Status-Status}' "$1" 2> /dev/null)" = installed ] ;;
+        *) quietly /usr/bin/rpm -q "$1" ;;
+    esac
+}
+
+apt_install() {
+    quietly /usr/bin/apt-get -y --no-remove -o DPkg::Lock::Timeout=120 \
+        -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold install "$1"
+}
+
+refresh() {
+    case $manager in
+        # Only our own list, which is small. The others stay as they are.
+        apt) quietly /usr/bin/apt-get -o DPkg::Lock::Timeout=120 -o Dir::Etc::sourcelist=$source -o Dir::Etc::sourceparts=- \
+            -o APT::Get::List-Cleanup=0 update ;;
+        # The key that came with this package, so none that the repository offers has to be taken on trust.
+        zypper) quietly /usr/bin/rpm --import $key; quietly /usr/bin/zypper --non-interactive refresh killertools ;;
+        dnf) quietly /usr/bin/dnf -y --refresh makecache ;;
+    esac
+}
+
+install() {
+    case $manager in
+        # What it depends on may need the system's own lists, and those can be old or missing.
+        apt) apt_install "$1" || { quietly /usr/bin/apt-get -o DPkg::Lock::Timeout=120 update; apt_install "$1"; } ;;
+        zypper) if there "$1"; then quietly /usr/bin/zypper --non-interactive update "$1"
+            else quietly /usr/bin/zypper --non-interactive install "$1"; fi ;;
+        dnf) if there "$1"; then quietly /usr/bin/dnf -y upgrade "$1"
+            else quietly /usr/bin/dnf -y install "$1"; fi ;;
+    esac
+}
+
+echo ready
+fresh=
+while read -r name; do
+    case $name in
+        killerpdf|killernotes|killerscan|killendar|killershot|killermcp) ;;
+        *) echo "refused 64"; continue ;;
+    esac
+    [ -n "$fresh" ] || { refresh; fresh=yes; }
+    install "$name"
+    echo "$name $?"
+done

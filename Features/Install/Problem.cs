@@ -12,6 +12,8 @@ public enum Problem
     DiskFull,
     /// <summary>The user said no when Windows asked for permission.</summary>
     NoPermission,
+    /// <summary>Only on Linux: this KillerSetup came without the part that installs packages.</summary>
+    NoHelper,
     /// <summary>The app is open.</summary>
     AppOpen,
     /// <summary>Another installation is running.</summary>

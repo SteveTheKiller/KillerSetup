@@ -13,6 +13,8 @@
   <ItemGroup>
     <Compile Include="..\..\Features\Wizard\*.cs" Exclude="..\..\Features\Wizard\StartChoice.cs" Link="Wizard\%(Filename)%(Extension)" />
     <Compile Include="..\..\Features\Catalog\*.cs" Link="Catalog\%(Filename)%(Extension)" />
+    <Compile Include="..\..\Features\Install\CheckedFiles.cs;..\..\Services\HttpDownload.cs;..\..\Services\UpdateService.cs;..\..\Services\AppInfo.cs;..\..\Linux\Kit\ReleaseSignature.cs;..\..\Linux\Kit\LinuxUpdateRules.cs" Link="Install\%(Filename)%(Extension)" />
+    <Compile Include="..\..\Features\Install\InstallPlan.cs;..\..\Features\Install\InstallRun.cs;..\..\Features\Install\Problem.cs" Link="Install\%(Filename)%(Extension)" />
     <Compile Include="..\..\Linux\Packages\*.cs" Link="Packages\%(Filename)%(Extension)" />
     <!-- The same tests on the .NET that the Linux program runs on, where network errors look different. -->
     <Compile Include="..\KillerSetup.Tests\AppCheckTests.cs;..\KillerSetup.Tests\BoxFactsTests.cs;..\KillerSetup.Tests\BoxPileTests.cs;..\KillerSetup.Tests\GitHubReleasesTests.cs;..\KillerSetup.Tests\SetupFlowTests.cs" Link="Shared\%(Filename)%(Extension)" />

@@ -16,6 +16,9 @@ public interface IInstallWork
     /// <summary>Installs for this account, with its normal rights, and gives the installer's exit code.</summary>
     Task<int> InstallAsync(AppJob job, ReadyFile file);
 
+    /// <summary>What an app that is in still needs in the user's own account. Gives false when that didn't work.</summary>
+    Task<bool> FinishAsync(AppJob job);
+
     /// <summary>Lets Windows ask, once. Throws NoPermission when the answer is no.</summary>
     Task<IElevatedWork> AskPermissionAsync();
 
@@ -69,6 +72,9 @@ public sealed class RunStep(AppJob? job) : INotifyPropertyChanged
 
     /// <summary>The app is updated, and the version before it still runs.</summary>
     public bool OldOneRuns { get; internal set; }
+
+    /// <summary>KillerMCP is in, and the AI apps of this account couldn't be connected to it.</summary>
+    public bool NotConnected { get; internal set; }
 
     internal ReadyFile? File { get; set; }
 
@@ -165,7 +171,8 @@ public sealed class InstallRun
     {
         if (_stop.IsCancellationRequested) { step.Is(StepState.Failed, Problem.Stopped); return; }
         if (LacksNet10(step)) { step.Is(StepState.Failed, Problem.NoNet10); return; }
-        if (step.Job is { IsCurrent: true }) return;
+        // A package manager fetches and checks its packages itself.
+        if (step.Job is { IsCurrent: true } or { App.IsPackage: true }) return;
         step.Is(StepState.Downloading);
         try
         {
@@ -211,6 +218,7 @@ public sealed class InstallRun
             await RunInstallerAsync(step, permission);
             // An installer may have started the app again, and that one is new.
             step.OldOneRuns = before.Count > 0 && _work.OpenPrograms(step.Job!).Intersect(before).Any();
+            if (step.Job is { } added) step.NotConnected = !await _work.FinishAsync(added);
             Finish(step);
         }
         catch (Exception error) { step.Is(StepState.Failed, step.SavedSettings is null ? Why(error) : Problem.SettingsSaved); }
@@ -252,6 +260,7 @@ public sealed class InstallRun
 
     private async Task WaitUntilClosedAsync(RunStep step)
     {
+        if (step.Job is { App.OldOneRunsOn: true }) return;
         (_open, _skip, _patience) = (step, false, null);
         try
         {

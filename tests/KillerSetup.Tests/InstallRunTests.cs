@@ -59,6 +59,14 @@ public class InstallRunTests
 
         public Task PauseAsync(CancellationToken cancel) { Meanwhile?.Invoke("pause"); cancel.ThrowIfCancellationRequested(); return Task.CompletedTask; }
 
+        public readonly HashSet<string> NotFinished = [];
+
+        public Task<bool> FinishAsync(AppJob job)
+        {
+            if (job.App.IsPackage) Did.Add("finish " + job.App.Name);
+            return Task.FromResult(!NotFinished.Contains(job.App.Name));
+        }
+
         public string? KeptAt;
         public bool Stays, RemovesTheOther;
 
@@ -95,7 +103,7 @@ public class InstallRunTests
         private sealed class Elevated(FakeComputer computer) : IElevatedWork
         {
             public Task<int> InstallAsync(AppJob? job, ReadyFile file) =>
-                Task.FromResult(computer.Installed(job?.App.Name ?? "NET", "elevated ", file.Version, everyone: true));
+                Task.FromResult(computer.Installed(job?.App.Name ?? "NET", "elevated ", job?.Version ?? file.Version, everyone: true));
             public void Dispose() => computer.Did.Add("permission over");
         }
     }
@@ -313,6 +321,48 @@ public class InstallRunTests
 
         Assert.Equal(["KillerShell Done"], Ends(run));
         Assert.Equal(old, run.Steps[0].OldOneRuns);
+    }
+
+    /// <summary>A package manager fetches and checks its packages itself, and it replaces a program that runs.</summary>
+    [Fact]
+    public async Task A_package_is_not_downloaded_here_and_its_running_copy_need_not_close()
+    {
+        var computer = new FakeComputer { Open = { "Pack" } };
+        var package = new KillerApp("Pack", "pack.deb", "text", IsPackage: true, OldOneRunsOn: true);
+        int pauses = 0;
+        computer.Meanwhile = what => { if (what == "pause" && ++pauses == 3) computer.Open.Clear(); };
+
+        var run = await Run(computer, net10: false, new AppJob(package, Newest, "v2.0.1", Everyone: true));
+
+        Assert.Equal(["Pack Done"], Ends(run));
+        Assert.Equal(["ask", "elevated Pack", "finish Pack", "permission over"], computer.Did.Where(what => what != "pause"));
+        Assert.Equal(0, pauses);
+        Assert.True(run.Steps[0].OldOneRuns);
+    }
+
+    [Fact]
+    public async Task A_new_package_goes_through_the_one_question()
+    {
+        var computer = new FakeComputer();
+        var package = new KillerApp("Pack", "pack.deb", "text", IsPackage: true, OldOneRunsOn: true);
+        var run = new InstallRun(new InstallPlan(false, [new AppJob(package, Newest, "v2.0.1", Everyone: true, IsNew: true)]), computer);
+
+        await run.RunAsync();
+
+        Assert.Equal(["Pack Done"], Ends(run));
+    }
+
+    /// <summary>KillerMCP on Linux is connected in the user's own account, after its package is in.</summary>
+    [Fact]
+    public async Task An_app_that_is_in_and_not_connected_is_done_and_says_so()
+    {
+        var computer = new FakeComputer { NotFinished = { "One" } };
+
+        var run = await Run(computer, net10: false, Job("One"), Job("Two"));
+
+        Assert.Equal(["One Done", "Two Done"], Ends(run));
+        Assert.True(run.Steps[0].NotConnected);
+        Assert.False(run.Steps[1].NotConnected);
     }
 
     [Fact]

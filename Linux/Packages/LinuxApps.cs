@@ -17,6 +17,7 @@ public static class LinuxApps
             _ => "-x86_64.AppImage",
         },
         IsPackage = kind != PackageKind.AppImage,
+        OldOneRunsOn = true,
         NeedsNet10 = false,   // each program carries what it runs on
         Missing = NoVersion.Contains(app.Name) ? MissingBuild.Version
             : kind == PackageKind.AppImage && NoAppImage.Contains(app.Name) ? MissingBuild.AppImage : null,

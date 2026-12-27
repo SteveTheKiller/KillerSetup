@@ -31,6 +31,9 @@ internal sealed class InstallWork : IInstallWork, IDisposable
         });
     }
 
+    /// <summary>The installers do all of it here.</summary>
+    public Task<bool> FinishAsync(AppJob job) => Task.FromResult(true);
+
     public Task<IElevatedWork> AskPermissionAsync() => ElevatedConnection.StartAsync();
 
     public ISavedSettings SaveSettings(AppJob job) => SavedSettings.Save(@"Software\" + job.App.Name,
