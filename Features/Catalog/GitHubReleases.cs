@@ -7,8 +7,9 @@ namespace KillerSetup.Features.Catalog;
 
 public enum CheckFailure { Offline, Refused, Unreadable }
 
-/// <summary>What GitHub said about an app: its latest version and that release's tag, or why there is none.</summary>
-public sealed record ReleaseAnswer(Version? Version, string? Tag, CheckFailure? Failure);
+/// <summary>What GitHub said about an app: its latest version, that release's tag and the installer's size in bytes, or
+/// why there is none. The size is missing when only the release page answered.</summary>
+public sealed record ReleaseAnswer(Version? Version, string? Tag, CheckFailure? Failure, long? Size = null);
 
 /// <summary>Reads each app's latest release from GitHub, the way the apps' own update check does. It only reads.</summary>
 public sealed class GitHubReleases
@@ -61,9 +62,9 @@ public sealed class GitHubReleases
         if (release.ValueKind != JsonValueKind.Object || Is(release, "draft") || Is(release, "prerelease")
             || Text(release, "tag_name") is not { } tag
             || !release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array
-            || !assets.EnumerateArray().Any(asset => Text(asset, "name") == installer))
+            || assets.EnumerateArray().FirstOrDefault(asset => Text(asset, "name") == installer) is not { ValueKind: JsonValueKind.Object } file)
             return Failed(CheckFailure.Unreadable);
-        return Named(tag);
+        return Named(tag) with { Size = file.TryGetProperty("size", out var size) && size.TryGetInt64(out long bytes) && bytes > 0 ? bytes : null };
     }
 
     private static bool Is(JsonElement release, string name) =>

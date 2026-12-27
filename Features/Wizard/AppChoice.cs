@@ -20,6 +20,9 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     public IReadOnlyList<InstalledCopy> Copies { get; private set; } = [];
     public Version? Latest { get; private set; }
 
+    /// <summary>The installer's size in bytes, when GitHub named it.</summary>
+    public long? Size { get; private set; }
+
     public string? InstalledText => _installed?.ToString(3);
     public string? LatestText => Latest?.ToString(3);
 
@@ -34,12 +37,13 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     /// <summary>There is something to do: a known release that is not here yet.</summary>
     public bool CanChoose => State is AppState.New or AppState.Update;
 
+    /// <summary>The tick. It stays off while there is nothing to do.</summary>
     public bool IsChosen
     {
         get => _isChosen;
         set
         {
-            if (_isChosen == value) return;
+            if (_isChosen == value || value && !CanChoose) return;
             _isChosen = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsChosen)));
         }
@@ -56,6 +60,7 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     internal void Answered(ReleaseAnswer answer)
     {
         Latest = answer.Version;
+        Size = answer.Size;
         _failed = answer.Version is null;
         Changed();
         // An update is ticked for the user. A new app is theirs to pick.

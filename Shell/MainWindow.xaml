@@ -7,8 +7,8 @@
         xmlns:kfc="clr-namespace:KillerFamily.Controls"
         xmlns:kui="clr-namespace:KillerSetup.Controls"
         Title="KillerSetup"
-        Height="656" Width="760"
-        MinHeight="520" MinWidth="760"
+        Icon="/Assets/Apps/KillerSetup.ico"
+        Height="656" Width="860"
         Background="{DynamicResource BackgroundBrush}"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
@@ -27,15 +27,6 @@
     </WindowChrome.WindowChrome>
 
     <Window.Resources>
-        <!-- PLACEHOLDER for the app icon, until the drawn one arrives: a dark tile with a download arrow. -->
-        <DataTemplate x:Key="PlaceholderIcon">
-            <Viewbox>
-                <Border Width="32" Height="32" CornerRadius="6" Background="#24231C">
-                    <Path Data="M13,6 H19 V15 H24 L16,23 L8,15 H13 Z M7,25 H25 V28 H7 Z" Fill="#F2F1EA"/>
-                </Border>
-            </Viewbox>
-        </DataTemplate>
-
         <Style x:Key="StepName" TargetType="TextBlock">
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
@@ -74,7 +65,7 @@
                             <Border IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                             <Border x:Name="Ring" IsHitTestVisible="False" BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="2"
                                     CornerRadius="{DynamicResource ControlCornerRadius}" Visibility="Collapsed"/>
-                            <DockPanel Margin="12,8">
+                            <DockPanel x:Name="Inside" Margin="12,8">
                                 <kui:AppPicture x:Name="Picture" DockPanel.Dock="Left" App="{Binding Name}" Width="58" Height="58" Margin="0,0,12,0" VerticalAlignment="Center"/>
                                 <StackPanel VerticalAlignment="Center">
                                     <kui:AppWordmark x:Name="Wordmark" App="{Binding Name}" Size="17.21" HorizontalAlignment="Left"/>
@@ -107,6 +98,9 @@
                                 <Setter TargetName="StateLine" Property="FontSize" Value="13"/>
                                 <Setter TargetName="Version" Property="FontSize" Value="12"/>
                                 <Setter TargetName="Mark" Property="FontSize" Value="12"/>
+                            </Trigger>
+                            <Trigger Property="IsTight" Value="True">
+                                <Setter TargetName="Inside" Property="Margin" Value="12,3"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Face" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
@@ -150,17 +144,19 @@
         </Grid.RowDefinitions>
 
         <!-- Title bar: the family's logo block. The wordmark is a PLACEHOLDER, set in the family's two faces. -->
-        <Border Grid.Row="0" Background="{DynamicResource TitleBarBrush}" Panel.ZIndex="1" Height="{DynamicResource TitleBarHeight}"
-                kui:ThemeMotif.Part="Chrome" kui:ThemeMotif.BaseBrush="TitleBarBrush">
+        <!-- Its background is a layer below the page, so the pane's shadow lies on it, and its logo and buttons are above. -->
+        <Border Grid.Row="0" IsHitTestVisible="False" Background="{DynamicResource TitleBarBrush}"
+                kui:ThemeMotif.Part="Chrome" kui:ThemeMotif.BaseBrush="TitleBarBrush"/>
+        <Border Grid.Row="0" IsHitTestVisible="False" Opacity="{DynamicResource GrainOpacity}">
+            <Border.Background>
+                <ImageBrush x:Name="TitleGrainBrush" TileMode="Tile" ViewportUnits="Absolute" Viewport="0,0,256,256" Stretch="None"/>
+            </Border.Background>
+        </Border>
+        <Border Grid.Row="0" Background="Transparent" Panel.ZIndex="1" Height="{DynamicResource TitleBarHeight}">
             <Grid>
-                <Border IsHitTestVisible="False" Opacity="{DynamicResource GrainOpacity}">
-                    <Border.Background>
-                        <ImageBrush x:Name="TitleGrainBrush" TileMode="Tile" ViewportUnits="Absolute" Viewport="0,0,256,256" Stretch="None"/>
-                    </Border.Background>
-                </Border>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="{DynamicResource TitleLogoMargin}"
                             RenderTransform="{DynamicResource TitleLogoTransform}">
-                    <ContentControl ContentTemplate="{StaticResource PlaceholderIcon}" Content="" Focusable="False" Width="{DynamicResource MainTitleIconSize}" Height="{DynamicResource MainTitleIconSize}"
+                    <kui:AppPicture App="KillerSetup" Width="{DynamicResource MainTitleIconSize}" Height="{DynamicResource MainTitleIconSize}"
                                     VerticalAlignment="Center" Margin="{DynamicResource MainTitleIconMargin}"/>
                     <TextBlock Text="KillerSetup" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Margin="{DynamicResource TitleTextMargin}"
                                FontFamily="{DynamicResource ChromeFontFamily}" Foreground="{DynamicResource ChromeTextBrush}" Background="Transparent"
@@ -198,7 +194,7 @@
 
         <kl:UnclippedGrid x:Name="ScaleHost" Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="172"/>
+                <ColumnDefinition x:Name="SideBarColumn" Width="232"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
@@ -218,17 +214,19 @@
                     <Button x:Name="AboutButton" Style="{StaticResource RailButton}" Content="&#xE946;"
                             Click="AboutButton_Click" ToolTip="{DynamicResource Str_TT_About}"/>
                 </StackPanel>
-                <StackPanel>
+                <StackPanel DockPanel.Dock="Top">
                     <TextBlock x:Name="WelcomeStep" Style="{StaticResource StepName}" Text="{DynamicResource Str_Step_Welcome}"/>
                     <TextBlock x:Name="ChooseStep" Style="{StaticResource StepName}" Text="{DynamicResource Str_Step_Choose}"/>
                     <TextBlock x:Name="WorkingStep" Style="{StaticResource StepName}" Text="{DynamicResource Str_Step_Working}"/>
                     <TextBlock x:Name="DoneStep" Style="{StaticResource StepName}" Text="{DynamicResource Str_Step_Done}"/>
                 </StackPanel>
+                <kui:PackingBox x:Name="Box" Margin="0,0,0,14"/>
             </DockPanel>
 
             <kl:UnclippedGrid x:Name="ContentPane" Grid.Column="1" Margin="0,4,4,4">
-                <!-- The shadow has a border of its own, so no text is drawn through an effect. -->
-                <Border Background="{DynamicResource PaneBrush}" CornerRadius="{DynamicResource PanelCornerRadius}" IsHitTestVisible="False" Effect="{DynamicResource PaneShadowEffect}"/>
+                <!-- The shadow is a layer of its own, so no text is drawn through an effect. It is even all the way up the side. -->
+                <kui:PaneShade Corners="{DynamicResource PanelCornerRadius}"/>
+                <Border Background="{DynamicResource PaneBrush}" CornerRadius="{DynamicResource PanelCornerRadius}" IsHitTestVisible="False"/>
                 <Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                 <Border IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelDarkBrush}" BorderThickness="{DynamicResource PaneBevelLightThickness}"/>
                 <Border IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource PaneBevelDarkThickness}"/>
@@ -250,8 +248,8 @@
                             </StackPanel>
                             <DockPanel x:Name="ChoosePage" Visibility="Collapsed">
                                 <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageHeading}" Text="{DynamicResource Str_Choose_Title}"/>
-                                <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageText}" Text="{DynamicResource Str_Choose_Text}"/>
-                                <DockPanel x:Name="CheckNote" DockPanel.Dock="Bottom" Margin="0,8,0,0" Visibility="Collapsed">
+                                <TextBlock x:Name="ChooseText" DockPanel.Dock="Top" Style="{StaticResource PageText}" Text="{DynamicResource Str_Choose_Text}"/>
+                                <DockPanel x:Name="CheckNote" DockPanel.Dock="Top" Margin="0,8,0,0" Visibility="Collapsed">
                                     <Button DockPanel.Dock="Right" Style="{StaticResource SurfaceButton}" MinWidth="84" Height="30" Margin="12,0,0,0" VerticalAlignment="Center"
                                             Content="{DynamicResource Str_Choose_TryAgain}" Click="TryAgain_Click"/>
                                     <TextBlock x:Name="CheckNoteText" FontSize="12" Margin="16,0,0,0" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" VerticalAlignment="Center"
@@ -404,7 +402,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <ContentControl ContentTemplate="{StaticResource PlaceholderIcon}" Content="" Focusable="False" Width="58" Height="58" Margin="0,0,15,0"/>
+                                <kui:AppPicture App="KillerSetup" Width="58" Height="58" Margin="0,0,15,0"/>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}"><Run Text="Killer" FontSize="17.21" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="SETUP" FontSize="25.85" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
                                     <TextBlock FontSize="12" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap"><Run Text="{DynamicResource Str_About_DescA}"/><Run Text="GPLv3 "/><Hyperlink NavigateUri="https://killertools.net" RequestNavigate="AboutLink_Navigate" Foreground="{DynamicResource PrimaryBrush}" TextDecorations="{DynamicResource LinkLine}">Killer Tools</Hyperlink><Run Text="{DynamicResource Str_About_DescB}"/></TextBlock>

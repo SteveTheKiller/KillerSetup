@@ -8,6 +8,12 @@
     <sys:String x:Key="Str_Step_Working">Working</sys:String>
     <sys:String x:Key="Str_Step_Done">Done</sys:String>
 
+    <!-- The lines under the box of ticked apps. {0} is a number of megabytes. -->
+    <sys:String x:Key="Str_Box_Empty">Tick an app and it goes in the box.</sys:String>
+    <sys:String x:Key="Str_Box_Size">{0} MB to download</sys:String>
+    <sys:String x:Key="Str_Box_Net10">Also gets .NET 10 from Microsoft</sys:String>
+    <sys:String x:Key="Str_Box_Permission">Windows asks for permission once</sys:String>
+
     <sys:String x:Key="Str_Setup_Back">Back</sys:String>
     <sys:String x:Key="Str_Setup_Next">Next</sys:String>
     <sys:String x:Key="Str_Setup_Close">Close</sys:String>

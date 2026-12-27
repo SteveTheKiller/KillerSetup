@@ -11,6 +11,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Apps\KillerSetup.ico</ApplicationIcon>
     <RootNamespace>KillerSetup</RootNamespace>
     <Version>0.1.0</Version>
     <AssemblyVersion>0.1.0.0</AssemblyVersion>
@@ -35,6 +36,7 @@
     <Resource Include="Fonts\*.CompositeFont" />
     <Resource Include="Resources\*.cur" />
     <Resource Include="Assets\Apps\*.ico" />
+    <Resource Include="Assets\Box\*.png" />
     <None Include="LICENSE" CopyToPublishDirectory="PreserveNewest" />
     <!-- The fonts are embedded in the program, so their license notices travel beside it. -->
     <None Include="Fonts\*.txt" Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />

@@ -63,6 +63,18 @@ public class AppCheckTests
     }
 
     [Fact]
+    public async Task An_app_with_nothing_to_do_cannot_be_ticked()
+    {
+        AppChoice checking = Row(), current = Row();
+        await Check(current, Windows(justMe: "2.0.1"), _ => Release("v2.0.1"));
+
+        checking.IsChosen = current.IsChosen = true;
+
+        Assert.False(checking.IsChosen);
+        Assert.False(current.IsChosen);
+    }
+
+    [Fact]
     public async Task With_two_copies_the_older_one_decides()
     {
         var row = Row();

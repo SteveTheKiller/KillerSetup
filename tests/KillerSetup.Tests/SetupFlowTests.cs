@@ -5,8 +5,13 @@ namespace KillerSetup.Tests;
 
 public class SetupFlowTests
 {
-    private static SetupFlow Flow() => 
-        new([new AppChoice(new("KillerPDF", "KillerPDF.exe", "pdf")), new AppChoice(new("KillerNotes", "KillerNotes.exe", "notes"))]);
+    private static SetupFlow Flow()
+    {
+        AppChoice[] apps = [new(new("KillerPDF", "KillerPDF.exe", "pdf")), new(new("KillerNotes", "KillerNotes.exe", "notes"))];
+        // Neither is installed and both have a release, so both can be ticked.
+        foreach (var app in apps) app.Answered(new(new Version(2, 0, 1), "v2.0.1", null));
+        return new(apps);
+    }
 
     [Fact]
     public void It_opens_on_the_welcome_page_with_nowhere_to_go_back_to()

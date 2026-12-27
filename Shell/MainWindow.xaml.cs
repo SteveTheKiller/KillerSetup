@@ -12,10 +12,16 @@ public partial class MainWindow : Window
     /// <summary>Stands in for GitHub in tests. Null is the network.</summary>
     internal static System.Net.Http.HttpMessageHandler? GitHub { get; set; }
 
+    /// <summary>What Windows lists as installed: an app's version, for everyone or for this account. Tests put another
+    /// computer in its place, and so with the .NET versions.</summary>
+    internal static Func<string, bool, string?> Installed { get; set; } = UninstallEntries.DisplayVersion;
+    internal static Func<IReadOnlyList<string>> DotNetVersions { get; set; } = InstalledDotNet.DesktopVersions;
+
     private readonly SetupFlow _flow = new([.. KillerApps.All.Select(app => new AppChoice(app))]);
     private readonly GitHubReleases _releases = new(GitHub);
     private readonly CancellationTokenSource _closing = new();
     private bool _checking;
+    private CheckFailure? _failure;
     private Controls.LanguageMenu _languageMenu = null!;
 
     public MainWindow()
@@ -38,6 +44,8 @@ public partial class MainWindow : Window
         AppList.ItemsSource = _flow.Apps;
         foreach (var app in _flow.Apps) app.PropertyChanged += (_, _) => ShowPage();
         Closed += (_, _) => _closing.Cancel();
+        Box.Net10Missing = !DotNet.Has10(DotNetVersions());
+        InitRoomForAllApps();
         ShowPage();
     }
 
@@ -47,13 +55,13 @@ public partial class MainWindow : Window
     {
         if (_checking || _flow.Apps.All(app => app.Latest is not null)) return;
         _checking = true;
-        CheckNote.Visibility = Visibility.Collapsed;
+        ShowNote(false);
         try
         {
-            var failure = await AppCheck.RunAsync(_flow.Apps, UninstallEntries.DisplayVersion, _releases, _closing.Token);
-            if (failure is null) return;
-            CheckNoteText.SetResourceReference(System.Windows.Controls.TextBlock.TextProperty, "Str_Check_" + failure);
-            CheckNote.Visibility = Visibility.Visible;
+            _failure = await AppCheck.RunAsync(_flow.Apps, Installed, _releases, _closing.Token);
+            if (_failure is null) return;
+            CheckNoteText.SetResourceReference(System.Windows.Controls.TextBlock.TextProperty, "Str_Check_" + _failure);
+            ShowNote(true);
         }
         catch (OperationCanceledException) { }   // the window closed
         finally { _checking = false; }
@@ -72,6 +80,7 @@ public partial class MainWindow : Window
             KillerFamily.Theming.Marker.SetEnabled(pages[i].Step, here);
             pages[i].Step.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, here ? "TextBrush" : "MutedTextBrush");
         }
+        Box.Show([.. _flow.Chosen], canTick: _flow.Apps.Any(app => app.CanChoose));
         bool done = _flow.Page == SetupPage.Done;
         BackButton.IsEnabled = _flow.CanGoBack;
         NextButton.IsEnabled = _flow.CanGoNext || done;

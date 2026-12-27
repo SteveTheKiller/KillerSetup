@@ -1,0 +1,850 @@
+using System;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using KillerSetup.Services;
+#if NET48 || WINDOWS
+using BorderBase = System.Windows.Controls.Border;
+#else
+using BorderBase = KillerFamily.Compat.DrawnBorder;   // Avalonia seals its own Border's drawing
+#endif
+
+namespace KillerSetup.Controls
+{
+    /// <summary>Joins a selected tab's face to its content as the intervening menu collapses.</summary>
+    public class TabSurfaceBorder : BorderBase
+    {
+        public TabSurfaceBorder()
+        {
+            // The pane's line can move without the tab being laid out again (the pane's margin, the app size), so the
+            // foot is measured after every layout pass while the tab is shown.
+            Loaded += (_, _) => { LayoutUpdated -= OnLayoutUpdated; LayoutUpdated += OnLayoutUpdated; MeasureFoot(); };
+            Unloaded += (_, _) => LayoutUpdated -= OnLayoutUpdated;
+            this.SetResourceReference(TabShade.StrengthProperty, "PaneShadowOpacity");
+            this.SetResourceReference(TabShade.StripProperty, "BackgroundBrush");
+        }
+
+        protected override void OnRender(DrawingContext drawingContext)
+        {
+            // A right-only divider draws on the tab's own last column, as KillerPDF's tabs do.
+            if (RetroBottomEdges || !DrawRoundedTop(drawingContext)) base.OnRender(drawingContext);
+            if (RetroBottomEdges) DrawRetroBottomEdges(drawingContext);
+        }
+
+        /// <summary>
+        /// The active tab: its outline rounds the top corners at CornerRadius and the face inside
+        /// rounds them 1px less, so the face nests in the outline. A plain Border works the inner
+        /// curve out from each side's thickness, which under the 3px top stripe flattened the
+        /// face's corners almost square. False for any other tab, which Border draws as before.
+        /// </summary>
+        private bool DrawRoundedTop(DrawingContext dc)
+        {
+            CornerRadius r = CornerRadius;
+            Thickness b = BorderThickness;
+            if ((r.TopLeft <= 0 && r.TopRight <= 0) || r.BottomLeft > 0 || r.BottomRight > 0 || b.Top <= 0) return false;
+            var outer = new Rect(RenderSize);
+            if (outer.Width <= b.Left + b.Right || outer.Height <= b.Top + b.Bottom) return false;
+            var inner = new Rect(b.Left, b.Top, outer.Width - b.Left - b.Right, outer.Height - b.Top - b.Bottom);
+            Geometry outerShape = TopRounded(outer, r.TopLeft, r.TopRight);
+            Geometry face = TopRounded(inner, Math.Max(0, r.TopLeft - 1), Math.Max(0, r.TopRight - 1));
+            // On a single pane the outline's sides fade out toward the tab's foot, and the pane's
+            // own edge only starts below the tab, which left a gap between the two. The pane's
+            // edge runs on up the sides beneath the outline, so the accent fades into it.
+            // A flaring side stops on the row its curve lands on: past it the side line showed as a stray dot beyond the
+            // curve, in the extra row the pane tucks under off 100%.
+            // A flaring side ends on the row its curve starts on, and the curve carries the line on from there. Drawn
+            // to the tab's last row and painted over below the curve, the side still showed off 100%, a straight line
+            // running on down beside the curve (KillerPDF 1.9.8).
+            double fw = Math.Round(outer.Width), fh = Math.Round(outer.Height);
+            bool curves = BorderBrush != null && b.Left > 0 && b.Right > 0;
+            double leftStop = curves && FlareLeft && CurveStart(r.TopLeft, fw, fh) is double ls ? ls : outer.Height;
+            double rightStop = curves && FlareRight && CurveStart(r.TopRight, fw, fh) is double rs ? rs : outer.Height;
+            // The open tab is the pane's own sheet and casts its shadow onto the strip, down to the pane's line.
+            if (Background != null)
+            {
+                (double landing, double line) = Landing(fh);
+                TabShade.Draw(dc, new Rect(0, 0, fw, landing), landing - line, r.TopLeft, r.TopRight,
+                    leftStop < outer.Height ? landing - leftStop : 0, rightStop < outer.Height ? landing - rightStop : 0, TabShade.StrengthOf(this));
+            }
+            if (DividerBrush is Brush edge && BorderBrush is not SolidColorBrush)
+            {
+                if (b.Left > 0 && leftStop > r.TopLeft) dc.DrawRectangle(edge, null, new Rect(0, r.TopLeft, b.Left, leftStop - r.TopLeft));
+                if (b.Right > 0 && rightStop > r.TopRight)
+                    dc.DrawRectangle(edge, null, new Rect(outer.Width - b.Right, r.TopRight, b.Right, rightStop - r.TopRight));
+            }
+            if (BorderBrush != null)
+            {
+                Geometry outline = new CombinedGeometry(GeometryCombineMode.Exclude, outerShape, face);
+                if (leftStop < outer.Height)
+                    outline = new CombinedGeometry(GeometryCombineMode.Exclude, outline,
+                        new RectangleGeometry(new Rect(-1, leftStop, b.Left + 1, outer.Height - leftStop + 1)));
+                if (rightStop < outer.Height)
+                    outline = new CombinedGeometry(GeometryCombineMode.Exclude, outline,
+                        new RectangleGeometry(new Rect(outer.Width - b.Right, rightStop, b.Right + 1, outer.Height - rightStop + 1)));
+                dc.DrawGeometry(BorderBrush, null, outline);
+            }
+            if (Background != null) dc.DrawGeometry(Background, null, face);
+            DrawFlare(dc, outer, b);
+            return true;
+        }
+
+        /// <summary>
+        /// The active tab's foot curves out into the pane's top edge on both sides (KillerPDF #528),
+        /// so the outline runs from the tab into the pane's border without a hard corner. The curve is
+        /// the top corner turned over, with the same radius (KillerPDF 1.9.8): the
+        /// old four-row pixel staircase read as a straight diagonal.
+        /// </summary>
+        /// <remarks>
+        /// The curve lands on the pane's border line (FootEdge), wherever the pane tucks under the strip.
+        /// Without FootEdge it lands on the tab's last row. A tab standing on the pane's left or right edge sets FlareLeft
+        /// or FlareRight false: there is no top edge to curve into, the curve falls outside the strip
+        /// and is clipped, and the face fill would cut into the side line.
+        /// </remarks>
+        private void DrawFlare(DrawingContext dc, Rect outer, Thickness b)
+        {
+            double w = Math.Round(outer.Width), h = Math.Round(outer.Height);
+            if (BorderBrush is not Brush border || b.Left <= 0 || b.Right <= 0) return;
+            // A fading outline (an unfocused pane) is all but gone at the foot, where the pane's own edge runs up the
+            // side beneath it, so the curve carries that edge on. A solid ring carries itself.
+            Brush edge = BorderBrush is SolidColorBrush ? border : DividerBrush ?? border;
+            // The face inside the curve lies outside the tab. A theme's painted face (Trash Polka's ink, ThemeMotif) is
+            // clipped to the tab's own rectangle and paints nothing there, so the pane's top line under the next tab
+            // showed through and ran on to the tab's side (KillerPDF). Out there the face takes a
+            // solid color: the tab's own when it has one or is mid-blend, otherwise the content face it is laid over.
+            // An inked face takes the ink's own ground (the color the tab's ink is laid on), not the plain pane color: the
+            // pane color is the surface with no ink at all, and on Trash Polka it showed as a flat gray wedge inside each
+            // curve, lighter than the inked bar and tab around it (bottom tabs at 125%).
+            Brush? outside = Background is SolidColorBrush || (_blend is { } blend && ReferenceEquals(Background, blend.Brush))
+                ? Background
+                : InkGround() ?? ContentBackground as SolidColorBrush ?? TryFindResource("ContentPaneBrush") as SolidColorBrush ?? Background;
+            if (FlareLeft && FootShape(CornerRadius.TopLeft, 0, -1, w, h) is { } left) Foot(left, _shadeLeft);
+            if (FlareRight && FootShape(CornerRadius.TopRight, w - 1, 1, w, h) is { } right) Foot(right, _shadeRight);
+
+            void Foot(FootParts f, Color shade)
+            {
+                // The face runs under the stroke, so the stroke's edge never shows the strip through a seam. Inside the
+                // tab (the side column) it is the tab's own face; outside it is the pane color, under the ink and grain
+                // that reach out over it from the child (FaceBleed).
+                // The side column takes the face down to the tab's last row, over the outline's side, which is solid at
+                // the foot and otherwise showed as a dot past the curve where the pane tucks further under.
+                // The pane color goes down first as one shape over the side column and beside it. Filled apart, the two met
+                // mid-pixel off 100% and the strip showed through the seam: a dark line down the side below the curve's
+                // start (KillerPDF 1.9.8). The tab's own face is then laid over the side column.
+                Geometry faceArea = new CombinedGeometry(GeometryCombineMode.Exclude, f.Quarter, f.Hole);
+                Geometry column = new CombinedGeometry(GeometryCombineMode.Exclude, f.Column, f.Hole);
+                if (outside != null)
+                    dc.DrawGeometry(outside, null, new GeometryGroup { FillRule = FillRule.Nonzero, Children =
+                        { column, new CombinedGeometry(GeometryCombineMode.Intersect, faceArea, f.Beyond), f.Past } });
+                if (Background != null) dc.DrawGeometry(Background, null, column);
+                dc.DrawGeometry(edge, null, f.Stroke);
+                // The strip's shadow (FootShade) lies over the pane's line but under the tab, so the line it lands on
+                // reads darker than the curve drawn here: a bright step where they met. The curve
+                // takes that shadow on toward its foot, none where it leaves the side and the line's own at the landing.
+                if (shade.A > 0)
+                {
+                    Rect span = f.Quarter.Bounds;
+                    var fade = new LinearGradientBrush { MappingMode = BrushMappingMode.Absolute,
+                        StartPoint = GradientPoint.Px(0, span.Top), EndPoint = GradientPoint.Px(0, Math.Max(span.Top, span.Bottom - Landing(h).Row)) };
+                    fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, shade.R, shade.G, shade.B), 0));
+                    fade.GradientStops.Add(new GradientStop(shade, 1));
+                    fade.Freeze();
+                    dc.DrawGeometry(fade, null, f.Stroke);
+                }
+            }
+        }
+
+        /// <summary>The row where a foot's curve leaves the side, or null when the foot draws no curve.</summary>
+        private double? CurveStart(double radius, double w, double h)
+        {
+            double r = Math.Min(radius, Math.Min(h / 2, w / 4));
+            return r < 2 ? null : Landing(h).Foot - r;
+        }
+
+        /// <summary>One foot's curve: the stroke, the corner box it sits in, and the face beside the tab inside it.</summary>
+        private sealed record FootParts(Geometry Quarter, Geometry Hole, Geometry Stroke, Geometry Column, Geometry Beyond, Geometry Past, Geometry Outside);
+
+        /// <summary>
+        /// The curve on one side. side: the side column's left x. dir: -1 curves left, 1 curves right. The curve lands
+        /// on the pane's edge line where FootEdge says it runs, or on the tab's last row without one.
+        /// </summary>
+        private FootParts? FootShape(double radius, double side, int dir, double w, double h)
+        {
+            // The stroke's outer edge takes the top corner's radius and its inner edge one less, the top's own pair,
+            // with the face on the far side of the stroke from the arc's center. Where it lands, the stroke is as thick
+            // as the pane's line, so the two are one line.
+            double r = Math.Min(radius, Math.Min(h / 2, w / 4));
+            if (r < 2) return null;
+            (double foot, double row) = Landing(h);
+            double near = r - 1;
+            // The center sits out from the side and up from the landing line, so the stroke is the side column where it
+            // leaves and the pane's line where it lands.
+            var center = new Point(dir > 0 ? side + 1 + near : side - near, foot - r);
+            var box = new Rect(Math.Min(side, center.X), center.Y, Math.Abs(center.X - side) + (dir > 0 ? 0 : 1), foot - center.Y);
+            var quarter = new RectangleGeometry(box);
+            var hole = new EllipseGeometry(center, near, Math.Max(0, r - row));
+            Geometry stroke = new CombinedGeometry(GeometryCombineMode.Intersect, quarter,
+                new CombinedGeometry(GeometryCombineMode.Exclude, new EllipseGeometry(center, r, r), hole));
+            // The side column runs on to the tab's last row; beside the tab stops on the landing row.
+            var column = new RectangleGeometry(new Rect(side, center.Y, 1, h - center.Y));
+            var beyond = new RectangleGeometry(dir > 0
+                ? new Rect(side + 1, center.Y, center.X - side - 1, foot - center.Y)
+                : new Rect(center.X, center.Y, side - center.X, foot - center.Y));
+            // Past the landing, where the pane tucks under the strip, the tab's face runs on to its last row over the
+            // pane's line and the strip's shadow. Beside the tab it runs on the same way out to where the curve lands:
+            // stopping at the tab's side left the shadow there as a dark stub sticking out of the line over the curve
+            // (bottom tabs at 125%).
+            var past = new RectangleGeometry(dir > 0
+                ? new Rect(side + 1, foot, Math.Max(0, center.X - side - 1), Math.Max(0, h - foot))
+                : new Rect(center.X, foot, Math.Max(0, side - center.X), Math.Max(0, h - foot)));
+            // Past the stroke: the side column and the stretch beside the tab, which the child's ink and grain cover.
+            Geometry outsideStroke = new CombinedGeometry(GeometryCombineMode.Exclude,
+                new GeometryGroup { FillRule = FillRule.Nonzero, Children = { beyond, column, past } }, new EllipseGeometry(center, r, r));
+            return new FootParts(quarter, hole, stroke, column, beyond, past, outsideStroke);
+        }
+
+        public static readonly DependencyProperty FootEdgeProperty = DependencyProperty.Register(
+            nameof(FootEdge), typeof(FrameworkElement),typeof(TabSurfaceBorder),
+            new FrameworkPropertyMetadata(null, (d, _) => ((TabSurfaceBorder)d).MeasureFoot()));
+        /// <summary>
+        /// The pane whose edge line the foot's curves land on (FilePane.TabFootEdge). Where that line runs is measured, not
+        /// worked out: off 100% the pane tucks a stroke further under the strip (DualPane.SetPaneMargin) and the app size is
+        /// a zoom with layout rounding off, so the line sits a fraction of a device row from any whole unit. A curve
+        /// placed in whole units landed half a row off it, a blocky ear one pixel above the line at each foot
+        /// (bottom tabs at 125%).
+        /// </summary>
+        public FrameworkElement? FootEdge
+        {
+            get => (FrameworkElement?)GetValue(FootEdgeProperty);
+            set => SetValue(FootEdgeProperty, value);
+        }
+
+        public static readonly DependencyProperty FootShadeProperty = DependencyProperty.Register(
+            nameof(FootShade), typeof(Border), typeof(TabSurfaceBorder),
+            new FrameworkPropertyMetadata(null, (d, _) => ((TabSurfaceBorder)d).MeasureFoot()));
+        /// <summary>
+        /// The strip's shadow (FilePane.TabFootShade), painted over the pane's line and under the tabs. Each foot's curve
+        /// takes on what it lays over the line where the curve lands. Its Background and OpacityMask are read as solid or
+        /// linear gradient brushes; anything else casts no shade on the curve.
+        /// </summary>
+        public Border? FootShade
+        {
+            get => (Border?)GetValue(FootShadeProperty);
+            set => SetValue(FootShadeProperty, value);
+        }
+
+        // The pane's line in the tab's own units: the far edge (where the curve lands) and its thickness. NaN when unmeasured.
+        private double _footLine = double.NaN, _footRow = 1;
+        // What FootShade lays over the line where each foot lands. Transparent for none.
+        private Color _shadeLeft, _shadeRight;
+
+        /// <summary>Where the curve lands: the measured line, or the tab's last row.</summary>
+        private (double Foot, double Row) Landing(double h)
+            => double.IsNaN(_footLine) ? (h, 1) : (_footLine, _footRow);
+
+        private void OnLayoutUpdated(object? sender, EventArgs e) => MeasureFoot();
+
+        /// <summary>Finds the pane's line in the tab's units, and re-lays the tab when it moved.</summary>
+        private void MeasureFoot()
+        {
+            double line = double.NaN, row = 1;
+            if (FootEdge is { } pane && Flares(out CornerRadius r, out _) && ActualHeight > 0 && pane.ActualHeight > 0
+                && PresentationSource.FromVisual(this) is { RootVisual: { } root, CompositionTarget: { } target }
+                && PresentationSource.FromVisual(pane) != null)
+            {
+                try
+                {
+                    double h = Math.Round(ActualHeight), ph = pane.ActualHeight;
+                    // The tab stands on the side of the pane its foot is nearer; the line is that side's border.
+                    bool top = TransformToVisual(pane).Transform(new Point(0, h)).Y < ph / 2;
+                    // A plain border or a PickerBorder, which are unrelated types on Linux.
+                    Thickness b = pane is BorderBase drawn ? drawn.BorderThickness : pane is Border plain ? plain.BorderThickness : default;
+                    double t = top ? b.Top : b.Bottom;
+                    GeneralTransform toRoot = pane.TransformToAncestor(root);
+                    GeneralTransform toTab = root.TransformToDescendant(this) ?? throw new InvalidOperationException();
+                    // The pane draws its line from its outer edge to its stroke's inner edge, each rounded to the nearest
+                    // device row (PickerBorder.PaneLineRows): at 125% the edge at 61.25 draws on row 61 and the edge at
+                    // 653.75 on row 653, and at 175% app size a stroke from 159.5 to 161.25 fills row 160 alone, not two
+                    // rows. The curve lands on that same band, in the tab's own units.
+                    double dpi = target.TransformToDevice.M22;
+                    if (!(dpi > 0)) throw new InvalidOperationException();
+                    double outer = toRoot.Transform(new Point(0, top ? 0 : ph)).Y * dpi;
+                    double inward = toRoot.Transform(new Point(0, top ? t : ph - t)).Y * dpi - outer;
+                    var (edge, past) = PickerBorder.PaneLineRows(outer, inward);
+                    if (past == edge) past = edge + Math.Sign(inward);
+                    double Local(double device) => toTab.Transform(new Point(0, device / dpi)).Y;
+                    double a = Local(edge), z = Local(past);
+                    double far = Math.Max(a, z), near = Math.Min(a, z);
+                    // Only a line at the foot counts: a pane edge anywhere else (mid-move, a tab in another strip) leaves
+                    // the curve on the tab's last row.
+                    double radius = Math.Max(r.TopLeft, r.TopRight);
+                    if (t > 0 && far - near > 0 && far > h - radius / 2 && far <= h + 4)
+                    {
+                        line = far;
+                        row = far - near;
+                    }
+                }
+                catch (InvalidOperationException)
+                {
+                    // Not in the same tree yet, or the tab is squashed flat mid-animation.
+                }
+            }
+            Color shadeLeft = default, shadeRight = default;
+            if (!double.IsNaN(line) && FootShade is { } shadow && Flares(out CornerRadius fr, out _))
+            {
+                double mid = line - row / 2, w = Math.Round(ActualWidth);
+                shadeLeft = ShadeAt(shadow, new Point(-fr.TopLeft / 2, mid));
+                shadeRight = ShadeAt(shadow, new Point(w + fr.TopRight / 2, mid));
+            }
+            bool same = double.IsNaN(line) ? double.IsNaN(_footLine)
+                : !double.IsNaN(_footLine) && Math.Abs(line - _footLine) < 0.001 && Math.Abs(row - _footRow) < 0.001;
+            if (same && shadeLeft == _shadeLeft && shadeRight == _shadeRight) return;
+            bool moved = !same;
+            _footLine = line;
+            _footRow = row;
+            _shadeLeft = shadeLeft;
+            _shadeRight = shadeRight;
+            if (moved) InvalidateArrange();
+            InvalidateVisual();
+        }
+
+        /// <summary>What the shadow lays over the point (in the tab's units): its color, alpha included.</summary>
+        private Color ShadeAt(Border shadow, Point local)
+        {
+            try
+            {
+                if (!shadow.IsVisible || !(shadow.ActualWidth > 0) || !(shadow.ActualHeight > 0)) return default;
+                Point p = TransformToVisual(shadow).Transform(local);
+                if (p.X < 0 || p.Y < 0 || p.X > shadow.ActualWidth || p.Y > shadow.ActualHeight) return default;
+                var rel = new Point(p.X / shadow.ActualWidth, p.Y / shadow.ActualHeight);
+                if (BrushAt(shadow.Background, rel) is not Color fill) return default;
+                double mask = shadow.OpacityMask == null ? 1 : BrushAt(shadow.OpacityMask, rel) is Color m ? m.A / 255.0 : 0;
+                double alpha = fill.A / 255.0 * mask * shadow.Opacity;
+                return alpha <= 0 ? default : Color.FromArgb((byte)Math.Round(Math.Min(1, alpha) * 255), fill.R, fill.G, fill.B);
+            }
+            catch (InvalidOperationException)
+            {
+                return default; // Not in the same tree.
+            }
+        }
+
+        /// <summary>A solid or bounding-box linear gradient brush's color at a point relative to the box, or null.</summary>
+        private static Color? BrushAt(Brush? brush, Point rel)
+        {
+            Color c;
+            if (brush is SolidColorBrush solid) c = solid.Color;
+            else if (brush is LinearGradientBrush linear && linear.GradientStops.Count > 0
+                     && GradientPoint.Ends(linear, out Point start, out Point end))
+            {
+                Vector run = end - start, along = rel - start;
+                double t = run.LengthSquared > 0 ? Math.Max(0, Math.Min(1, (along * run) / run.LengthSquared)) : 0;
+                GradientStop? below = null, above = null;
+                foreach (GradientStop stop in linear.GradientStops)
+                {
+                    if (stop.Offset <= t && (below == null || stop.Offset >= below.Offset)) below = stop;
+                    if (stop.Offset >= t && (above == null || stop.Offset < above.Offset)) above = stop;
+                }
+                if (below == null) c = above!.Color;
+                else if (above == null || above.Offset <= below.Offset) c = below.Color;
+                else
+                {
+                    double k = (t - below.Offset) / (above.Offset - below.Offset);
+                    byte Mix(byte a, byte b) => (byte)Math.Round(a + (b - a) * k);
+                    c = Color.FromArgb(Mix(below.Color.A, above.Color.A), Mix(below.Color.R, above.Color.R),
+                        Mix(below.Color.G, above.Color.G), Mix(below.Color.B, above.Color.B));
+                }
+            }
+            else return null;
+            return Color.FromArgb((byte)Math.Round(c.A * Math.Max(0, Math.Min(1, brush.Opacity))), c.R, c.G, c.B);
+        }
+
+#if NET48 || WINDOWS
+        private static readonly DependencyPropertyKey FaceBleedPropertyKey = DependencyProperty.RegisterReadOnly(
+            nameof(FaceBleed), typeof(Thickness), typeof(TabSurfaceBorder), new PropertyMetadata(new Thickness(0)));
+        public static readonly DependencyProperty FaceBleedProperty = FaceBleedPropertyKey.DependencyProperty;
+#else
+        // Typed, because the tab's template binds to it.
+        public static readonly StyledProperty<Thickness> FaceBleedProperty = AvaloniaProperty.Register<TabSurfaceBorder, Thickness>(nameof(FaceBleed));
+#endif
+        /// <summary>
+        /// How far the face's ink and grain reach out past each side, under the foot's curves (negative, for a Margin).
+        /// The face beside the tab inside each curve is face too: a solid fill there showed as a flat patch in the middle
+        /// of the textured ink and grain around it. The child is clipped to the face plus those two
+        /// stretches, so nothing else of it shows.
+        /// </summary>
+        public Thickness FaceBleed => (Thickness)GetValue(FaceBleedProperty);
+
+        private bool Flares(out CornerRadius r, out Thickness b)
+        {
+            r = CornerRadius; b = BorderThickness;
+            return !RetroBottomEdges && (r.TopLeft > 0 || r.TopRight > 0) && r.BottomLeft <= 0 && r.BottomRight <= 0
+                   && b.Top > 0 && b.Left > 0 && b.Right > 0;
+        }
+
+        private void UpdateFaceBleed()
+        {
+            var bleed = Flares(out CornerRadius r, out _)
+                ? new Thickness(FlareLeft && r.TopLeft >= 2 ? -r.TopLeft : 0, 0, FlareRight && r.TopRight >= 2 ? -r.TopRight : 0, 0)
+                : new Thickness(0);
+#if NET48 || WINDOWS
+            if (FaceBleed != bleed) SetValue(FaceBleedPropertyKey, bleed);
+#else
+            SetValue(FaceBleedProperty, bleed);
+#endif
+        }
+
+        /// <summary>The solid ground under the tab's ink while a theme motif paints it, or null.</summary>
+        private Brush? InkGround()
+            => InkBrushKey is { Length: > 0 } key && TryFindResource("ThemeMotif") is true && !SystemParameters.HighContrast
+               && !KillerFamily.Accessibility.HighContrastResources.GetIsActive(this)
+                ? TryFindResource(key) as SolidColorBrush
+                : null;
+
+        public static readonly DependencyProperty InkBrushKeyProperty = DependencyProperty.Register(
+            nameof(InkBrushKey), typeof(string), typeof(TabSurfaceBorder),
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+        /// <summary>The resource key the tab's ink is laid on (FilePane.ActiveTabInkBrush). The foot's curve fills with it.</summary>
+        public string? InkBrushKey
+        {
+            get => (string?)GetValue(InkBrushKeyProperty);
+            set => SetValue(InkBrushKeyProperty, value);
+        }
+
+        /// <summary>
+        /// The foot's curve reaches past the tab into its neighbors. Only the tab's own rectangle takes the pointer, so a
+        /// click on the neighbor's close button or title at the foot reaches the neighbor.
+        /// </summary>
+        protected override HitTestResult? HitTestCore(PointHitTestParameters hitTestParameters)
+            => new Rect(RenderSize).Contains(hitTestParameters.HitPoint) ? base.HitTestCore(hitTestParameters) : null;
+
+        public static readonly DependencyProperty FlareLeftProperty = DependencyProperty.Register(
+            nameof(FlareLeft), typeof(bool), typeof(TabSurfaceBorder),
+            new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsArrange | FrameworkPropertyMetadataOptions.AffectsRender));
+        /// <summary>Whether the foot curves out on the left. False for a tab on the pane's left edge.</summary>
+        public bool FlareLeft
+        {
+            get => GetValue(FlareLeftProperty) is not false;   // on unless it is turned off
+            set => SetValue(FlareLeftProperty, value);
+        }
+
+        public static readonly DependencyProperty FlareRightProperty = DependencyProperty.Register(
+            nameof(FlareRight), typeof(bool), typeof(TabSurfaceBorder),
+            new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsArrange | FrameworkPropertyMetadataOptions.AffectsRender));
+        /// <summary>Whether the foot curves out on the right. False for a tab on the pane's right edge.</summary>
+        public bool FlareRight
+        {
+            get => GetValue(FlareRightProperty) is not false;
+            set => SetValue(FlareRightProperty, value);
+        }
+
+        /// <summary>
+        /// The active tab's grain sits in the child and reaches past the padding to cover the
+        /// whole face, so it kept square corners over the rounded face. Clipping the child to the
+        /// face (in the child's own coordinates) rounds the grain with it; the icon, title and
+        /// close button sit inside the padding and are untouched.
+        /// </summary>
+        protected override Size ArrangeOverride(Size arrangeSize)
+        {
+            Size arranged = base.ArrangeOverride(arrangeSize);
+            if (Child is UIElement child)
+            {
+                CornerRadius r = CornerRadius;
+                Thickness b = BorderThickness, p = Padding;
+                bool rounded = !RetroBottomEdges && (r.TopLeft > 0 || r.TopRight > 0) &&
+                               r.BottomLeft <= 0 && r.BottomRight <= 0 && b.Top > 0;
+                double w = arranged.Width - b.Left - b.Right, h = arranged.Height - b.Top - b.Bottom;
+                if (!(rounded && w > 0 && h > 0))
+                {
+                    _clipKey = null;
+                    child.Clip = null;
+                }
+                else
+                {
+                    // The same inputs give the same shape, so keep it and the render pass it
+                    // would otherwise invalidate.
+                    var key = (new Rect(-p.Left, -p.Top, w, h), Math.Max(0, r.TopLeft - 1), Math.Max(0, r.TopRight - 1),
+                        FlareLeft, FlareRight, _footLine, _footRow);
+                    if (!_clipKey.Equals(key) || child.Clip == null || !ReferenceEquals(child.Clip, _clipShape))
+                    {
+                        _clipKey = key;
+                        // The face, plus the stretch beside the tab inside each foot's curve when the foot flares, which
+                        // the ink and grain reach out over (FaceBleed). In the child's own coordinates.
+                        Geometry face = TopRounded(key.Item1, key.Item2, key.Item3);
+                        double fw = Math.Round(arranged.Width), fh = Math.Round(arranged.Height);
+                        if (Flares(out _, out _))
+                        {
+                            var shape = new GeometryGroup { FillRule = FillRule.Nonzero };
+                            shape.Children.Add(face);
+                            var shift = new TranslateTransform(-b.Left - p.Left, -b.Top - p.Top);
+                            foreach (var foot in new[]
+                                     {
+                                         FlareLeft ? FootShape(r.TopLeft, 0, -1, fw, fh) : null,
+                                         FlareRight ? FootShape(r.TopRight, fw - 1, 1, fw, fh) : null,
+                                     })
+                                if (foot != null)
+                                {
+                                    Geometry placed = foot.Outside.Clone();
+                                    placed.Transform = shift;
+                                    shape.Children.Add(placed);
+                                }
+                            shape.Freeze();
+                            face = shape;
+                        }
+                        _clipShape = face;
+                        child.Clip = _clipShape;
+                    }
+                }
+            }
+            return arranged;
+        }
+
+        private (Rect, double, double, bool, bool, double, double)? _clipKey;
+        private Geometry? _clipShape;
+
+        private static Geometry TopRounded(Rect rect, double left, double right)
+        {
+            left = Math.Min(left, Math.Min(rect.Width / 2, rect.Height));
+            right = Math.Min(right, Math.Min(rect.Width / 2, rect.Height));
+            var shape = new StreamGeometry();
+            using (StreamGeometryContext c = shape.Open())
+            {
+                c.BeginFigure(new Point(rect.Left, rect.Bottom), isFilled: true, isClosed: true);
+                c.LineTo(new Point(rect.Left, rect.Top + left), true, false);
+                if (left > 0) c.ArcTo(new Point(rect.Left + left, rect.Top), new Size(left, left), 0, false, SweepDirection.Clockwise, true, false);
+                c.LineTo(new Point(rect.Right - right, rect.Top), true, false);
+                if (right > 0) c.ArcTo(new Point(rect.Right, rect.Top + right), new Size(right, right), 0, false, SweepDirection.Clockwise, true, false);
+                c.LineTo(new Point(rect.Right, rect.Bottom), true, false);
+            }
+            shape.Freeze();
+            return shape;
+        }
+
+        /// <summary>
+        /// 98SE with the tabs below the page. The template's bevel borders are zeroed for this case
+        /// (TabPlacement.cs) and the edges are drawn here pixel by pixel, because Win98 cuts a tab's
+        /// foot corners on the diagonal and stacked borders cannot. Light comes from the top-left
+        /// as everywhere else in Win98: white left edge, #808080 then black on the right and foot,
+        /// with the shadow owning both foot corners. No top edge: the tab hangs from the page.
+        /// </summary>
+        private void DrawRetroBottomEdges(DrawingContext dc)
+        {
+            int w = (int)Math.Round(RenderSize.Width), h = (int)Math.Round(RenderSize.Height);
+            if (w < 6 || h < 4) return;
+            // The template flips this border upside down for a bottom strip; draw in screen
+            // orientation by flipping back.
+            dc.PushTransform(new MatrixTransform(new Matrix(1, 0, 0, -1, 0, h)));
+            Brush light = (TryFindResource("BevelLightBrush") as Brush) ?? Brushes.White;
+            Brush shadow = (TryFindResource("BevelDarkBrush") as Brush) ?? Brushes.Gray;
+            Brush dark = (TryFindResource("BevelOuterDarkBrush") as Brush) ?? Brushes.Black;
+            Brush face = (TryFindResource("BackgroundBrush") as Brush) ?? Brushes.Silver;
+            void Px(Brush b, int x, int y, int cw = 1, int ch = 1) => dc.DrawRectangle(b, null, new Rect(x, y, cw, ch));
+
+            // The selected tab is part of the page, so it wears the page's face rather than the
+            // listing's: the listing keeps its own sunken edge inside the page above it.
+            if (UsesContentBackground && TryFindResource("MenuBackgroundBrush") is Brush page)
+                Px(page, 0, 0, w, h);
+
+            // Cut corners show the strip behind the tab.
+            Px(face, 0, h - 2, 1, 2); Px(face, 1, h - 1);
+            Px(face, w - 1, h - 2, 1, 2); Px(face, w - 2, h - 1);
+            if (PageEdgeLeft)
+            {
+                Brush inner = (TryFindResource("BevelInnerLightBrush") as Brush) ?? Brushes.Gainsboro;
+                Px(shadow, 0, 0, 1, h - 2);       // the page's gray rule
+                Px(light, 1, 0, 1, h - 2);        // its white line
+                Px(inner, 2, 0, 1, h - 2);        // its #dfdfdf line
+                Px(shadow, 1, h - 2);             // the rule's diagonal into the foot
+            }
+            else
+            {
+                Px(light, 0, 0, 1, h - 2);        // left highlight
+                Px(light, 1, h - 2);              // its diagonal into the foot
+            }
+            Px(shadow, w - 2, 0, 1, h - 2);       // right, inner
+            Px(dark, w - 1, 0, 1, h - 2);         // right, outer
+            Px(shadow, 2, h - 2, w - 4, 1);       // foot, inner
+            Px(dark, 2, h - 1, w - 4, 1);         // foot, outer
+            Px(dark, w - 2, h - 2);               // the shadow's diagonal
+            dc.Pop();
+        }
+
+#if NET48 || WINDOWS
+        public static readonly DependencyProperty RetroBottomEdgesProperty = DependencyProperty.Register(
+            nameof(RetroBottomEdges), typeof(bool), typeof(TabSurfaceBorder),
+            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+#else
+        // Typed, because the tab's template binds to it.
+        public static readonly StyledProperty<bool> RetroBottomEdgesProperty = AvaloniaProperty.Register<TabSurfaceBorder, bool>(nameof(RetroBottomEdges));
+        static TabSurfaceBorder() => AffectsRender<TabSurfaceBorder>(RetroBottomEdgesProperty);
+#endif
+        public bool RetroBottomEdges
+        {
+            get => GetValue(RetroBottomEdgesProperty) is true;
+            set => SetValue(RetroBottomEdgesProperty, value);
+        }
+
+        /// <summary>
+        /// 98SE bottom strip: the selected tab stands on the page's left edge, so its left side is the
+        /// page's own border (#808080 rule, white, #dfdfdf) carried straight down rather than a fresh
+        /// white highlight that jogs the edge one column out. From KillerPDF's tab.
+        /// </summary>
+        public static readonly DependencyProperty PageEdgeLeftProperty = DependencyProperty.Register(
+            nameof(PageEdgeLeft), typeof(bool), typeof(TabSurfaceBorder),
+            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+        public bool PageEdgeLeft
+        {
+            get => GetValue(PageEdgeLeftProperty) is true;
+            set => SetValue(PageEdgeLeftProperty, value);
+        }
+
+        public static readonly DependencyProperty DividerBrushProperty = DependencyProperty.Register(
+            nameof(DividerBrush), typeof(Brush), typeof(TabSurfaceBorder), new PropertyMetadata(null, RefreshDivider));
+        private static readonly DependencyPropertyKey FadedDividerBrushPropertyKey = DependencyProperty.RegisterReadOnly(
+            nameof(FadedDividerBrush), typeof(Brush), typeof(TabSurfaceBorder), new PropertyMetadata(null));
+        public static readonly DependencyProperty FadedDividerBrushProperty = FadedDividerBrushPropertyKey.DependencyProperty;
+        public Brush? FadedDividerBrush => (Brush?)GetValue(FadedDividerBrushProperty);
+        public Brush? DividerBrush
+        {
+            get => (Brush?)GetValue(DividerBrushProperty);
+            set => SetValue(DividerBrushProperty, value);
+        }
+
+        private static void RefreshDivider(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+        {
+            var border = (TabSurfaceBorder)sender;
+            Brush? brush = border.DividerBrush;
+            if (brush is SolidColorBrush solid)
+            {
+                var color = solid.Color;
+                var fade = new LinearGradientBrush { StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(0, 1) };
+                fade.GradientStops.Add(new GradientStop(Color.FromArgb(0, color.R, color.G, color.B), 0));
+                fade.GradientStops.Add(new GradientStop(color, 0.75));
+                fade.Freeze();
+                brush = fade;
+            }
+            border.SetValue(FadedDividerBrushPropertyKey, brush);
+        }
+
+        public static readonly DependencyProperty MenuBackgroundProperty = DependencyProperty.Register(
+            nameof(MenuBackground), typeof(Brush), typeof(TabSurfaceBorder),
+            new PropertyMetadata(Brushes.Transparent, Refresh));
+        public static readonly DependencyProperty ContentBackgroundProperty = DependencyProperty.Register(
+            nameof(ContentBackground), typeof(Brush), typeof(TabSurfaceBorder),
+            new PropertyMetadata(null, Refresh));
+        public static readonly DependencyProperty BlendProgressProperty = DependencyProperty.Register(
+            nameof(BlendProgress), typeof(double), typeof(TabSurfaceBorder),
+            new PropertyMetadata(0.0, Refresh));
+        private static readonly DependencyPropertyKey UsesContentBackgroundPropertyKey = DependencyProperty.RegisterReadOnly(
+            nameof(UsesContentBackground), typeof(bool), typeof(TabSurfaceBorder), new PropertyMetadata(false));
+        public static readonly DependencyProperty UsesContentBackgroundProperty = UsesContentBackgroundPropertyKey.DependencyProperty;
+        public bool UsesContentBackground => GetValue(UsesContentBackgroundProperty) is true;
+
+        public Brush MenuBackground
+        {
+            get => GetValue(MenuBackgroundProperty) as Brush ?? Brushes.Transparent;
+            set => SetValue(MenuBackgroundProperty, value);
+        }
+
+        public Brush? ContentBackground
+        {
+            get => (Brush?)GetValue(ContentBackgroundProperty);
+            set => SetValue(ContentBackgroundProperty, value);
+        }
+
+        public double BlendProgress
+        {
+            get => GetValue(BlendProgressProperty) is double progress ? progress : 0;
+            set => SetValue(BlendProgressProperty, value);
+        }
+
+        private static void Refresh(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+        {
+            var border = (TabSurfaceBorder)sender;
+            Brush menu = border.MenuBackground;
+            Brush? content = border.ContentBackground;
+            double progress = Math.Max(0, Math.Min(1, border.BlendProgress));
+            border.SetValue(UsesContentBackgroundPropertyKey,
+                content != null && (progress >= 0.5 || ReferenceEquals(menu, content)));
+            if (content == null || progress == 0) { border.Background = menu; return; }
+            if (progress == 1) { border.Background = content; return; }
+
+            // Composite brushes rather than animating shared theme resources. This also keeps
+            // gradient brushes intact, and leaves the tab's border, grain and children alone.
+            // One graph per pair of brushes: an animation frame only moves the overlay's opacity.
+            if (border._blend is { } kept && ReferenceEquals(kept.Menu, menu) && ReferenceEquals(kept.Content, content))
+            {
+                kept.Overlay.Opacity = progress;
+                if (!ReferenceEquals(border.Background, kept.Brush)) border.Background = kept.Brush;
+                return;
+            }
+            // A field with film grain in its brush (GrainTexture) would show one speck stretched over the tab here, so
+            // the fade runs to the field's color and the tab takes the brush itself at the end.
+            static Brush Flat(Brush b) => b is ImageBrush && GrainTexture.PlainColor(b) is Color c ? new SolidColorBrush(c) : b;
+            var area = new RectangleGeometry(new Rect(0, 0, 1, 1));
+            var overlay = new DrawingGroup { Opacity = progress };
+            overlay.Children.Add(new GeometryDrawing { Brush = Flat(content), Geometry = area });
+            var layers = new DrawingGroup();
+            layers.Children.Add(new GeometryDrawing { Brush = Flat(menu), Geometry = area });
+            layers.Children.Add(overlay);
+            // Freezing this drawing would recursively freeze its borrowed theme brushes.
+            var brush = new DrawingBrush(layers);
+            border._blend = new Blend(menu, content, overlay, brush);
+            border.Background = brush;
+        }
+
+        /// <summary>
+        /// A tab is never a motif surface of its own: tabInk inside it carries the active tab's ink, and an inactive tab
+        /// is see-through. ThemeMotif marks any element that loads painting the plain menu brush as a popup surface
+        /// (OnPopupContentLoaded), and an active tab that reloads while its face is that brush (a drag between slots, a
+        /// pane rebuilt) got marked. The popup piece then repainted over every Background the tab set, so it stayed a
+        /// flat gray face with a stray piece of ink behind the icon, wherever it moved, until it was closed. Undo the mark
+        /// and put the tab's own face back.
+        /// </summary>
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+        {
+            base.OnPropertyChanged(e);
+            if (e.Property == CornerRadiusProperty || e.Property == BorderThicknessProperty || e.Property == FlareLeftProperty
+                || e.Property == FlareRightProperty || e.Property == RetroBottomEdgesProperty)
+                UpdateFaceBleed();
+            if (e.Property != ThemeMotif.PartProperty || e.NewValue is not MotifPart part || part == MotifPart.None) return;
+            ClearValue(ThemeMotif.PartProperty);
+            ClearValue(ThemeMotif.BaseBrushProperty);
+            _blend = null;
+            Refresh(this, e);
+        }
+
+        private sealed class Blend
+        {
+            public readonly Brush Menu, Content;
+            public readonly DrawingGroup Overlay;
+            public readonly DrawingBrush Brush;
+            public Blend(Brush menu, Brush content, DrawingGroup overlay, DrawingBrush brush)
+            { Menu = menu; Content = content; Overlay = overlay; Brush = brush; }
+        }
+
+        private Blend? _blend;
+    }
+
+    /// <summary>
+    /// The shadow an open top tab casts left and right onto its strip, as soft as the one its pane casts. TabSurfaceBorder
+    /// draws it for itself. An app with a tab template of its own puts this first in it, over the tab's whole area, with
+    /// the tab's CornerRadius, and shows it for the open tab. It ends <see cref="Foot"/> above its own foot, where the
+    /// pane's line is, so nothing falls onto the pane. A strip that scrolls has to leave <see cref="Reach"/> units free
+    /// at both ends, or it cuts the shadow of the first and the last tab. A theme without soft shadows (98SE) shows none.
+    /// </summary>
+    public sealed class TabShade : BorderBase
+    {
+        /// <summary>How far the shadow reaches.</summary>
+        public const int Reach = 12;
+
+        /// <summary>The theme's pane shadow, 0 for none.</summary>
+        internal static readonly DependencyProperty StrengthProperty = DependencyProperty.RegisterAttached(
+            "Strength", typeof(double), typeof(TabShade), new PropertyMetadata(0.0, (d, _) => (d as UIElement)?.InvalidateVisual()));
+        internal static double StrengthOf(DependencyObject tab) => tab.GetValue(StrengthProperty) is double strength ? strength * OnStrip(tab.GetValue(StripProperty) as Brush) : 0;
+
+        /// <summary>The window's own surface, which the shadow falls onto.</summary>
+        internal static readonly DependencyProperty StripProperty = DependencyProperty.RegisterAttached(
+            "Strip", typeof(Brush), typeof(TabShade), new PropertyMetadata(null, (d, _) => (d as UIElement)?.InvalidateVisual()));
+
+        /// <summary>A nearly black surface has little light to lose, so a shadow on it has to take more of it to be seen: up to
+        /// half as much again on the darkest themes, nothing extra from a middle gray on.</summary>
+        internal static double OnStrip(Brush? surface)
+        {
+            double light = surface switch
+            {
+                SolidColorBrush solid => Light(solid.Color),
+                LinearGradientBrush gradient when gradient.GradientStops.Count > 0 => gradient.GradientStops.Average(stop => Light(stop.Color)),
+                _ => 1
+            };
+            return 1 + 0.55 * Math.Max(0, Math.Min(1, (0.35 - light) / 0.2));
+        }
+        private static double Light(Color color) => (0.299 * color.R + 0.587 * color.G + 0.114 * color.B) / 255;
+
+        /// <summary>How far above the tab's own foot the pane starts.</summary>
+        public double Foot { get; set; } = 1;
+
+        public TabShade()
+        {
+            IsHitTestVisible = false;
+            this.SetResourceReference(StrengthProperty, "PaneShadowOpacity");
+            this.SetResourceReference(StripProperty, "BackgroundBrush");
+        }
+
+        protected override void OnRender(DrawingContext drawingContext)
+        {
+            var tab = new Rect(RenderSize);
+            Draw(drawingContext, tab, tab.Height - Foot, CornerRadius.TopLeft, CornerRadius.TopRight, 0, 0, StrengthOf(this));
+        }
+
+        /// <summary>
+        /// Lines around the tab's outline, each wider and fainter than the one before, add up to a blurred edge. They follow
+        /// the corners and the curves at the foot, and unlike an effect they leave the tab's text sharp.
+        /// </summary>
+        /// <param name="end">Where the shadow ends, at the pane's line.</param>
+        /// <param name="curveLeft">The radius of the curve at the tab's left foot, 0 for a straight side.</param>
+        internal static void Draw(DrawingContext dc, Rect tab, double end, double left, double right, double curveLeft, double curveRight, double strength)
+        {
+            if (strength <= 0 || tab.Width < left + right + 2 || end <= Math.Max(left, right)) return;
+            var outline = new StreamGeometry();
+            using (StreamGeometryContext c = outline.Open())
+            {
+                double foot = tab.Bottom;
+                if (curveLeft > 0)
+                {
+                    c.BeginFigure(new Point(tab.Left, foot - curveLeft), isFilled: false, isClosed: false);
+                    c.ArcTo(new Point(tab.Left - curveLeft, foot), new Size(curveLeft, curveLeft), 0, false, SweepDirection.Clockwise, true, false);
+                }
+                if (curveRight > 0)
+                {
+                    c.BeginFigure(new Point(tab.Right + curveRight, foot), isFilled: false, isClosed: false);
+                    c.ArcTo(new Point(tab.Right, foot - curveRight), new Size(curveRight, curveRight), 0, false, SweepDirection.Clockwise, true, false);
+                }
+                c.BeginFigure(new Point(tab.Left, foot - curveLeft), isFilled: false, isClosed: false);
+                c.LineTo(new Point(tab.Left, tab.Top + left), true, false);
+                if (left > 0) c.ArcTo(new Point(tab.Left + left, tab.Top), new Size(left, left), 0, false, SweepDirection.Clockwise, true, false);
+                c.LineTo(new Point(tab.Right - right, tab.Top), true, false);
+                if (right > 0) c.ArcTo(new Point(tab.Right, tab.Top + right), new Size(right, right), 0, false, SweepDirection.Clockwise, true, false);
+                c.LineTo(new Point(tab.Right, foot - curveRight), true, false);
+            }
+            outline.Freeze();
+
+            // Outside the tab and above the pane only.
+            var strip = new RectangleGeometry(new Rect(tab.Left - 40, tab.Top - 20, tab.Width + 80, end - tab.Top + 20));
+            var sheet = new StreamGeometry();
+            using (StreamGeometryContext c = sheet.Open())
+            {
+                c.BeginFigure(new Point(tab.Left, tab.Bottom + 1), isFilled: true, isClosed: true);
+                c.LineTo(new Point(tab.Left, tab.Top + left), true, false);
+                if (left > 0) c.ArcTo(new Point(tab.Left + left, tab.Top), new Size(left, left), 0, false, SweepDirection.Clockwise, true, false);
+                c.LineTo(new Point(tab.Right - right, tab.Top), true, false);
+                if (right > 0) c.ArcTo(new Point(tab.Right, tab.Top + right), new Size(right, right), 0, false, SweepDirection.Clockwise, true, false);
+                c.LineTo(new Point(tab.Right, tab.Bottom + 1), true, false);
+            }
+            sheet.Freeze();
+            dc.PushClip(new CombinedGeometry(GeometryCombineMode.Exclude, strip, sheet));
+            double beyond = 0;   // how dark the wider lines have made it already
+            for (int out_ = Reach; out_ >= 1; out_--)
+            {
+                double dark = Darkness(out_ - 0.5) * strength;
+                double alpha = 1 - (1 - dark) / (1 - beyond);
+                beyond = dark;
+                // Beside the tab only: it sets in along the corners, so none lies above the tab and nothing is cut straight where
+                // a strip ends level with it. Toward its foot it fades, where the pane's own shadow takes over.
+                var ink = new LinearGradientBrush { MappingMode = BrushMappingMode.Absolute, StartPoint = GradientPoint.Px(0, tab.Top), EndPoint = GradientPoint.Px(0, end) };
+                Color plain = Color.FromArgb((byte)Math.Round(255 * alpha), 0, 0, 0);
+                double set = Math.Min(0.5, Math.Max(8, Math.Max(left, right)) / (end - tab.Top));
+                ink.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 0));
+                ink.GradientStops.Add(new GradientStop(plain, set));
+                ink.GradientStops.Add(new GradientStop(plain, Math.Max(set, 1.0 / 3)));
+                ink.GradientStops.Add(new GradientStop(Color.FromArgb((byte)Math.Round(56 * alpha), 0, 0, 0), 1));
+                ink.Freeze();
+                dc.DrawGeometry(null, new Pen(ink, 2 * out_) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round }, outline);
+            }
+            dc.Pop();
+        }
+
+        // Nearly all of the shadow at the edge and next to nothing at Reach. A blur would only have half of it at the edge,
+        // which can't be seen on a dark strip.
+        private static double Darkness(double distance) => 0.9 * Math.Exp(-distance * distance / 45) * (1 - distance / (2 * Reach));
+    }
+}

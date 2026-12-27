@@ -1,6 +1,6 @@
 # App icons
 
-Each file is an exact copy of that app's own icon. When an app's icon changes, copy it again.
+`KillerSetup.ico` is this app's own icon. Each other file is an exact copy of that app's icon. When it changes, copy it again.
 
 | Here | In the app's repository |
 |---|---|
