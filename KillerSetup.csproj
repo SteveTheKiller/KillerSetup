@@ -33,6 +33,7 @@
     <Resource Include="Fonts\*.ttf" />
     <Resource Include="Fonts\*.CompositeFont" />
     <Resource Include="Resources\*.cur" />
+    <Resource Include="Assets\Apps\*.ico" />
     <None Include="LICENSE" CopyToPublishDirectory="PreserveNewest" />
     <!-- The fonts are embedded in the program, so their license notices travel beside it. -->
     <None Include="Fonts\*.txt" Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />

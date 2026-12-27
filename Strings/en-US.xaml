@@ -19,11 +19,14 @@
     <sys:String x:Key="Str_Frame_Note">This is an early test version. It looks up the latest version of each app on GitHub, but it doesn't download, install or change anything.</sys:String>
     <sys:String x:Key="Str_Choose_Title">Choose apps</sys:String>
     <sys:String x:Key="Str_Choose_Text">Tick the apps you want. The ones with an update are ticked for you. This test version doesn't install them yet.</sys:String>
-    <sys:String x:Key="Str_Choose_Installed">Installed</sys:String>
-    <sys:String x:Key="Str_Choose_Latest">Latest</sys:String>
-    <sys:String x:Key="Str_Choose_NotInstalled">Not installed</sys:String>
-    <sys:String x:Key="Str_Choose_Checking">Checking...</sys:String>
-    <sys:String x:Key="Str_Choose_Unknown">Unknown</sys:String>
+    <!-- What a tile says about its app. {0} is the installed version, {1} the latest one. -->
+    <sys:String x:Key="Str_State_New">Not installed, {1}</sys:String>
+    <sys:String x:Key="Str_State_NewChecking">Not installed, checking...</sys:String>
+    <sys:String x:Key="Str_State_NewUnknown">Not installed</sys:String>
+    <sys:String x:Key="Str_State_Current">Installed, up to date</sys:String>
+    <sys:String x:Key="Str_State_Update">Update from {0} to {1}</sys:String>
+    <sys:String x:Key="Str_State_InstalledChecking">{0} installed, checking...</sys:String>
+    <sys:String x:Key="Str_State_InstalledUnknown">{0} installed</sys:String>
     <sys:String x:Key="Str_Choose_TryAgain">Try again</sys:String>
     <sys:String x:Key="Str_Check_Offline">KillerSetup can't reach GitHub, so it doesn't know the latest versions. Check your internet connection.</sys:String>
     <sys:String x:Key="Str_Check_Refused">GitHub isn't answering any more checks from your network right now. Try again in an hour.</sys:String>

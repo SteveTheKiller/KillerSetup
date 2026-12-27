@@ -28,6 +28,7 @@ public class AppCheckTests
 
         Assert.Null(await Check(row, Windows(allUsers: "1.9.0"), _ => Release("v1.10.0")));
 
+        Assert.Equal(AppState.Update, row.State);
         Assert.Equal("1.9.0", row.InstalledText);
         Assert.Equal("1.10.0", row.LatestText);
         Assert.True(row.CanChoose);
@@ -41,7 +42,7 @@ public class AppCheckTests
 
         await Check(row, Windows(), _ => Release("v2.0.1"));
 
-        Assert.Equal("Str_Choose_NotInstalled", row.InstalledKey);
+        Assert.Equal(AppState.New, row.State);
         Assert.True(row.CanChoose);
         Assert.False(row.IsChosen);
     }
@@ -56,6 +57,7 @@ public class AppCheckTests
 
         await Check(row, Windows(justMe: installed), _ => Release("v2.0.1"));
 
+        Assert.Equal(AppState.Current, row.State);
         Assert.False(row.CanChoose);
         Assert.False(row.IsChosen);
     }
@@ -80,9 +82,27 @@ public class AppCheckTests
         var failure = await Check(row, Windows(allUsers: "1.9.0"), _ => throw new HttpRequestException(HttpRequestError.NameResolutionError));
 
         Assert.Equal(CheckFailure.Offline, failure);
+        Assert.Equal(AppState.InstalledUnknown, row.State);
         Assert.Equal("1.9.0", row.InstalledText);
-        Assert.Equal("Str_Choose_Unknown", row.LatestKey);
         Assert.False(row.CanChoose);
+    }
+
+    [Fact]
+    public async Task Until_GitHub_answers_a_tile_says_it_is_checking()
+    {
+        AppChoice here = Row(), gone = Row("KillerNotes");
+        Assert.Equal(AppState.NewChecking, here.State);
+
+        var answer = new TaskCompletionSource();
+        var releases = new GitHubReleases(new FakeGitHub(_ => Release("v2.0.1")) { Wait = answer.Task });
+        var check = AppCheck.RunAsync([here, gone], (app, _) => app == "KillerPDF" ? "2.0.1" : null, releases);
+
+        Assert.Equal(AppState.InstalledChecking, here.State);
+        Assert.Equal(AppState.NewChecking, gone.State);
+        answer.SetResult();
+        await check;
+        Assert.Equal(AppState.Current, here.State);
+        Assert.Equal(AppState.NewUnknown, gone.State);
     }
 
     [Fact]

@@ -3,8 +3,10 @@ using KillerSetup.Features.Catalog;
 
 namespace KillerSetup.Features.Wizard;
 
-/// <summary>One row on the Choose apps page: the app, the version that is here, the latest one, and its tick. A cell
-/// holds either a version or the string key of the words that stand in for it, never both.</summary>
+/// <summary>What a tile says about its app. Each has its words in Str_State_ and the name.</summary>
+public enum AppState { New, NewChecking, NewUnknown, Current, Update, InstalledChecking, InstalledUnknown }
+
+/// <summary>One tile on the Choose apps page: the app, the version that is here, the latest one, and its tick.</summary>
 public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
 {
     private bool _isChosen, _failed;
@@ -19,12 +21,18 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     public Version? Latest { get; private set; }
 
     public string? InstalledText => _installed?.ToString(3);
-    public string? InstalledKey => _installed is null ? "Str_Choose_NotInstalled" : null;
     public string? LatestText => Latest?.ToString(3);
-    public string? LatestKey => Latest is not null ? null : _failed ? "Str_Choose_Unknown" : "Str_Choose_Checking";
+
+    public AppState State => (_installed, Latest) switch
+    {
+        (null, null) => _failed ? AppState.NewUnknown : AppState.NewChecking,
+        (null, _) => AppState.New,
+        (_, null) => _failed ? AppState.InstalledUnknown : AppState.InstalledChecking,
+        _ => _installed < Latest ? AppState.Update : AppState.Current,
+    };
 
     /// <summary>There is something to do: a known release that is not here yet.</summary>
-    public bool CanChoose => Latest is not null && (_installed is null || _installed < Latest);
+    public bool CanChoose => State is AppState.New or AppState.Update;
 
     public bool IsChosen
     {

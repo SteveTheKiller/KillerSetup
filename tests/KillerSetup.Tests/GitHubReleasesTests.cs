@@ -97,10 +97,14 @@ internal sealed class FakeGitHub(Func<HttpRequestMessage, HttpResponseMessage> a
 {
     public List<HttpRequestMessage> Asked { get; } = [];
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    /// <summary>The answer comes once this is over.</summary>
+    public Task Wait { get; init; } = Task.CompletedTask;
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         lock (Asked) Asked.Add(request);
-        return Task.FromResult(answer(request));
+        await Wait;
+        return answer(request);
     }
 }
