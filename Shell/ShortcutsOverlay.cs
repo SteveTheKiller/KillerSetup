@@ -293,7 +293,7 @@ namespace KillerSetup.Shell
             inner.Children.Add(actHost);
             inner.Children.Add(bar);
 
-            var key = new Border
+            var key = new KeyCap
             {
                 Width = Unit * w - 4,
                 Height = CapHeight,
@@ -319,11 +319,19 @@ namespace KillerSetup.Shell
                 bar.SetResourceReference(Shape.FillProperty, k);
                 bar.Visibility = Visibility.Visible;
 
+                // A bound key is a keyboard stop too: focus shows the same detail line as the pointer, and a screen
+                // reader reads that line as the key's name.
+                string spoken = (gesture ?? "") + "   " + (label ?? "");
+                key.Focusable = true;
+                System.Windows.Automation.AutomationProperties.SetName(key, spoken);
+                key.GotKeyboardFocus += (_, _2) => { if (detail != null) detail.Text = spoken; };
+                key.LostKeyboardFocus += (_, _2) => { if (detail != null) detail.Text = " "; };
+
                 var lift = new TranslateTransform();
                 key.RenderTransform = lift;
                 key.MouseEnter += (_, _2) =>
                 {
-                    if (detail != null) detail.Text = (gesture ?? "") + "   " + (label ?? "");
+                    if (detail != null) detail.Text = spoken;
                     lift.BeginAnimation(TranslateTransform.YProperty,
                         new DoubleAnimation(-3, Controls.Anim.Length(Controls.Anim.LiftMs)));
                 };
@@ -340,6 +348,19 @@ namespace KillerSetup.Shell
                 capText.SetResourceReference(TextBlock.ForegroundProperty, "DimTextBrush");
             }
             return key;
+        }
+
+        /// <summary>A keycap on the map. A plain Border has no automation peer, so a bound key would never reach a
+        /// screen reader.</summary>
+        private sealed class KeyCap : Border
+        {
+#if NET48 || WINDOWS
+            protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+                new System.Windows.Automation.Peers.FrameworkElementAutomationPeer(this);
+#else
+            protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+                new Avalonia.Automation.Peers.ControlAutomationPeer(this);
+#endif
         }
 
         /// <summary>The detail line that sits under the board and reads out the hovered key.
