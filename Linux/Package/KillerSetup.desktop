@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=KillerSetup
+GenericName=App Installer
+Comment=Install and update the Killer Tools
+Exec=/opt/KillerSetup/KillerSetup
+Icon=killersetup
+Terminal=false
+Categories=System;PackageManager;
+Keywords=install;update;setup;killer;tools;
+StartupWMClass=KillerSetup

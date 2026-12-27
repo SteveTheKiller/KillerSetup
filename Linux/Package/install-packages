@@ -44,7 +44,7 @@ refresh() {
             -o APT::Get::List-Cleanup=0 update ;;
         # The key that came with this package, so none that the repository offers has to be taken on trust.
         zypper) quietly /usr/bin/rpm --import $key; quietly /usr/bin/zypper --non-interactive refresh killertools ;;
-        dnf) quietly /usr/bin/dnf -y --refresh makecache ;;
+        dnf) quietly /usr/bin/dnf -y --refresh --repo=killertools makecache ;;
     esac
 }
 

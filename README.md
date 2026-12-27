@@ -2,12 +2,11 @@
 
 One installer for every [Killer Tools](https://killertools.net) app on Windows and Linux.
 
-> **KillerSetup is in development, and there is no release yet.** On Windows, its installing part hasn't been tried on a real computer yet. On Linux it shows your apps and their versions, but it can't install them yet.
+> **KillerSetup is in development, and there is no release yet.** The Linux version hasn't been tried on a real desktop yet.
 
-- It installs the apps you pick, each with its own installer from its GitHub release, and updates the ones you already have. Portable copies are left alone.
-- It checks every download's checksum, signature and version before it runs.
-- It gets .NET 10 from Microsoft when an app needs it.
-- Still to come: setting up the package repository for you on Linux.
+- It installs the apps you pick, and updates the ones you already have. Portable copies are left alone.
+- On Windows, each app comes with its own installer from its GitHub release. The checksum, signature and version of every download are checked before it runs, and .NET 10 comes from Microsoft when an app needs it.
+- On Linux, KillerSetup's `.deb` or `.rpm` sets up the Killer Tools package repository, and apt, dnf, or zypper installs the apps from it. On other systems, KillerSetup is an AppImage and so are the apps.
 
 ## Building
 
@@ -25,6 +24,8 @@ python3 Linux/translate.py
 dotnet build Linux/KillerSetup.Linux.csproj
 dotnet test tests/KillerSetup.Linux.Tests/KillerSetup.Linux.Tests.csproj
 ```
+
+`Linux/Package/build-packages.sh` makes the `.deb`, the `.rpm` and the AppImage on 64-bit Linux, and `test-packages.sh` beside it checks them without installing anything.
 
 ## License
 

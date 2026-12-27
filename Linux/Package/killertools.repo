@@ -1,0 +1,8 @@
+[killertools]
+name=Killer Tools
+baseurl=https://packages.killertools.net/rpm
+enabled=1
+autorefresh=1
+gpgcheck=0
+repo_gpgcheck=1
+gpgkey=file:///usr/share/killersetup/killertools.asc

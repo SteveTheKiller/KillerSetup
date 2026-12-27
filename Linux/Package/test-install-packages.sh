@@ -52,7 +52,7 @@ check "after one more reading" "1" "$(grep -c '^-o DPkg::Lock::Timeout=120 updat
 
 computer ID=fedora dnf rpm; : > "$root/has-killerpdf"
 check "Fedora" "ready killerpdf 0 killermcp 0 " "$(answers killerpdf killermcp)"
-check "what is there is upgraded, the rest is installed" "dnf -y --refresh makecache|dnf -y upgrade killerpdf|dnf -y install killermcp|" "$(did)"
+check "what is there is upgraded, the rest is installed" "dnf -y --refresh --repo=killertools makecache|dnf -y upgrade killerpdf|dnf -y install killermcp|" "$(did)"
 
 computer 'ID="opensuse-leap"' zypper rpm dnf; : > "$root/has-killendar"
 check "openSUSE" "ready killendar 0 killerpdf 0 " "$(answers killendar killerpdf)"
