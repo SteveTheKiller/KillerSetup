@@ -17,22 +17,28 @@ computer() {
 # Whatever it could read here would be the next package's name.
 cat > /dev/null
 echo "$name \$*" >> "$root/did"
+[ "\$1" != --eval ] || { echo "$root/rpm.lock"; exit 0; }
 echo "noise that nobody reads"
 [ ! -e "$root/$name-fails" ] || { rm -f "$root/$name-fails"; exit 100; }
 case "$name \$*" in
     "dpkg-query "*) for last; do :; done; [ ! -e "$root/has-\$last" ] || printf installed ;;
-    "rpm -q "*) [ -e "$root/has-\$2" ] ;;
-esac
+    "rpm -q "*) [ -e "$root/has-\$2" ] ;;esac
 EOF
         chmod +x "$root/bin/$name"
     done
-    : > "$root/did"
+    : > "$root/did"; : > "$root/rpm.lock"; : > "$root/locks"
     # The same script, looking for its programs in that folder.
-    tr -d '\r' < "$here/install-packages" | sed -e "s#/usr/bin/#$root/bin/#g" -e "s#/etc/os-release#$root/etc/os-release#g" > "$root/run"
+    tr -d '\r' < "$here/install-packages" | sed -e "s#/usr/bin/#$root/bin/#g" -e "s#/etc/os-release#$root/etc/os-release#g" \
+        -e "s#/proc/locks#$root/locks#g" > "$root/run"
+}
+# Another program installs something for a second, the way the kernel lists its lock.
+busy() {
+    echo "1: POSIX  ADVISORY  WRITE 5456 00:21:$(stat -c %i "$root/rpm.lock") 0 EOF" > "$root/locks"
+    { sleep 1; echo "the other one is done" >> "$root/did"; : > "$root/locks"; } > /dev/null 2>&1 &
 }
 answers() { printf '%s\n' "$@" | sh "$root/run" | tr '\n' ' '; }
 check() { if [ "$2" = "$3" ]; then echo "ok    $1"; else echo "FAIL  $1"; echo "      expected: $2"; echo "      got:      $3"; failed=1; fi; }
-did() { grep -v '^dpkg-query\|^rpm -q' "$root/did" | sed "s#$root##g" | tr '\n' '|'; }
+did() { grep -v '^dpkg-query\|^rpm -q\|^rpm --eval' "$root/did" | sed "s#$root##g" | tr '\n' '|'; }
 apt='apt-get -y --no-remove -o DPkg::Lock::Timeout=120 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold install'
 ours='apt-get -o DPkg::Lock::Timeout=120 -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/killertools.sources -o Dir::Etc::sourceparts=- -o APT::Get::List-Cleanup=0 update'
 
@@ -63,6 +69,19 @@ computer ID=opensuse-tumbleweed zypper rpm
 printf '%s\n' '#!/bin/sh' "echo \"waits \$ZYPP_LOCK_TIMEOUT\" >> '$root/did'" > "$root/bin/zypper"
 answers killerpdf > /dev/null
 check "zypper waits for another installation, as apt does" 2 "$(grep -cx 'waits 120' "$root/did")"
+
+computer ID=fedora dnf rpm; busy
+answers killerpdf > /dev/null
+check "dnf, which doesn't wait by itself, starts when the other one is done" \
+    "the other one is done|dnf -y --refresh --repo=killertools makecache|dnf -y install killerpdf|" "$(did)"
+
+computer 'ID="opensuse-leap"' zypper rpm; busy
+answers killerpdf > /dev/null
+check "the key is taken in when the other one is done" "the other one is done" "$(grep -v '^rpm --eval' "$root/did" | head -1)"
+
+computer ID=fedora dnf rpm
+printf '%s\n' '#!/bin/sh' "echo \"dnf \$*\" >> '$root/did'" "case \"\$*\" in *install*) [ -e '$root/second' ] || { : > '$root/second'; exit 1; } ;; esac" > "$root/bin/dnf"
+check "dnf gets a second try, for the other one may have begun in between" "ready killershot 0 " "$(answers killershot)"
 
 computer ID=fedora dnf rpm
 touch "$root/dnf-fails"  # the first call, which is the refresh

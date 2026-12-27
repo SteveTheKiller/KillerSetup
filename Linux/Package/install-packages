@@ -34,6 +34,20 @@ there() {
     esac
 }
 
+# dnf doesn't wait while something else installs: it can't read its keys then, and it ends. So this waits, for as long as
+# the others do. The kernel lists who holds rpm's lock by the number of the lock file.
+rpm_is_free() {
+    lock=$(stat -c %i "$(/usr/bin/rpm --eval '%{_rpmlock_path}' < /dev/null 2> /dev/null)" 2> /dev/null) || return 0
+    waited=0
+    while [ $waited -lt 120 ] && grep -q ":$lock " /proc/locks; do sleep 1; waited=$((waited + 1)); done
+}
+
+dnf_install() {
+    rpm_is_free
+    if there "$1"; then quietly /usr/bin/dnf -y upgrade "$1"
+    else quietly /usr/bin/dnf -y install "$1"; fi
+}
+
 apt_install() {
     quietly /usr/bin/apt-get -y --no-remove -o DPkg::Lock::Timeout=120 \
         -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold install "$1"
@@ -45,8 +59,8 @@ refresh() {
         apt) quietly /usr/bin/apt-get -o DPkg::Lock::Timeout=120 -o Dir::Etc::sourcelist=$source -o Dir::Etc::sourceparts=- \
             -o APT::Get::List-Cleanup=0 update ;;
         # The key that came with this package, so none that the repository offers has to be taken on trust.
-        zypper) quietly /usr/bin/rpm --import $key; quietly /usr/bin/zypper --non-interactive refresh killertools ;;
-        dnf) quietly /usr/bin/dnf -y --refresh --repo=killertools makecache ;;
+        zypper) rpm_is_free; quietly /usr/bin/rpm --import $key; quietly /usr/bin/zypper --non-interactive refresh killertools ;;
+        dnf) rpm_is_free; quietly /usr/bin/dnf -y --refresh --repo=killertools makecache ;;
     esac
 }
 
@@ -56,8 +70,8 @@ install() {
         apt) apt_install "$1" || { quietly /usr/bin/apt-get -o DPkg::Lock::Timeout=120 update; apt_install "$1"; } ;;
         zypper) if there "$1"; then quietly /usr/bin/zypper --non-interactive update "$1"
             else quietly /usr/bin/zypper --non-interactive install "$1"; fi ;;
-        dnf) if there "$1"; then quietly /usr/bin/dnf -y upgrade "$1"
-            else quietly /usr/bin/dnf -y install "$1"; fi ;;
+        # Another installation can begin while this one downloads.
+        dnf) dnf_install "$1" || dnf_install "$1" ;;
     esac
 }
 
