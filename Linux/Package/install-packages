@@ -80,7 +80,7 @@ echo ready
 fresh=
 while read -r name; do
     case $name in
-        killerpdf|killernotes|killerscan|killendar|killershot|killermcp) ;;
+        killerpdf|killernotes|killerscan|killershell|killendar|killerbench|killershot|killermcp) ;;
         *) echo "refused 64"; continue ;;
     esac
     [ -n "$fresh" ] || { refresh; fresh=yes; }

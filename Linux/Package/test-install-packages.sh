@@ -47,6 +47,11 @@ computer ID=debian apt-get dpkg-query rpm dnf
 check "every name is answered, and the lists are read once" "ready killerpdf 0 killernotes 0 " "$(answers killerpdf killernotes)"
 check "on Debian apt does it, even with rpm tools there" "$ours|$apt killerpdf|$apt killernotes|" "$(did)"
 
+# Which of them has a Linux version is the repository's to say, so the helper knows them all.
+every=$(grep -oP '^\s*new\("\K\w+' "$here/../../Features/Catalog/KillerApps.cs" | tr '[:upper:]' '[:lower:]')
+computer ID=debian apt-get dpkg-query
+check "every app in the list gets through" "ready $(printf '%s 0 ' $every)" "$(answers $every)"
+
 computer ID=ubuntu apt-get dpkg-query
 check "no other name gets through" "ready refused 64 refused 64 refused 64 refused 64 killerscan 0 " \
     "$(answers 'bash' 'killerpdf; id' '--allow-downgrades' 'killerpdf bash' 'killerscan')"
