@@ -33,7 +33,9 @@
     <sys:String x:Key="Str_App_Shot">Encrypted screenshot album and virtual camera</sys:String>
     <sys:String x:Key="Str_App_MCP">Connects AI apps to the Killer Tools</sys:String>
 
-    <sys:String x:Key="Str_About_Tagline">A setup wizard for the Killer Tools.</sys:String>
+    <!-- The license and "Killer Tools" stand between these two in the window, so no language can change them. -->
+    <sys:String x:Key="Str_About_DescA" xml:space="preserve">One setup wizard for every Killer app, in development. A </sys:String>
+    <sys:String x:Key="Str_About_DescB" xml:space="preserve"> utility.</sys:String>
     <sys:String x:Key="Str_About_Version">Version</sys:String>
     <sys:String x:Key="Str_KS_Next">Next page</sys:String>
     <sys:String x:Key="Str_KS_Back">Page before</sys:String>
