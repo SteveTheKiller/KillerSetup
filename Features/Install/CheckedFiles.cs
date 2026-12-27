@@ -82,7 +82,7 @@ public abstract class CheckedFiles : IDisposable
         }
         // Windows' two numbers for a full disk, and Linux's one, which .NET gives as it is.
         catch (IOException error) { throw new InstallException((error.HResult & 0xffff) is 39 or 112 || error.HResult == 28 ? Problem.DiskFull : Problem.Download, error); }
-        catch (Exception error) when (error is JsonException or InvalidOperationException or KeyNotFoundException or FormatException)
+        catch (Exception error) when (error is UnauthorizedAccessException or JsonException or InvalidOperationException or KeyNotFoundException or FormatException)
         {
             throw new InstallException(Problem.Download, error);
         }

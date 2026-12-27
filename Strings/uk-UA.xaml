@@ -97,6 +97,10 @@
     <sys:String x:Key="Str_Problem_NoNet10">Потрібен .NET 10, а його не було встановлено.</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup запущено від імені адміністратора, тож він не може встановити лише для вашого облікового запису.</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">Не вдалося повернути налаштування програми на місце. Їх збережено в {0}</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup запущено від імені адміністратора</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">Установлюється для всіх користувачів цього комп’ютера, бо KillerSetup запущено від імені адміністратора: {0}.</sys:String>
+    <sys:String x:Key="Str_Problem_NotNeeded">Не встановлено, бо зараз це не потрібно жодній програмі.</sys:String>
+    <sys:String x:Key="Str_Problem_StoppedUpdated">Копія для всіх оновлена. Ви зупинили процес до видалення іншої.</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">Не встановлено, бо ви зупинили процес.</sys:String>
     <sys:String x:Key="Str_Problem_Failed">Інсталятор не завершив роботу. Запустіть KillerSetup ще раз, щоб повторити спробу.</sys:String>
 

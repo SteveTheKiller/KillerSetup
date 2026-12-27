@@ -97,6 +97,10 @@
     <sys:String x:Key="Str_Problem_NoNet10">به &#x200E;.NET 10&#x200E; نیاز دارد که نصب نشد.</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup با دسترسی مدیر اجرا شده و نمی‌تواند فقط برای حساب شما نصب کند.</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">تنظیمات آن را نشد برگرداند. در اینجا ذخیره شده‌اند: {0}</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup با دسترسی مدیر اجرا شده است</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">چون KillerSetup با دسترسی مدیر اجرا شده است، برای همه کاربران این رایانه نصب می‌شود: {0}.</sys:String>
+    <sys:String x:Key="Str_Problem_NotNeeded">نصب نشد، چون اکنون هیچ برنامه‌ای به آن نیاز ندارد.</sys:String>
+    <sys:String x:Key="Str_Problem_StoppedUpdated">نسخه همگانی به‌روز است. پیش از حذف نسخه دیگر، کار را متوقف کردید.</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">نصب نشد، چون شما آن را متوقف کردید.</sys:String>
     <sys:String x:Key="Str_Problem_Failed">نصب‌کننده کارش را تمام نکرد. برای تلاش دوباره، KillerSetup را دوباره اجرا کنید.</sys:String>
 

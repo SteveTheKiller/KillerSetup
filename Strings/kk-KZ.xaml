@@ -97,6 +97,10 @@
     <sys:String x:Key="Str_Problem_NoNet10">Оған .NET 10 керек, ал ол орнатылмады.</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup әкімші ретінде іске қосылған, сондықтан тек сіздің тіркелгіңізге орната алмайды.</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">Қолданбаның параметрлерін орнына қайтару мүмкін болмады. Олар мына жерде сақталған: {0}</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup әкімші ретінде іске қосылған</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">KillerSetup әкімші ретінде іске қосылғандықтан, осы компьютердегі барлық пайдаланушыға орнатылуда: {0}.</sys:String>
+    <sys:String x:Key="Str_Problem_NotNeeded">Орнатылмады, өйткені енді ол ешбір қолданбаға қажет емес.</sys:String>
+    <sys:String x:Key="Str_Problem_StoppedUpdated">Ортақ көшірме жаңартылған. Екіншісі жойылмай тұрып, өзіңіз тоқтаттыңыз.</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">Өзіңіз тоқтатқандықтан орнатылмады.</sys:String>
     <sys:String x:Key="Str_Problem_Failed">Орнатқыш жұмысын аяқтамады. Қайталау үшін KillerSetup бағдарламасын қайта іске қосыңыз.</sys:String>
 

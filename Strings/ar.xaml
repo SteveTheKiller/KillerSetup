@@ -97,6 +97,10 @@
     <sys:String x:Key="Str_Problem_NoNet10">يتطلب &#x200E;.NET 10&#x200E; الذي لم يُثبَّت.</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">يعمل KillerSetup بصلاحيات المسؤول ولا يمكنه التثبيت لحسابك وحده.</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">تعذرت إعادة إعداداته. وهي محفوظة في {0}</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">يعمل KillerSetup بصلاحيات المسؤول</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">يُثبَّت لكل مستخدمي هذا الكمبيوتر، لأن KillerSetup يعمل بصلاحيات المسؤول: {0}.</sys:String>
+    <sys:String x:Key="Str_Problem_NotNeeded">لم يُثبَّت، لأنه لم يعد أي تطبيق بحاجة إليه.</sys:String>
+    <sys:String x:Key="Str_Problem_StoppedUpdated">نسخة الجميع محدَّثة. أوقفت العملية قبل إزالة النسخة الأخرى.</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">لم يُثبَّت لأنك أوقفت العملية.</sys:String>
     <sys:String x:Key="Str_Problem_Failed">لم يُكمل برنامج التثبيت عمله. شغّل KillerSetup مرة أخرى لإعادة المحاولة.</sys:String>
 

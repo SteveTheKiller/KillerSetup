@@ -97,6 +97,10 @@
     <sys:String x:Key="Str_Problem_NoNet10">.NET 10이 필요한데 설치되지 않았습니다.</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup이 관리자 권한으로 실행 중이어서 내 계정에만 설치할 수 없습니다.</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">앱 설정을 되돌리지 못했습니다. 설정이 저장된 위치: {0}</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup이 관리자 권한으로 실행 중</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">KillerSetup이 관리자 권한으로 실행 중이므로 이 컴퓨터의 모든 사용자용으로 설치합니다: {0}.</sys:String>
+    <sys:String x:Key="Str_Problem_NotNeeded">이제 필요한 앱이 없어 설치되지 않았습니다.</sys:String>
+    <sys:String x:Key="Str_Problem_StoppedUpdated">모든 사용자용은 최신 상태입니다. 다른 하나를 제거하기 전에 중지했습니다.</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">직접 중지하여 설치되지 않았습니다.</sys:String>
     <sys:String x:Key="Str_Problem_Failed">설치 프로그램이 완료되지 않았습니다. 다시 시도하려면 KillerSetup을 다시 실행하세요.</sys:String>
 

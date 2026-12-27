@@ -97,6 +97,10 @@
     <sys:String x:Key="Str_Problem_NoNet10">它需要 .NET 10，但 .NET 10 沒有安裝。</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup 正以系統管理員身分執行，無法只為你的帳戶安裝。</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">無法還原它的設定。設定已儲存在 {0}</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup 正以系統管理員身分執行</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">由於 KillerSetup 正以系統管理員身分執行，以下項目將為這台電腦的所有使用者安裝：{0}。</sys:String>
+    <sys:String x:Key="Str_Problem_NotNeeded">現在沒有應用程式需要它，因此未安裝。</sys:String>
+    <sys:String x:Key="Str_Problem_StoppedUpdated">共用的那份已是最新。你在移除另一份之前停止了作業。</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">你已停止作業，因此未安裝。</sys:String>
     <sys:String x:Key="Str_Problem_Failed">安裝程式沒有完成。請重新執行 KillerSetup 再試一次。</sys:String>
 

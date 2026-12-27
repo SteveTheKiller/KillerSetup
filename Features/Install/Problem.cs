@@ -26,6 +26,10 @@ public enum Problem
     SettingsSaved,
     /// <summary>The user stopped the run before this one began.</summary>
     Stopped,
+    /// <summary>The user stopped the run when the copy for everyone was updated and the other one still there.</summary>
+    StoppedUpdated,
+    /// <summary>Only .NET 10: every app that needs it has failed already.</summary>
+    NotNeeded,
     /// <summary>The installer failed, or said it was done and wasn't.</summary>
     Failed,
 }

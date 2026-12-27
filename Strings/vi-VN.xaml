@@ -97,6 +97,10 @@
     <sys:String x:Key="Str_Problem_NoNet10">Cần .NET 10, nhưng .NET 10 chưa được cài.</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup đang chạy với quyền quản trị viên nên không thể cài riêng cho tài khoản của bạn.</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">Không khôi phục được thiết lập của ứng dụng. Chúng được lưu tại {0}</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup đang chạy với quyền quản trị viên</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">Cài cho mọi người dùng máy tính này, vì KillerSetup đang chạy với quyền quản trị viên: {0}.</sys:String>
+    <sys:String x:Key="Str_Problem_NotNeeded">Chưa cài vì hiện không ứng dụng nào cần đến.</sys:String>
+    <sys:String x:Key="Str_Problem_StoppedUpdated">Bản cho mọi người đã được cập nhật. Bạn đã dừng lại trước khi bản kia được gỡ.</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">Chưa cài vì bạn đã dừng lại.</sys:String>
     <sys:String x:Key="Str_Problem_Failed">Trình cài đặt chưa hoàn tất. Hãy chạy lại KillerSetup để thử lại.</sys:String>
 

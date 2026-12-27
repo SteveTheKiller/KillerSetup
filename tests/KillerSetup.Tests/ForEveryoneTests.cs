@@ -62,6 +62,46 @@ public class ForEveryoneTests
         Assert.True(first.ForEveryone);
     }
 
+    private static readonly InstalledCopy Mine = new(new(2, 0, 0), AllUsers: false), Ours = new(new(2, 0, 0), AllUsers: true);
+
+    /// <summary>Started as administrator with no way to restart without the rights. Every installer would work for everyone.</summary>
+    [Fact]
+    public void A_KillerSetup_that_runs_as_administrator_offers_only_what_it_can_do()
+    {
+        var elevated = Usual with { IsElevated = true };
+        AppChoice added = App("New", elevated), mine = App("Mine", elevated, copies: Mine), ours = App("Ours", elevated, copies: Ours),
+            twice = App("Twice", elevated, copies: [Ours, Mine]), one = App("KillerMCP", elevated, oneAccountOnly: true);
+        var flow = Flow(elevated, added, mine, ours, twice, one);
+
+        Assert.Equal([AppState.New, AppState.RunsAsAdministrator, AppState.Update, AppState.Twice, AppState.RunsAsAdministrator], flow.Apps.Select(app => app.State));
+        Assert.True(added.ForEveryone);
+        Assert.False(flow.OffersEveryone);
+        Assert.False(mine.IsChosen);
+        Assert.True(ours.IsChosen);
+        Assert.False(twice.CanKeepOne);
+    }
+
+    /// <summary>UAC is off, or this is the built-in Administrator.</summary>
+    [Fact]
+    public void Where_every_program_has_the_rights_a_copy_for_one_account_cannot_be_updated()
+    {
+        var always = Usual with { IsElevated = true, AlwaysAdministrator = true };
+        AppChoice mine = App("Mine", always, copies: Mine), twice = App("Twice", always, copies: [Ours, Mine]), one = App("KillerMCP", always, oneAccountOnly: true);
+        Flow(always, mine, twice, one);
+
+        Assert.Equal(AppState.RunsAsAdministrator, mine.State);
+        Assert.True(one.CanChoose);
+        Assert.True(twice.CanKeepOne);
+    }
+
+    [Theory]
+    [InlineData(true, 1, true)]    // Windows never asks
+    [InlineData(true, 2, true)]    // it asked, and this program has the rights
+    [InlineData(false, 3, true)]   // it will ask
+    [InlineData(false, 1, false)]  // a standard account
+    public void Only_an_administrators_window_may_add_apps_for_everyone(bool elevated, int type, bool may) =>
+        Assert.Equal(may, KillerSetup.Services.AccountRights.IsAdministrators((elevated, type)));
+
     [Fact]
     public void An_update_of_an_app_for_one_account_is_not_in_the_way()
     {

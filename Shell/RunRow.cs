@@ -60,7 +60,7 @@ public sealed class RunRow : INotifyPropertyChanged
             { NotConnected: true } => "Str_Run_DoneNotConnected",
             { OldOneRuns: true } => "Str_Run_DoneOldRuns",
             _ => "Str_Run_DoneVersion",
-        }), job.Version.ToString(3)),
+        }), (_step.Found ?? job.Version).ToString(3)),
         { State: StepState.AppOpen, OnlyByHand: true } => LocaleManager.Loc("Str_Run_OnlyByHand"),
         _ => LocaleManager.Loc("Str_Run_" + _step.State),
     };

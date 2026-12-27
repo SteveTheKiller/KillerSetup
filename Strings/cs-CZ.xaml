@@ -97,6 +97,10 @@
     <sys:String x:Key="Str_Problem_NoNet10">Vyžaduje .NET 10, který se nenainstaloval.</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup běží jako správce a nemůže instalovat jen pro váš účet.</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">Nastavení aplikace se nepodařilo vrátit zpět. Je uloženo v souboru {0}</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup běží jako správce</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">KillerSetup běží jako správce, proto se pro všechny uživatele tohoto počítače instaluje: {0}.</sys:String>
+    <sys:String x:Key="Str_Problem_NotNeeded">Nenainstalováno, protože to teď žádná aplikace nepotřebuje.</sys:String>
+    <sys:String x:Key="Str_Problem_StoppedUpdated">Kopie pro všechny je aktuální. Instalaci jste zastavili dřív, než se odebrala ta druhá.</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">Nenainstalováno, protože jste instalaci zastavili.</sys:String>
     <sys:String x:Key="Str_Problem_Failed">Instalační program nedokončil instalaci. Spusťte KillerSetup znovu a zkuste to ještě jednou.</sys:String>
 

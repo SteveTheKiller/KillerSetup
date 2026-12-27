@@ -97,6 +97,10 @@
     <sys:String x:Key="Str_Problem_NoNet10">A .NET 10 szükséges hozzá, amely nem települt.</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">A KillerSetup rendszergazdaként fut, ezért nem tud csak az Ön fiókjába telepíteni.</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">Az alkalmazás beállításait nem sikerült visszaállítani. A mentésük helye: {0}</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">A KillerSetup rendszergazdaként fut</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">Mivel a KillerSetup rendszergazdaként fut, a számítógép minden felhasználója számára települ: {0}.</sys:String>
+    <sys:String x:Key="Str_Problem_NotNeeded">Nincs telepítve, mert most egyik alkalmazásnak sincs rá szüksége.</sys:String>
+    <sys:String x:Key="Str_Problem_StoppedUpdated">A közös példány naprakész. Ön leállította, mielőtt a másik eltávolítása megtörtént volna.</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">Nincs telepítve, mert Ön leállította.</sys:String>
     <sys:String x:Key="Str_Problem_Failed">A telepítő nem fejezte be a műveletet. Az újrapróbáláshoz futtassa ismét a KillerSetupot.</sys:String>
 

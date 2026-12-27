@@ -27,6 +27,7 @@ internal static class HostComputer
     /// <summary>The system's own dialog takes an administrator's password from any account.</summary>
     internal static bool CanElevate() => true;
     internal static bool NeverAsks() => false;
+    internal static bool IsElevated() => false;
     internal static IInstallWork Work() => new PackageWork();
 
     /// <summary>What an AppImage needs first on a system with a package manager. A package of ours has its helper with it.</summary>
@@ -98,7 +99,8 @@ internal static class HostComputer
             if (process is null) return null;
             var output = process.StandardOutput.ReadToEndAsync();
             _ = process.StandardError.ReadToEndAsync();   // a full error pipe would stall it
-            if (!process.WaitForExit(5000)) { process.Kill(entireProcessTree: true); return null; }
+            // No answer reads as not installed, so this is patient. Nothing waits for it but the row.
+            if (!process.WaitForExit(30_000)) { process.Kill(entireProcessTree: true); return null; }
             return process.ExitCode == 0 ? output.GetAwaiter().GetResult() : null;
         }
         catch (Exception error) when (error is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { return null; }

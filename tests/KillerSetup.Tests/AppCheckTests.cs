@@ -15,6 +15,20 @@ public class AppCheckTests
         Content = new StringContent($$"""{"tag_name":"{{tag}}","draft":false,"prerelease":false,"assets":[{"name":"{{app}}.exe"}]}"""),
     };
 
+    [Fact]
+    public async Task A_system_that_is_slow_to_answer_does_not_hold_the_window()
+    {
+        using var answers = new ManualResetEventSlim();
+        var row = Row();
+
+        var check = AppCheck.RunAsync([row], (_, everyone) => { answers.Wait(); return everyone ? null : "2.0.0"; }, new GitHubReleases(new FakeGitHub(_ => Release("v2.0.1"))));
+
+        Assert.False(check.IsCompleted);
+        answers.Set();
+        await check;
+        Assert.Equal(AppState.Update, row.State);
+    }
+
     private static Func<string, bool, string?> Windows(string? allUsers = null, string? justMe = null) =>
         (_, machine) => machine ? allUsers : justMe;
 
@@ -107,7 +121,10 @@ public class AppCheckTests
 
         var answer = new TaskCompletionSource<bool>();
         var releases = new GitHubReleases(new FakeGitHub(_ => Release("v2.0.1")) { Wait = answer.Task });
+        var known = new TaskCompletionSource<bool>();
+        gone.PropertyChanged += (_, _) => known.TrySetResult(true);
         var check = AppCheck.RunAsync([here, gone], (app, everyone) => app == "KillerPDF" && !everyone ? "2.0.1" : null, releases);
+        await known.Task;
 
         Assert.Equal(AppState.InstalledChecking, here.State);
         Assert.Equal(AppState.NewChecking, gone.State);

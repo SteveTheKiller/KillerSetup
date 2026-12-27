@@ -97,6 +97,10 @@
     <sys:String x:Key="Str_Problem_NoNet10">इसे .NET 10 चाहिए, जो इंस्टॉल नहीं हुआ।</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup एडमिनिस्ट्रेटर के रूप में चल रहा है और सिर्फ़ आपके खाते के लिए इंस्टॉल नहीं कर सकता।</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">इसकी सेटिंग्स वापस नहीं रखी जा सकीं। वे यहाँ सहेजी गई हैं: {0}</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup एडमिनिस्ट्रेटर के रूप में चल रहा है</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">KillerSetup एडमिनिस्ट्रेटर के रूप में चल रहा है, इसलिए इस कंप्यूटर के सभी लोगों के लिए इंस्टॉल हो रहा है: {0}।</sys:String>
+    <sys:String x:Key="Str_Problem_NotNeeded">इंस्टॉल नहीं हुआ, क्योंकि अब किसी ऐप को इसकी ज़रूरत नहीं है।</sys:String>
+    <sys:String x:Key="Str_Problem_StoppedUpdated">सभी वाली कॉपी अप टू डेट है। दूसरी हटने से पहले आपने इसे रोक दिया।</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">इंस्टॉल नहीं हुआ, क्योंकि आपने इसे रोक दिया।</sys:String>
     <sys:String x:Key="Str_Problem_Failed">इंस्टॉलर पूरा नहीं हुआ। फिर कोशिश करने के लिए KillerSetup दोबारा चलाएँ।</sys:String>
 

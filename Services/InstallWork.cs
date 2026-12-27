@@ -36,8 +36,22 @@ internal sealed class InstallWork : IInstallWork, IDisposable
 
     public Task<IElevatedWork> AskPermissionAsync() => ElevatedConnection.StartAsync();
 
-    public ISavedSettings SaveSettings(AppJob job) => SavedSettings.Save(@"Software\" + job.App.Name,
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KillerSetup", "Saved settings"), job.App.Name);
+    public ISavedSettings SaveSettings(AppJob job)
+    {
+        string app = job.App.Name;
+        var settings = SavedSettings.Save(@"Software\" + app, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KillerSetup", "Saved settings"), app);
+        return new AccountState(app, settings, new StartEntries(UninstallEntries.Folder(app, allUsers: false), UninstallEntries.Folder(app, allUsers: true)));
+    }
+
+    /// <summary>An app's settings, and whether it starts with Windows.</summary>
+    private sealed class AccountState(string app, SavedSettings settings, StartEntries starts) : ISavedSettings
+    {
+        public string? PutBack(bool keepFile)
+        {
+            starts.PutBack(accountCopyIsGone: UninstallEntries.DisplayVersion(app, allUsers: false) is null);
+            return settings.PutBack(keepFile);
+        }
+    }
 
     public Task<int> RemoveAccountCopyAsync(AppJob job)
     {
@@ -56,8 +70,9 @@ internal sealed class InstallWork : IInstallWork, IDisposable
             }
             catch (Exception error) when (error is IOException or Win32Exception) { return InstallerExitCodes.FromException(error); }
             // Some leave the work to a second program. The entry in Windows' list is the last thing that goes, after the settings.
+            // That program waits up to a minute for the app to end, and then tries for half a minute to delete its files.
             var waited = Stopwatch.StartNew();
-            while (code != InstallerExitCodes.Busy && DisplayVersion(job.App.Name, everyone: false) is not null && waited.Elapsed < TimeSpan.FromMinutes(1)) await Task.Delay(250).ConfigureAwait(false);
+            while (code != InstallerExitCodes.Busy && DisplayVersion(job.App.Name, everyone: false) is not null && waited.Elapsed < TimeSpan.FromMinutes(3)) await Task.Delay(250).ConfigureAwait(false);
             return code;
         });
     }

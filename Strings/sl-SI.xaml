@@ -97,6 +97,10 @@
     <sys:String x:Key="Str_Problem_NoNet10">Potrebuje .NET 10, ki ni bil nameščen.</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup se izvaja kot skrbnik in ne more namestiti samo za tvoj račun.</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">Nastavitev programa ni bilo mogoče obnoviti. Shranjene so v {0}</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup se izvaja kot skrbnik</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">Ker se KillerSetup izvaja kot skrbnik, se za vse uporabnike tega računalnika namešča: {0}.</sys:String>
+    <sys:String x:Key="Str_Problem_NotNeeded">Ni nameščeno, ker tega zdaj ne potrebuje nobena aplikacija.</sys:String>
+    <sys:String x:Key="Str_Problem_StoppedUpdated">Kopija za vse je posodobljena. Namestitev je bila ustavljena, preden je bila druga odstranjena.</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">Ni nameščeno, ker je bila namestitev ustavljena.</sys:String>
     <sys:String x:Key="Str_Problem_Failed">Namestitveni program ni dokončal dela. Za nov poskus znova zaženi KillerSetup.</sys:String>
 

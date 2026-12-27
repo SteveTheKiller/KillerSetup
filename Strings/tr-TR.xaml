@@ -97,6 +97,10 @@
     <sys:String x:Key="Str_Problem_NoNet10">.NET 10 gerekiyor, ancak o yüklenmedi.</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup yönetici olarak çalışıyor ve yalnızca sizin hesabınız için yükleme yapamıyor.</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">Uygulamanın ayarları geri yüklenemedi. Ayarların kaydedildiği yer: {0}</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup yönetici olarak çalışıyor</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">KillerSetup yönetici olarak çalıştığından bu bilgisayardaki herkes için yüklenenler: {0}.</sys:String>
+    <sys:String x:Key="Str_Problem_NotNeeded">Artık hiçbir uygulamanın ihtiyacı olmadığı için yüklenmedi.</sys:String>
+    <sys:String x:Key="Str_Problem_StoppedUpdated">Herkes için olan kopya güncel. Diğeri kaldırılmadan önce durdurdunuz.</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">Siz durdurduğunuz için yüklenmedi.</sys:String>
     <sys:String x:Key="Str_Problem_Failed">Yükleyici işlemi tamamlamadı. Yeniden denemek için KillerSetup'ı tekrar çalıştırın.</sys:String>
 

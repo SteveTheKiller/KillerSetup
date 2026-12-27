@@ -59,13 +59,13 @@ public partial class MainWindow
     {
         if (run.Steps.All(step => step.Job is { NeedsPermission: false })) return LocaleManager.Loc("Str_Working_Text");
         string shared = string.Join(", ", run.Steps.Where(step => step.Job is not { NeedsPermission: false }).Select(step => BidiText.LeftToRight(step.Name)));
-        return LocaleManager.Loc("Str_Working_Text") + " " + string.Format(LocaleManager.Loc(NeverAsks() ? "Str_Working_NeverAsks" : "Str_Working_Permission"), shared);
+        return LocaleManager.Loc("Str_Working_Text") + " " + string.Format(LocaleManager.Loc(NeverAsks() ? "Str_Working_NeverAsks" : IsElevated() ? "Str_Working_AsAdministrator" : "Str_Working_Permission"), shared);
     }
 
     private static string Outcome(InstallRun run)
     {
         int done = run.Steps.Count(step => step.State == StepState.Done);
-        string text = LocaleManager.Loc(done == run.Steps.Count ? "Str_Done_All" : done > 0 ? "Str_Done_Some" : "Str_Done_None");
+        string text = LocaleManager.Loc(done == run.Steps.Count ? "Str_Done_All" : done > 0 || run.Steps.Any(step => step.Updated) ? "Str_Done_Some" : "Str_Done_None");
         return run.NeedsRestart ? text + " " + LocaleManager.Loc("Str_Done_Restart") : text;
     }
 

@@ -49,7 +49,8 @@ public interface ISavedSettings
 {
     /// <summary>Puts back what is missing and reads all of it again. Gives null when it is all there, and otherwise the
     /// file, which then stays. It never throws.</summary>
-    string? PutBack();
+    /// <param name="keepFile">Something may still delete the settings after this, so the file stays in any case.</param>
+    string? PutBack(bool keepFile);
 }
 
 public enum StepState{ Waiting, Downloading, Downloaded, AppOpen, Installing, Done, Failed }
@@ -78,6 +79,12 @@ public sealed class RunStep(AppJob? job) : INotifyPropertyChanged
 
     /// <summary>KillerMCP is in, and the AI apps of this account couldn't be connected to it.</summary>
     public bool NotConnected { get; internal set; }
+
+    /// <summary>The version that is installed now. It can be newer than the one that was on offer.</summary>
+    public Version? Found { get; internal set; }
+
+    /// <summary>The copy for everyone was brought up to date, whatever became of the other one.</summary>
+    public bool Updated { get; internal set; }
 
     internal ReadyFile? File { get; set; }
 
@@ -141,7 +148,7 @@ public sealed class InstallRun
     {
         if (_open is not { } step) return;
         _patience ??= PausesToClose;
-        if (_work.AskToClose(step.Job!)) return;
+        if (_work.AskToClose(step.Job!) || GoesAhead(step)) return;
         step.OnlyByHand = true;
         step.Is(step.State);
     }
@@ -152,6 +159,9 @@ public sealed class InstallRun
     public async Task RunAsync()
     {
         foreach (var step in Steps) await DownloadAsync(step);
+        // .NET 10 is for the whole computer, so it isn't put there for nothing.
+        if (Steps.FirstOrDefault(step => step.Job is null && !step.IsOver) is { } net10 && !Steps.Any(step => !step.IsOver && step.Job is { App.NeedsNet10: true }))
+            net10.Is(StepState.Failed, _stop.IsCancellationRequested ? Problem.Stopped : Problem.NotNeeded);
 
         var elevated = Steps.Where(step => !step.IsOver && step.Job is not { NeedsPermission: false }).ToList();
         if (elevated.Count > 0 && !_stop.IsCancellationRequested)
@@ -202,7 +212,7 @@ public sealed class InstallRun
             {
                 await WaitUntilClosedAsync(step);
                 // Something else may have installed or removed a copy since the choice was made.
-                var copies = InstalledCopies.Find(job.App.Name, _work.DisplayVersion);
+                var copies = await CopiesAsync(job);
                 if (!job.KeepsOne && copies.Any(copy => copy.AllUsers != job.Everyone) || job.Everyone && !job.IsNew && !copies.Any(copy => copy.AllUsers))
                     throw new InstallException(Problem.Failed);
                 if (job.KeepsOne)
@@ -213,7 +223,7 @@ public sealed class InstallRun
                     Finish(step);
                     return;
                 }
-                if (copies.Any(copy => copy.Version >= job.Version)) { Finish(step); return; }
+                if (copies.FirstOrDefault(copy => copy.Version >= job.Version) is { } there) { step.Found = there.Version; Finish(step); return; }
             }
             _stop.Token.ThrowIfCancellationRequested();
             step.Is(StepState.Installing);
@@ -230,7 +240,7 @@ public sealed class InstallRun
     private async Task RunInstallerAsync(RunStep step, IElevatedWork? permission)
     {
         int code = permission is not null ? await permission.InstallAsync(step.Job, step.File!) : await _work.InstallAsync(step.Job!, step.File!);
-        if (!IsThere(step)) throw new InstallException(Reason(code));
+        if (!await IsThereAsync(step)) throw new InstallException(Reason(code));
         NeedsRestart |= step.Job is null && code is 1641 or 3010;
     }
 
@@ -241,25 +251,43 @@ public sealed class InstallRun
         var job = step.Job!;
         step.Is(StepState.Installing);
         var settings = _work.SaveSettings(job);
+        bool removing = false;
+        bool Stays() => _work.DisplayVersion(job.App.Name, everyone: false) is not null;
         try
         {
-            if (!IsThere(step))
+            if (!await IsThereAsync(step))
+            {
                 if (permission is null) throw new InstallException(Problem.Failed);
-                else await RunInstallerAsync(step, permission);
+                await RunInstallerAsync(step, permission);
+                step.Updated = true;
+            }
             // Several installers for everyone have removed it by now.
-            if (_work.DisplayVersion(job.App.Name, everyone: false) is null) return;
+            if (!Stays()) return;
+            if (_stop.IsCancellationRequested) throw new InstallException(step.Updated ? Problem.StoppedUpdated : Problem.Stopped);
+            removing = true;
             int code = await _work.RemoveAccountCopyAsync(job);
-            if (_work.DisplayVersion(job.App.Name, everyone: false) is not null) throw new InstallException(Reason(code));
+            if (Stays()) throw new InstallException(Reason(code));
         }
         finally
         {
-            step.SavedSettings = settings.PutBack();
+            // An uninstaller that isn't through yet may delete the settings as the last thing it does.
+            step.SavedSettings = settings.PutBack(keepFile: removing && Stays());
         }
     }
 
+    /// <summary>Not on the window's own thread, because a Linux system has to be asked by starting a program.</summary>
+    private Task<IReadOnlyList<InstalledCopy>> CopiesAsync(AppJob job) => Task.Run(() => InstalledCopies.Find(job.App.Name, _work.DisplayVersion));
+
     /// <summary>An exit code is only a claim, so Windows' own list decides.</summary>
-    private bool IsThere(RunStep step) => step.Job is not { } job ? _work.HasNet10
-        : InstalledCopies.Find(job.App.Name, _work.DisplayVersion).Any(copy => copy.AllUsers == job.Everyone && copy.Version >= job.Version);
+    private async Task<bool> IsThereAsync(RunStep step)
+    {
+        if (step.Job is not { } job) return _work.HasNet10;
+        step.Found = (await CopiesAsync(job)).FirstOrDefault(copy => copy.AllUsers == job.Everyone && copy.Version >= job.Version)?.Version;
+        return step.Found is not null;
+    }
+
+    /// <summary>An installer may cope with a running copy. An uninstaller can't.</summary>
+    private static bool GoesAhead(RunStep step) => step.Job is { App.UpdatesWhileOpen: true, KeepsOne: false };
 
     private async Task WaitUntilClosedAsync(RunStep step)
     {
@@ -269,8 +297,7 @@ public sealed class InstallRun
         {
             while (_work.OpenPrograms(step.Job!).Count > 0)
             {
-                // An installer may cope with a running copy. An uninstaller can't.
-                if (_patience-- <= 0 && step.Job is { App.UpdatesWhileOpen: true, KeepsOne: false }) return;
+                if (_patience-- <= 0 && GoesAhead(step)) return;
                 if (step.State != StepState.AppOpen) step.Is(StepState.AppOpen);
                 await _work.PauseAsync(_stop.Token);
                 if (_skip) throw new InstallException(Problem.AppOpen);

@@ -23,7 +23,7 @@ internal static class ElevatedCopy
     internal static int Run(string pipeName)
     {
         if (!InstallerExitCodes.IsElevated() || !Guid.TryParseExact(pipeName, "N", out _)) return InstallerExitCodes.AccessDenied;
-        // Libraries come from Windows alone, never from the folder this file was downloaded to.
+        // From here on libraries come from Windows alone. What .NET itself loads before this is OwnCopy's part.
         if (!SetDefaultDllDirectories(0x800 /* LOAD_LIBRARY_SEARCH_SYSTEM32 */)) return InstallerExitCodes.Failure;
         ForgetRuntimeSettings();
         try
@@ -43,7 +43,7 @@ internal static class ElevatedCopy
     /// <summary>These variables make .NET load code of the user's choice, and an installer started here would inherit them.</summary>
     private static void ForgetRuntimeSettings()
     {
-        string[] prefixes = ["DOTNET_", "CORECLR_", "COR_", "COMPLUS_"];
+        string[] prefixes = ["DOTNET_", "CORECLR_", "COR_", "COMPLUS_", "APPDOMAIN_MANAGER_"];
         foreach (string name in Environment.GetEnvironmentVariables().Keys.Cast<string>().ToList())
             if (prefixes.Any(prefix => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
                 Environment.SetEnvironmentVariable(name, null);
@@ -125,30 +125,33 @@ internal sealed class ElevatedConnection : IElevatedWork
     private readonly NamedPipeServerStream _pipe;
     private readonly StreamReader _answers;
     private readonly StreamWriter _jobs;
+    private readonly OwnCopy _program;
 
-    private ElevatedConnection(NamedPipeServerStream pipe) => (_pipe, _answers, _jobs) = (pipe, new(pipe), new(pipe));
+    private ElevatedConnection(NamedPipeServerStream pipe, OwnCopy program) => (_pipe, _answers, _jobs, _program) = (pipe, new(pipe), new(pipe), program);
 
     /// <summary>Lets Windows ask, and waits for the copy it starts.</summary>
     internal static async Task<IElevatedWork> StartAsync()
     {
         string name = Guid.NewGuid().ToString("N");
         var pipe = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, OnlyThisAccountAndAdministrators());
+        OwnCopy? program = null;
         try
         {
-            using var copy = await Task.Run(() => AskWindows(name)).ConfigureAwait(false);
+            program = await Task.Run(() => new OwnCopy(UpdateComputer.OwnPath(), Path.Combine(Path.GetTempPath(), "KillerSetup-" + Guid.NewGuid().ToString("N")))).ConfigureAwait(false);
+            using var copy = await Task.Run(() => AskWindows(program.Program, name)).ConfigureAwait(false);
             var connected = pipe.WaitForConnectionAsync();
             var ended = Task.Run(() => copy.WaitForExit(60_000));
             if (await Task.WhenAny(connected, ended).ConfigureAwait(false) != connected) throw new InstallException(Problem.Failed);
             await connected.ConfigureAwait(false);
             if (!GetNamedPipeClientProcessId(pipe.SafePipeHandle.DangerousGetHandle(), out uint id) || id != copy.Id) throw new InstallException(Problem.Failed);
-            return new ElevatedConnection(pipe);
+            return new ElevatedConnection(pipe, program);
         }
-        catch { pipe.Dispose(); throw; }
+        catch { pipe.Dispose(); program?.Dispose(); throw; }
     }
 
-    private static Process AskWindows(string pipe)
+    private static Process AskWindows(string program, string pipe)
     {
-        var start = new ProcessStartInfo(UpdateComputer.OwnPath(), ElevatedCopy.Argument + " " + pipe)
+        var start = new ProcessStartInfo(program, ElevatedCopy.Argument + " " + pipe)
         { UseShellExecute = true, Verb = "runas", WorkingDirectory = Environment.SystemDirectory };
         try { return Process.Start(start) ?? throw new InstallException(Problem.Failed); }
         catch (Win32Exception error) { throw new InstallException(error.NativeErrorCode == InstallerExitCodes.Cancelled ? Problem.NoPermission : Problem.Failed, error); }
@@ -177,7 +180,12 @@ internal sealed class ElevatedConnection : IElevatedWork
         catch (IOException) { return InstallerExitCodes.Failure; }   // that copy is gone
     }
 
-    public void Dispose() => _pipe.Dispose();
+    public void Dispose()
+    {
+        // That ends the copy, and then its file can go. The window doesn't wait for it.
+        _pipe.Dispose();
+        Task.Run(_program.Dispose);
+    }
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

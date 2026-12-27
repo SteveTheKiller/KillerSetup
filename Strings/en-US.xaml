@@ -115,6 +115,13 @@
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup is running as administrator and can't install for your account alone.</sys:String>
     <!-- {0} is a file. -->
     <sys:String x:Key="Str_Problem_SettingsSaved">Its settings couldn't be put back. They are saved in {0}</sys:String>
+    <!-- KillerSetup itself was started as administrator and can't give those rights back: on a tile, and on the Working page. -->
+    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup runs as administrator</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">For everyone on this computer, because KillerSetup runs as administrator: {0}.</sys:String>
+    <!-- .NET 10, when the apps that need it have failed. -->
+    <sys:String x:Key="Str_Problem_NotNeeded">Not installed, because no app needs it now.</sys:String>
+    <!-- Keep one, stopped between its two halves. -->
+    <sys:String x:Key="Str_Problem_StoppedUpdated">The copy for everyone is up to date. You stopped before the other one was removed.</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">Not installed, because you stopped it.</sys:String>
     <sys:String x:Key="Str_Problem_Failed">The installer didn't finish. Run KillerSetup again to retry it.</sys:String>
 

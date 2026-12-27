@@ -48,7 +48,7 @@ internal sealed class SavedSettings : ISavedSettings
         }
     }
 
-    public string? PutBack()
+    public string? PutBack(bool keepFile = false)
     {
         if (_keys.Count == 0) return null;
         try
@@ -62,6 +62,7 @@ internal sealed class SavedSettings : ISavedSettings
                     if (key is null || !_settings.Where(setting => setting.Key == path).All(setting => IsThere(key, setting))) return _file;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or SecurityException or ArgumentException) { return _file; }
+        if (keepFile) return null;
         try { File.Delete(_file); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }   // one file too many, and nothing lost
         return null;

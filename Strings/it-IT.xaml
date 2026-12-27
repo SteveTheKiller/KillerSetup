@@ -97,6 +97,10 @@
     <sys:String x:Key="Str_Problem_NoNet10">Richiede .NET 10, che non è stato installato.</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup è in esecuzione come amministratore e non può installare solo per il tuo account.</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">Non è stato possibile ripristinare le impostazioni dell'app. Sono salvate in {0}</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup è in esecuzione come amministratore</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">Poiché KillerSetup è in esecuzione come amministratore, l'installazione è per tutti gli utenti di questo computer: {0}.</sys:String>
+    <sys:String x:Key="Str_Problem_NotNeeded">Non installato, perché ora nessuna app ne ha bisogno.</sys:String>
+    <sys:String x:Key="Str_Problem_StoppedUpdated">La copia per tutti è aggiornata. Hai interrotto prima che l'altra venisse rimossa.</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">Non installata, perché hai interrotto l'operazione.</sys:String>
     <sys:String x:Key="Str_Problem_Failed">Il programma di installazione non ha terminato. Esegui di nuovo KillerSetup per riprovare.</sys:String>
 

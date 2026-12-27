@@ -97,6 +97,10 @@
     <sys:String x:Key="Str_Problem_NoNet10">Krever .NET 10, som ikke ble installert.</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup kjører som administrator og kan ikke installere bare for kontoen din.</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">Appens innstillinger kunne ikke legges tilbake. De er lagret i {0}</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup kjører som administrator</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">Fordi KillerSetup kjører som administrator, installeres dette for alle brukere på denne datamaskinen: {0}.</sys:String>
+    <sys:String x:Key="Str_Problem_NotNeeded">Ikke installert fordi ingen app trenger det nå.</sys:String>
+    <sys:String x:Key="Str_Problem_StoppedUpdated">Kopien for alle er oppdatert. Du stoppet før den andre ble fjernet.</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">Ikke installert fordi du stoppet det.</sys:String>
     <sys:String x:Key="Str_Problem_Failed">Installasjonsprogrammet ble ikke ferdig. Kjør KillerSetup på nytt for å prøve igjen.</sys:String>
 

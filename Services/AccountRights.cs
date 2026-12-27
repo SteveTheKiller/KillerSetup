@@ -26,9 +26,12 @@ internal static class AccountRights
     /// built-in Administrator. Rights that came from a question belong to a pair of tokens, and these don't.</summary>
     internal static bool IsAlwaysAdministrator(int processId) => Token(processId) is (true, Single);
 
-    /// <summary>Whether a program is run by an administrator, who may add programs for everyone: one Windows never asks, or
-    /// one it does, whose program then holds the lesser token of the pair. A standard account has a single token without rights.</summary>
-    internal static bool IsAdministratorsProgram(int processId) => Token(processId) is (true, Single) or (_, Lesser);
+    /// <summary>Whether a program is run by an administrator, who may add programs for everyone: one that has the rights
+    /// already, or one Windows asks for them, whose program then holds the lesser token of the pair. A standard account has a
+    /// single token without rights.</summary>
+    internal static bool IsAdministratorsProgram(int processId) => IsAdministrators(Token(processId));
+
+    internal static bool IsAdministrators((bool Elevated, int Type)? token) => token is (true, _) or (_, Lesser);
 
     private const int Single = 1, Lesser = 3;   // TokenElevationTypeDefault and TokenElevationTypeLimited
 

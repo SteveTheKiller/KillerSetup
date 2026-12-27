@@ -97,6 +97,10 @@
     <sys:String x:Key="Str_Problem_NoNet10">נדרש &#x200E;.NET 10&#x200E;, שלא הותקן.</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup פועל כמנהל ולא יכול להתקין לחשבון שלך בלבד.</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">לא ניתן היה להחזיר את ההגדרות שלו. הן שמורות בתוך {0}</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup פועל כמנהל</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">מותקן לכל המשתמשים במחשב הזה, כי KillerSetup פועל כמנהל: {0}.</sys:String>
+    <sys:String x:Key="Str_Problem_NotNeeded">לא הותקן, כי אף אפליקציה לא צריכה אותו כרגע.</sys:String>
+    <sys:String x:Key="Str_Problem_StoppedUpdated">העותק של כולם מעודכן. עצרת לפני שהעותק השני הוסר.</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">לא הותקן, כי עצרת את התהליך.</sys:String>
     <sys:String x:Key="Str_Problem_Failed">תוכנת ההתקנה לא סיימה. כדי לנסות שוב, יש להפעיל את KillerSetup מחדש.</sys:String>
 

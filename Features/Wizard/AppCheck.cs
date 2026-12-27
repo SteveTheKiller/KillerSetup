@@ -11,7 +11,8 @@ public static class AppCheck
         IReleases releases, Computer? computer = null, CancellationToken cancel = default)
     {
         var missing = rows.Where(row => !row.IsAnswered).ToList();
-        foreach (var row in missing) row.Found(InstalledCopies.Find(row.Name, displayVersion), computer);
+        // A Linux system is asked by starting a program for each, which can take a while on a slow disk. The window goes on.
+        foreach (var row in missing) row.Found(await Task.Run(() => InstalledCopies.Find(row.Name, displayVersion), cancel), computer);
 
         CheckFailure? failure = null;
         async Task Ask(AppChoice row)

@@ -97,6 +97,10 @@
     <sys:String x:Key="Str_Problem_NoNet10">.NET 10 が必要ですが、インストールされませんでした。</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup は管理者として実行されているため、あなたのアカウントだけにはインストールできません。</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">設定を元に戻せませんでした。設定の保存先: {0}</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup は管理者として実行中です</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">KillerSetup は管理者として実行されているため、このコンピューターの全ユーザー用にインストールします: {0}。</sys:String>
+    <sys:String x:Key="Str_Problem_NotNeeded">必要とするアプリがなくなったため、インストールされませんでした。</sys:String>
+    <sys:String x:Key="Str_Problem_StoppedUpdated">全ユーザー用は最新です。もう一方を削除する前に停止しました。</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">停止したため、インストールされませんでした。</sys:String>
     <sys:String x:Key="Str_Problem_Failed">インストーラーが完了しませんでした。再試行するには、KillerSetup をもう一度実行してください。</sys:String>
 

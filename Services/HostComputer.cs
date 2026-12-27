@@ -14,6 +14,7 @@ internal static class HostComputer
     internal static IReadOnlyList<string> DotNetVersions() => InstalledDotNet.DesktopVersions();
     internal static bool CanElevate() => AccountRights.IsAdministratorAccount();
     internal static bool NeverAsks() => AccountRights.IsAlwaysAdministrator();
+    internal static bool IsElevated() => KillerFamily.Deployment.InstallerExitCodes.IsElevated();
     internal static IInstallWork Work() => new InstallWork();
     internal static IOwnPackage? OwnPackage() => null;
 

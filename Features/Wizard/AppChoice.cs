@@ -4,7 +4,7 @@ using KillerSetup.Features.Catalog;
 namespace KillerSetup.Features.Wizard;
 
 /// <summary>What a tile says about its app. Each has its words in Str_State_ and the name.</summary>
-public enum AppState { New, NewChecking, NewUnknown, NewNeedsAdmin, Current, Update, UpdateNeedsAdmin, InstalledChecking, InstalledUnknown, Twice, KeepOne, NoVersion, NoAppImage }
+public enum AppState { New, NewChecking, NewUnknown, NewNeedsAdmin, Current, Update, UpdateNeedsAdmin, InstalledChecking, InstalledUnknown, Twice, KeepOne, RunsAsAdministrator, NoVersion, NoAppImage }
 
 /// <summary>One tile on the Choose apps page: the app, the version that is here, the latest one, and its tick.</summary>
 public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
@@ -42,15 +42,21 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
         // Removing one of the two copies is the user's to decide.
         _ when Copies.Count > 1 => KeepsOne ? AppState.KeepOne : AppState.Twice,
         (null, null) => _failed ? AppState.NewUnknown : AppState.NewChecking,
+        (null, _) when HasTooManyRights => AppState.RunsAsAdministrator,
         (null, _) => NeedsAdmin ? AppState.NewNeedsAdmin : AppState.New,
         (_, null) => _failed ? AppState.InstalledUnknown : AppState.InstalledChecking,
         _ when _installed >= Latest => AppState.Current,
+        _ when HasTooManyRights => AppState.RunsAsAdministrator,
         _ => NeedsAdmin ? AppState.UpdateNeedsAdmin : AppState.Update,
     };
 
     /// <summary>The words for the state, after Str_State_. Where the version comes from is said only when GitHub has another one.</summary>
-    public string StateWords => State + (_differs && State is AppState.New or AppState.Update or AppState.Current ? "InRepo" : "");
+    public string StateWords => State + (_differs && (State is AppState.New or AppState.Update || State == AppState.Current && _installed == Latest) ? "InRepo" : "");
     private bool _differs;
+
+    /// <summary>It is for this account alone, and this KillerSetup has administrator rights, with which an installer would put
+    /// it there for everyone. One that never does that can still run where every program has them.</summary>
+    private bool HasTooManyRights => _computer.IsElevated && !ForEveryone && !(App.OneAccountOnly && _computer.AlwaysAdministrator);
 
     /// <summary>It takes administrator rights that this account can't give.</summary>
     private bool NeedsAdmin => !_computer.CanElevate && (ForEveryone || App.NeedsNet10 && !_computer.HasNet10);
@@ -58,10 +64,10 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     /// <summary>What a run installs is for every account: an update of such a copy, a package, or a new app where Windows never
     /// asks or where the user wants it so.</summary>
     public bool ForEveryone => Copies.Any(copy => copy.AllUsers)
-        || Copies.Count == 0 && (App.IsPackage || !App.OneAccountOnly && (_computer.AlwaysAdministrator || _wantedForEveryone && _computer.CanElevate));
+        || Copies.Count == 0 && (App.IsPackage || !App.OneAccountOnly && (_computer.AlwaysAdministrator || _computer.IsElevated || _wantedForEveryone && _computer.CanElevate));
 
     /// <summary>It is new, and the user can choose whom it is for.</summary>
-    internal bool CanBeForEither => Copies.Count == 0 && CanChoose && !App.IsPackage && !App.OneAccountOnly && _computer is { CanElevate: true, AlwaysAdministrator: false };
+    internal bool CanBeForEither => Copies.Count == 0 && CanChoose && !App.IsPackage && !App.OneAccountOnly && _computer is { CanElevate: true, AlwaysAdministrator: false, IsElevated: false };
 
     private bool _wantedForEveryone;
 
@@ -82,6 +88,7 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
 
     /// <summary>It is there twice, and this account can do all it takes to keep one.</summary>
     public bool CanKeepOne => State == AppState.Twice && Latest is not null
+        && (!_computer.IsElevated || _computer.AlwaysAdministrator)   // the other copy's uninstaller is a program of the account's own
         && (_computer.CanElevate || EveryoneIsCurrent && (_computer.HasNet10 || !App.NeedsNet10));
 
     /// <summary>Keeps one copy and ticks the app. Taking the tick off again leaves both.</summary>

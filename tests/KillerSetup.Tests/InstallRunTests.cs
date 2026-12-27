@@ -86,7 +86,7 @@ public class InstallRunTests
 
         private sealed class Saved(FakeComputer computer) : ISavedSettings
         {
-            public string? PutBack() { computer.Did.Add("put back"); return computer.KeptAt; }
+            public string? PutBack(bool keepFile) { computer.Did.Add(keepFile ? "put back and keep" : "put back"); return computer.KeptAt; }
         }
 
         private int Installed(string app, string how, Version version, bool everyone)
@@ -191,6 +191,30 @@ public class InstallRunTests
     }
 
     [Fact]
+    public async Task NET_10_is_left_out_when_no_app_needs_it_any_more()
+    {
+        var none = new FakeComputer { HasNet10 = false, NoDownload = { ["Needs"] = Problem.Download } };
+        var one = new FakeComputer { HasNet10 = false, NoDownload = { ["Needs"] = Problem.Download } };
+
+        Assert.Equal([".NET 10 Failed NotNeeded", "Needs Failed Download", "Plain Done"], Ends(await Run(none, net10: true, Job("Needs", net10: true), Job("Plain"))));
+        Assert.DoesNotContain("ask", none.Did);
+        Assert.Equal([".NET 10 Done", "Needs Failed Download", "Other Done"], Ends(await Run(one, net10: true, Job("Needs", net10: true), Job("Other", net10: true))));
+    }
+
+    /// <summary>A newer release can come out, or the app can update itself, between the check and the run.</summary>
+    [Fact]
+    public async Task The_version_that_is_there_is_the_one_that_is_said()
+    {
+        var newer = new FakeComputer();
+        newer.Meanwhile = what => { if (what == "install Mine") newer.SaysDoneButIsNot = "Mine"; newer.Versions[("Mine", false)] = what == "install Mine" ? "2.0.2" : "2.0.0"; };
+        var already = new FakeComputer { Versions = { [("Mine", false)] = "2.0.2" } };
+
+        Assert.Equal(new Version(2, 0, 2), (await Run(newer, net10: false, Job("Mine"))).Steps[0].Found);
+        Assert.Equal(new Version(2, 0, 2), (await Run(already, net10: false, Job("Mine"))).Steps[0].Found);
+        Assert.Equal(Newest, (await Run(new FakeComputer(), net10: false, Job("Mine"))).Steps[0].Found);
+    }
+
+    [Fact]
     public async Task An_installer_that_says_done_and_changed_nothing_has_failed()
     {
         var computer = new FakeComputer { SaysDoneButIsNot = "Mine" };
@@ -274,6 +298,21 @@ public class InstallRunTests
 
         Assert.Equal([can ? name + " Done" : name + " Failed AppOpen"], Ends(run));
         Assert.Equal(can ? 25 : 100, pauses);
+    }
+
+    /// <summary>The run goes ahead without the user there, so the row doesn't tell them to close the app.</summary>
+    [Fact]
+    public async Task An_app_the_run_does_not_wait_for_is_never_said_to_be_closed_by_hand()
+    {
+        var app = KillerApps.All.Single(app => app.Name == "KillerMCP");
+        var computer = new FakeComputer { Open = { "KillerMCP" }, CanBeAsked = false };
+        var run = new InstallRun(new InstallPlan(false, [new AppJob(app, Newest, "v2.0.1", false)]), computer);
+        computer.Meanwhile = what => { if (what == "pause") run.AskToClose(); };
+
+        await run.RunAsync();
+
+        Assert.False(run.Steps[0].OnlyByHand);
+        Assert.Equal(["KillerMCP Done"], Ends(run));
     }
 
     /// <summary>A program that runs as administrator doesn't take the question from one that doesn't.</summary>
@@ -395,7 +434,7 @@ public class InstallRunTests
     public async Task The_run_names_what_it_installed_in_the_order_it_finished()
     {
         var computer = new FakeComputer { HasNet10 = false, ExitCodes = { ["Bad"] = 1 } };
-        var run = new InstallRun(new InstallPlan(true, [Job("First"), Job("Bad"), Job("Ours", everyone: true), Job("Last")]), computer);
+        var run = new InstallRun(new InstallPlan(true, [Job("First"), Job("Bad"), Job("Ours", everyone: true), Job("Last", net10: true)]), computer);
         computer.Versions[("Ours", true)] = "2.0.0";
         var along = new List<string>();
         computer.Meanwhile = what => { if (what.StartsWith("install ") || what.StartsWith("elevated ")) along.Add(string.Join(" ", run.Installed.Select(app => app.Name))); };
@@ -482,6 +521,36 @@ public class InstallRunTests
         (computer.Stays, computer.ExitCodes["remove"]) = (true, 1618);
 
         Assert.Equal(["Both Failed Busy"], Ends(await Run(computer, KeepOne(isCurrent: true))));
+        // Its uninstaller may still be at work, and deleting the settings is the last thing some of them do.
+        Assert.Contains("put back and keep", computer.Did);
+    }
+
+    [Fact]
+    public async Task An_update_that_is_in_counts_even_when_the_other_copy_stays()
+    {
+        var stays = Twice();
+        stays.Stays = true;
+        var lost = Twice();
+        lost.KeptAt = @"C:\saved.reg";
+        var current = Twice("2.0.1");
+        current.Stays = true;
+
+        Assert.True((await Run(stays, KeepOne())).Steps[0] is { State: StepState.Failed, Updated: true });
+        Assert.True((await Run(lost, KeepOne())).Steps[0] is { State: StepState.Failed, Updated: true });
+        Assert.False((await Run(current, KeepOne(isCurrent: true))).Steps[0].Updated);
+    }
+
+    [Fact]
+    public async Task Stop_during_the_update_leaves_the_other_copy_alone()
+    {
+        var computer = Twice();
+        var run = new InstallRun(new InstallPlan(false, [KeepOne()]), computer);
+        computer.Meanwhile = what => { if (what == "elevated Both") run.Stop(); };
+
+        await run.RunAsync();
+
+        Assert.Equal(["Both Failed StoppedUpdated"], Ends(run));
+        Assert.DoesNotContain("remove Both", computer.Did);
         Assert.Contains("put back", computer.Did);
     }
 
