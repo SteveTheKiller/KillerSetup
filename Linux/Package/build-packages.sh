@@ -86,7 +86,7 @@ Architecture: amd64
 Maintainer: Steve the Killer <packages@killertools.net>
 Section: admin
 Priority: optional
-Homepage: https://killertools.net
+Homepage: https://killertools.net/setup
 Installed-Size: $(du -sk "$root/opt" "$root/usr" "$root/etc" | awk '{ total += $1 } END { print total }')
 Depends: libc6 (>= $glibc), libgcc-s1, libstdc++6, ca-certificates, pkexec | policykit-1, libfontconfig1, libicu78 | libicu77 | libicu76 | libicu74 | libicu72 | libicu70, libssl3t64 | libssl3, libx11-6, libice6, libsm6, libxcursor1, libxext6, libxfixes3, libxi6, libxrandr2, libxkbcommon0, libwayland-client0, libwayland-cursor0
 Recommends: fonts-liberation, xdg-utils
@@ -118,7 +118,7 @@ Version: $version
 Release: 1
 Summary: Installs and updates the Killer Tools
 License: GPL-3.0-only
-URL: https://killertools.net
+URL: https://killertools.net/setup
 ExclusiveArch: x86_64
 AutoReqProv: yes
 %global __provides_exclude_from ^/opt/KillerSetup/.*\$

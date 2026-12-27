@@ -6,8 +6,8 @@ namespace KillerSetup.Features.About
 {
     /// <summary>
     /// What the About card says: version, release date and the program's own SHA-256, all read from this file.
-    /// The family's controller also reads the signature and looks for updates, and both go online (a signature
-    /// check asks whether the certificate was revoked). KillerSetup has no network code yet, so those rows stay hidden.
+    /// The family's controller also shows the signature and looks for updates. KillerSetup isn't installed on Windows,
+    /// so it never looks for a newer KillerSetup there, and those rows stay hidden.
     /// </summary>
     internal sealed class AboutController(IAboutHost host)
     {
