@@ -13,22 +13,38 @@ public class StartChoiceTests
     [InlineData(@"C:\Users\someone\Downloads\KillerSetup-KillerPDF (1).exe", "KillerPDF")]   // a browser's second copy
     [InlineData(@"C:\Users\someone\Downloads\KillerSetup-KillerPDF(2).exe", "KillerPDF")]
     [InlineData(@"C:\x\killersetup-killendar.EXE", "Killendar")]
-    [InlineData("/home/someone/KillerSetup-KillerMCP-x86_64.AppImage", "KillerMCP")]
     [InlineData(@"C:\x\KillerSetup.exe", null)]
     [InlineData(@"C:\x\KillerSetup (1).exe", null)]
     [InlineData(@"C:\x\KillerSetup-.exe", null)]
     [InlineData(@"C:\x\KillerSetup-Notepad.exe", null)]
     [InlineData(@"C:\x\KillerSetup-KillerPDFs.exe", null)]
+    [InlineData(@"C:\x\KillerSetup-Allx.exe", null)]
     [InlineData(@"C:\KillerSetup-KillerPDF\setup.exe", null)]
-    public void The_files_own_name_says_which(string file, string? app) => Assert.Equal(app, StartChoice.From(file, [])?.Name);
+    public void The_files_own_name_says_which(string file, string? app) =>
+        Assert.Equal(app is null ? [] : new[] { app }, StartChoice.From(file, []).Select(wanted => wanted.Name));
+
+    [Theory]
+    [InlineData(@"C:\x\KillerSetup-All.exe")]
+    [InlineData(@"C:\x\KillerSetup-All (1).exe")]
+    [InlineData(@"C:\x\killersetup-all(2).exe")]
+    [InlineData(@"C:\x\KillerSetup.exe", "--app", "All")]
+    public void The_name_All_means_every_app(string file, params string[] arguments) =>
+        Assert.Equal(KillerApps.All, StartChoice.From(file, arguments));
 
     [Fact]
     public void The_switch_says_which_and_comes_before_the_name()
     {
-        Assert.Equal("KillerNotes", StartChoice.From(@"C:\x\KillerSetup-KillerPDF.exe", ["--app", "killernotes"])?.Name);
-        Assert.Null(StartChoice.From(@"C:\x\KillerSetup.exe", ["--app", "notepad"]));
-        Assert.Null(StartChoice.From(@"C:\x\KillerSetup.exe", ["--app"]));
+        Assert.Equal("KillerNotes", StartChoice.From(@"C:\x\KillerSetup-KillerPDF.exe", ["--app", "killernotes"]).Single().Name);
+        Assert.Empty(StartChoice.From(@"C:\x\KillerSetup.exe", ["--app", "notepad"]));
+        Assert.Empty(StartChoice.From(@"C:\x\KillerSetup.exe", ["--app"]));
     }
+
+    [Theory]
+    [InlineData("KillerSetup-All.exe", "--app All")]
+    [InlineData("KillerSetup-KillerPDF.exe", "--app KillerPDF")]
+    [InlineData("KillerSetup.exe", "")]
+    public void A_copy_that_is_started_again_is_told_the_same(string file, string arguments) =>
+        Assert.Equal(arguments, StartChoice.Arguments(StartChoice.From(file, [])));
 
     [Theory]
     [InlineData(null, AppState.New, true)]

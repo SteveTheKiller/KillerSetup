@@ -11,6 +11,19 @@ public sealed class SetupFlow(IReadOnlyList<AppChoice> apps)
     /// <summary>Someone who came for one app sees it ticked at once.</summary>
     public SetupPage Page { get; private set; } = apps.Any(app => app.IsWanted) ? SetupPage.ChooseApps : SetupPage.Welcome;
 
+    /// <summary>There is an app to tick.</summary>
+    public bool CanTickAll => Apps.Any(app => app.CanChoose);
+
+    /// <summary>Every app that can be ticked is.</summary>
+    public bool AllTicked => CanTickAll && Apps.All(app => app.IsChosen || !app.CanChoose);
+
+    /// <summary>Ticks every app that has something to do, or none when they all are.</summary>
+    public void TickAllOrNone()
+    {
+        bool tick = !AllTicked;
+        foreach (var app in Apps) app.IsChosen = tick;
+    }
+
     public bool CanGoBack => Page == SetupPage.ChooseApps;
     public bool CanGoNext => Page switch
     {

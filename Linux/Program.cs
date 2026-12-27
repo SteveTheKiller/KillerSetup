@@ -116,7 +116,6 @@ internal static class Program
         // Translator test mode, as in every Killer app: --lang-file <path> shows that translation over English.
         int file = Array.IndexOf(args, "--lang-file");
         if (file >= 0 && file + 1 < args.Length) LocaleManager.ExternalFile = Path.GetFullPath(args[file + 1]);
-        Shell.MainWindow.Wanted = StartChoice.From(HostComputer.OwnFile, args);
 
         if (OperatingSystem.IsLinux()) BindTextShaper();   // before anything looks for a font
         Defaults();

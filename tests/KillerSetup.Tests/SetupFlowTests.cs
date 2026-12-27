@@ -43,6 +43,36 @@ public class SetupFlowTests
     }
 
     [Fact]
+    public void One_button_ticks_everything_there_is_to_do_and_then_clears_it()
+    {
+        AppChoice New(string name) => new(new(name, name + ".exe", "text"));
+        AppChoice current = New("KillerScan"), first = New("KillerPDF"), waiting = New("KillerShot"), last = New("KillerNotes");
+        current.Found([new(new Version(2, 0, 1), AllUsers: false)]);
+        foreach (var app in new[] { current, first, last }) app.Answered(new(new Version(2, 0, 1), "v2.0.1", null));
+        var flow = new SetupFlow([current, first, waiting, last]);
+        last.IsChosen = true;
+
+        Assert.True(flow.CanTickAll);
+        Assert.False(flow.AllTicked);
+        flow.TickAllOrNone();
+        Assert.Equal(["KillerPDF", "KillerNotes"], flow.Chosen.Select(app => app.Name));
+        Assert.True(flow.AllTicked);
+
+        flow.TickAllOrNone();
+        Assert.Empty(flow.Chosen);
+        Assert.False(flow.AllTicked);
+    }
+
+    [Fact]
+    public void With_nothing_to_do_there_is_nothing_to_tick()
+    {
+        var flow = new SetupFlow([new(new("KillerPDF", "KillerPDF.exe", "text"))]);
+
+        Assert.False(flow.CanTickAll);
+        Assert.False(flow.AllTicked);
+    }
+
+    [Fact]
     public void Working_waits_for_the_work_and_Done_leaves_nothing_to_cancel()
     {
         var flow = Flow();

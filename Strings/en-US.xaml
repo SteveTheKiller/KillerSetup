@@ -27,6 +27,9 @@
     <sys:String x:Key="Str_Welcome_Note">The apps come from their releases on GitHub. Each file's checksum and signature are checked before it runs. Portable copies are left alone.</sys:String>
     <sys:String x:Key="Str_Choose_Title">Choose apps</sys:String>
     <sys:String x:Key="Str_Choose_Text">Tick the apps you want. The ones with an update are ticked for you.</sys:String>
+    <!-- One button above the apps. It says Clear once every app that can be ticked is. -->
+    <sys:String x:Key="Str_Choose_All">Select all</sys:String>
+    <sys:String x:Key="Str_Choose_Clear">Clear</sys:String>
     <!-- What a tile says about its app. {0} is the installed version, {1} the latest one. -->
     <sys:String x:Key="Str_State_New">Not installed, {1}</sys:String>
     <sys:String x:Key="Str_State_NewChecking">Not installed, checking...</sys:String>
@@ -82,19 +85,20 @@
     <sys:String x:Key="Str_Problem_Stopped">Not installed, because you stopped it.</sys:String>
     <sys:String x:Key="Str_Problem_Failed">The installer didn't finish. Run KillerSetup again to retry it.</sys:String>
 
-    <sys:String x:Key="Str_App_PDF">PDF editor</sys:String>
-    <sys:String x:Key="Str_App_Notes">Encrypted notepad</sys:String>
-    <sys:String x:Key="Str_App_Scan">Network scanner</sys:String>
-    <sys:String x:Key="Str_App_Shell">File browser, terminal and administration tools</sys:String>
-    <sys:String x:Key="Str_App_Killendar">Encrypted calendar</sys:String>
-    <sys:String x:Key="Str_App_Bench">Diagnosis and repair workbench</sys:String>
-    <sys:String x:Key="Str_App_Shot">Encrypted screenshot album and virtual camera</sys:String>
-    <sys:String x:Key="Str_App_MCP">Connects AI apps to the Killer Tools</sys:String>
+    <sys:String x:Key="Str_App_PDF">PDF editor with text editing, OCR, redaction, signing, and conversion</sys:String>
+    <sys:String x:Key="Str_App_Notes">Rich text and Markdown notes with search, encryption, and sync</sys:String>
+    <sys:String x:Key="Str_App_Scan">Network scanner with device fingerprinting, topology, and monitoring</sys:String>
+    <sys:String x:Key="Str_App_Shell">Desktop, taskbar, and file manager with terminals, an editor, and admin tools</sys:String>
+    <sys:String x:Key="Str_App_Killendar">Encrypted calendar with sync, reminders, and plain-language quick add, no account</sys:String>
+    <sys:String x:Key="Str_App_Bench">Diagnosis and repair workbench for Windows and Linux, with guarded repairs</sys:String>
+    <sys:String x:Key="Str_App_Shot">Encrypted screenshot album, editor, recorder, and virtual camera</sys:String>
+    <sys:String x:Key="Str_App_MCP">Connects AI agents to your Killer apps over one local MCP server</sys:String>
 
     <!-- The license and "Killer Tools" stand between these two in the window, so no language can change them. -->
     <sys:String x:Key="Str_About_DescA" xml:space="preserve">One setup wizard for every Killer app, in development. A </sys:String>
     <sys:String x:Key="Str_About_DescB" xml:space="preserve"> utility.</sys:String>
     <sys:String x:Key="Str_About_Version">Version</sys:String>
+    <sys:String x:Key="Str_KS_TickAll">Select all apps, or clear them</sys:String>
     <sys:String x:Key="Str_KS_Next">Next page</sys:String>
     <sys:String x:Key="Str_KS_Back">Page before</sys:String>
 

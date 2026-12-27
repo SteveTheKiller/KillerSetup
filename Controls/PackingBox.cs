@@ -84,10 +84,13 @@ public sealed class PackingBox : Panel
     internal void Show(IReadOnlyCollection<AppChoice> chosen, bool canTick, bool facts = true)
     {
         var change = _places.Hold(chosen);
-        foreach (object app in change.Out)
+        for (int i = 0; i < change.Out.Count; i++)
         {
-            LiftOut(_packed[app]);
-            _packed.Remove(app);
+            var packed = _packed[change.Out[i]];
+            _packed.Remove(change.Out[i]);
+            // Several that leave at once go one after the other, as they came.
+            if (i == 0 || !Moves) LiftOut(packed);
+            else After(i * NextDropMs, () => LiftOut(packed));
         }
         for (int i = 0; i < change.Moved.Count; i++) FallAPlace(_packed[change.Moved[i].Icon], change.Moved[i].Before, i * NextFallMs);
         foreach (AppChoice app in change.In)
@@ -147,6 +150,13 @@ public sealed class PackingBox : Panel
         return motion;
     }
 
+    private static void After(double ms, Action act)
+    {
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = Anim.Length(ms).TimeSpan };
+        timer.Tick += (_, _) => { timer.Stop(); act(); };
+        timer.Start();
+    }
+
     private void LiftOut(Packed packed)
     {
         if (!Moves) { _pile.Children.Remove(packed.Picture); return; }
@@ -178,7 +188,7 @@ public sealed class PackingBox : Panel
             var line = new TextBlock
             {
                 Text = string.Format(LocaleManager.Loc("Str_Box_" + fact.Key), fact.Megabytes),
-                FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, Gap, 0, 0),
+                FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, Gap, 0, 0), HorizontalAlignment = HorizontalAlignment.Left,
             };
             line.SetResourceReference(TextBlock.ForegroundProperty, fact.Key == "Size" ? "TextBrush" : "MutedTextBrush");
             _lines.Children.Add(line);
@@ -189,20 +199,37 @@ public sealed class PackingBox : Panel
     /// lines change.</summary>
     private double MostLines(double width)
     {
-        double Tall(params BoxFact[] facts) => facts.Sum(fact =>
-        {
-            var line = new TextBlock { Text = string.Format(LocaleManager.Loc("Str_Box_" + fact.Key), fact.Megabytes), FontSize = 12, TextWrapping = TextWrapping.Wrap };
-            TextOptions.SetTextFormattingMode(line, TextOptions.GetTextFormattingMode(this));
-            line.FontFamily = (FontFamily)GetValue(TextBlock.FontFamilyProperty);
-            line.Measure(new Size(width, double.PositiveInfinity));
-            return line.DesiredSize.Height + Gap;
-        });
+        double Tall(params BoxFact[] facts) => facts.Sum(fact => HeightOf(string.Format(LocaleManager.Loc("Str_Box_" + fact.Key), fact.Megabytes), width) + Gap);
         return Math.Max(Tall(new BoxFact("Empty")),
             Net10Missing ? Tall(new("Size", 8888), new("Net10"), new("Permission")) : Tall(new("Size", 8888), new("Permission")));
     }
 
+    private double HeightOf(string text, double width)
+    {
+        var line = new TextBlock { Text = text, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+        TextOptions.SetTextFormattingMode(line, TextOptions.GetTextFormattingMode(this));
+        line.FontFamily = (FontFamily)GetValue(TextBlock.FontFamilyProperty)!;
+        line.Measure(new Size(width, double.PositiveInfinity));
+        return line.DesiredSize.Height;
+    }
+
+    /// <summary>The narrowest width that takes no more lines, so a text that breaks has no single word left at its end.</summary>
+    private double EvenWidth(string text, double width)
+    {
+        double height = HeightOf(text, width);
+        if (double.IsInfinity(width) || height <= HeightOf("X", width)) return width;
+        double narrow = width / 2, wide = width;
+        while (wide - narrow > 2)
+        {
+            double middle = (narrow + wide) / 2;
+            if (HeightOf(text, middle) > height) narrow = middle; else wide = middle;
+        }
+        return Math.Min(width, Math.Ceiling(wide) + 1);
+    }
+
     protected override Size MeasureOverride(Size available)
     {
+        foreach (TextBlock line in _lines.Children) line.MaxWidth = EvenWidth(line.Text ?? "", available.Width);
         _art.Measure(new Size(BoxWidth, BoxHeight));
         _lines.Measure(new Size(available.Width, double.PositiveInfinity));
         _linesHeight = MostLines(available.Width);

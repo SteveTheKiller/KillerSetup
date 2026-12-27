@@ -21,10 +21,10 @@ public partial class MainWindow : Window
 
     private static Computer ThisComputer() => new(DotNet.Has10(DotNetVersions()), CanElevate());
 
-    /// <summary>The app KillerSetup was started for, ticked when the window opens.</summary>
-    internal static KillerApp? Wanted { get; set; }
+    /// <summary>The apps KillerSetup was started for, ticked when the window opens.</summary>
+    internal static IReadOnlyList<KillerApp> Wanted { get; set; } = [];
 
-    private readonly SetupFlow _flow = new([.. HostComputer.Apps.Select(app => new AppChoice(app) { IsWanted = app.Name == Wanted?.Name })]);
+    private readonly SetupFlow _flow = new([.. HostComputer.Apps.Select(app => new AppChoice(app) { IsWanted = Wanted.Any(wanted => wanted.Name == app.Name) })]);
     private readonly GitHubReleases _releases = new(GitHub);
     private readonly CancellationTokenSource _closing = new();
     private bool _checking;
@@ -48,13 +48,28 @@ public partial class MainWindow : Window
         KillerFamily.Controls.FooterLink.AddClickHandler(FooterCell.VersionText, VersionLabel_Click);
         new KillerFamily.Accessibility.OverlayFocus(this).Track(ShortcutsOverlay, AboutOverlay);
 
+        // The step's name is read off its tab, so Trash Polka's artwork is fainter there than on the page.
+        foreach (var tab in new[] { WelcomeTab, ChooseTab, WorkingTab, DoneTab }) FaintInk(tab);
+
         AppList.ItemsSource = _flow.Apps;
-        foreach (var app in _flow.Apps) app.PropertyChanged += (_, _) => ShowPage();
-        Closed += (_, _) => _closing.Cancel();
+        foreach (var app in _flow.Apps) app.PropertyChanged += (_, _) => { if (!_tickingAll) ShowPage(); };
+        ThemeManager.ThemeChanged += ShowPage;   // the mark on the current step is the theme's
+        Closed += (_, _) =>
+        {
+            ThemeManager.ThemeChanged -= ShowPage;
+            _closing.Cancel();
+        };
         Box.Net10Missing = !DotNet.Has10(DotNetVersions());
         InitRoomForAllApps();
         ShowPage();
         if (_flow.Page == SetupPage.ChooseApps) Loaded += (_, _) => CheckVersions();
+    }
+
+    private static void FaintInk(Panel parts)
+    {
+        foreach (UIElement part in parts.Children)
+            if (part is Panel inner) FaintInk(inner);
+            else Controls.ThemeMotif.SetScreen(part, true);
     }
 
     /// <summary>Looks up what is installed and what is newest. It starts on the Choose apps page and never before it,
@@ -77,15 +92,32 @@ public partial class MainWindow : Window
 
     private void TryAgain_Click(object sender, RoutedEventArgs e) => CheckVersions();
 
+    private bool _tickingAll;
+
+    /// <summary>All ticks change together, so the box gets them in one go and drops them in one after another.</summary>
+    private void TickAll_Click(object sender, RoutedEventArgs e)
+    {
+        _tickingAll = true;
+        try { _flow.TickAllOrNone(); }
+        finally { _tickingAll = false; }
+        ShowPage();
+    }
+
     private void ShowPage()
     {
-        (UIElement Page, FrameworkElement Step)[] pages =
-            [(WelcomePage, WelcomeStep), (ChoosePage, ChooseStep), (RunPage, WorkingStep), (RunPage, DoneStep)];
+        (UIElement Page, FrameworkElement Step, Controls.SideTabFace Tab)[] pages =
+            [(WelcomePage, WelcomeStep, WelcomeTab), (ChoosePage, ChooseStep, ChooseTab), (RunPage, WorkingStep, WorkingTab), (RunPage, DoneStep, DoneTab)];
+        // The current step is marked with ink where the theme has it, and otherwise as the open tab of the page.
+        bool ink = TryFindResource("MarkerBrush") is not null, raised = TryFindResource("RetroTabJoinVisibility") is Visibility.Visible;
         for (int i = 0; i < pages.Length; i++)
         {
             bool here = i == (int)_flow.Page;
             pages[i].Page.Visibility = pages[i].Page == pages[(int)_flow.Page].Page ? Visibility.Visible : Visibility.Collapsed;
             KillerFamily.Theming.Marker.SetEnabled(pages[i].Step, here);
+            Controls.SideTabFace.SetIsOpen(pages[i].Tab, here);
+            pages[i].Tab.Visibility = here && !ink ? Visibility.Visible : Visibility.Collapsed;
+            // Over the page's left line, which is two pixels in 98SE.
+            pages[i].Tab.Margin = new Thickness(0, 0, raised ? -2 : -1, 0);
             pages[i].Step.SetResourceReference(TextBlock.ForegroundProperty, here ? "TextBrush" : "MutedTextBrush");
         }
         if (_run is null) Box.Show([.. _flow.Chosen], canTick: _flow.Apps.Any(app => app.CanChoose));
@@ -94,6 +126,8 @@ public partial class MainWindow : Window
         BackButton.IsEnabled = _flow.CanGoBack;
         NextButton.IsEnabled = _flow.CanGoNext || done;
         NextButton.Content = LocaleManager.Loc(done ? "Str_Setup_Close" : _flow.Page == SetupPage.ChooseApps ? "Str_Setup_Install" : "Str_Setup_Next");
+        TickAllButton.IsEnabled = _flow.CanTickAll;
+        TickAllButton.Content = LocaleManager.Loc(_flow.AllTicked ? "Str_Choose_Clear" : "Str_Choose_All");
         CancelButton.Visibility = _flow.CanCancel ? Visibility.Visible : Visibility.Collapsed;
         CancelButton.IsEnabled = !_stopping;
         StatusText.Text = _flow.Page switch
@@ -133,7 +167,14 @@ public partial class MainWindow : Window
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (HandleFilmGrainKey(e) || HandleShortcutsKey(e)) return;
-        if (Keyboard.Modifiers != ModifierKeys.Alt || AboutOverlay.IsVisible || ShortcutsOverlay.IsVisible) return;
+        if (AboutOverlay.IsVisible || ShortcutsOverlay.IsVisible) return;
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.A && _flow.Page == SetupPage.ChooseApps && _flow.CanTickAll)
+        {
+            TickAll_Click(this, e);
+            e.Handled = true;
+            return;
+        }
+        if (Keyboard.Modifiers != ModifierKeys.Alt) return;
         if (e.SystemKey == Key.Right && NextButton.IsEnabled && _flow.Page != SetupPage.Done) Next_Click(this, e);
         else if (e.SystemKey == Key.Left && BackButton.IsEnabled) Back_Click(this, e);
         else return;

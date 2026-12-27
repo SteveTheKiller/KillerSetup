@@ -14,7 +14,7 @@ internal static class Program
 
         var wanted = StartChoice.From(UpdateComputer.OwnPath(), args);
         bool plainStart = args.Length == 0 || args.Length == 2 && args[0] == StartChoice.Switch;
-        if (plainStart && RestartedWithNormalRights(wanted is null ? "" : StartChoice.Switch + " " + wanted.Name)) return 0;
+        if (plainStart && RestartedWithNormalRights(StartChoice.Arguments(wanted))) return 0;
 
         Shell.MainWindow.Wanted = wanted;
         var app = new App();
