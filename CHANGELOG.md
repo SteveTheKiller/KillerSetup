@@ -6,7 +6,7 @@ A setup wizard that installs the Killer Tools you pick and updates the ones you 
 
 ### Added
 
-- Installs and updates the ticked apps with their own installers. A new app is installed for your account, and an update keeps the kind of copy you have. The Working page has a progress bar for each app and one for the whole run, and the Done page says why an app wasn't installed.
+- Installs and updates the ticked apps with their own installers. A new app is installed for your account, or on Windows for everyone on the computer if you tick that, and an update keeps the kind of copy you have. The Working page has a progress bar for each app and one for the whole run, and the Done page says why an app wasn't installed.
 - Each download's checksum, signature, publisher and version are checked before it runs. A file that fails is deleted.
 - Windows asks for permission once, and only for .NET 10 and apps that are installed for everyone.
 - .NET 10 comes from Microsoft when a ticked app needs it and it's missing.

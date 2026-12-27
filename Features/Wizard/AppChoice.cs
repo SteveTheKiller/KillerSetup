@@ -55,8 +55,23 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     /// <summary>It takes administrator rights that this account can't give.</summary>
     private bool NeedsAdmin => !_computer.CanElevate && (ForEveryone || App.NeedsNet10 && !_computer.HasNet10);
 
-    /// <summary>What a run installs is for every account: an update of such a copy, a package, or a new app where Windows never asks.</summary>
-    public bool ForEveryone => Copies.Any(copy => copy.AllUsers) || Copies.Count == 0 && (App.IsPackage || _computer.AlwaysAdministrator && !App.OneAccountOnly);
+    /// <summary>What a run installs is for every account: an update of such a copy, a package, or a new app where Windows never
+    /// asks or where the user wants it so.</summary>
+    public bool ForEveryone => Copies.Any(copy => copy.AllUsers)
+        || Copies.Count == 0 && (App.IsPackage || !App.OneAccountOnly && (_computer.AlwaysAdministrator || _wantedForEveryone && _computer.CanElevate));
+
+    /// <summary>It is new, and the user can choose whom it is for.</summary>
+    internal bool CanBeForEither => Copies.Count == 0 && CanChoose && !App.IsPackage && !App.OneAccountOnly && _computer is { CanElevate: true, AlwaysAdministrator: false };
+
+    private bool _wantedForEveryone;
+
+    /// <summary>The user's answer for new apps, from SetupFlow.</summary>
+    internal void WantForEveryone(bool wanted)
+    {
+        if (_wantedForEveryone == wanted) return;
+        _wantedForEveryone = wanted;
+        Changed();
+    }
 
     /// <summary>The user asked for one copy instead of two: the one for everyone, brought up to date.</summary>
     public bool KeepsOne { get; private set; }

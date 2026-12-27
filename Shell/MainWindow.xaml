@@ -292,13 +292,24 @@
                 <Border BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}">
                     <!-- 8 at the sides for the tiles; the words stand 16 further in. -->
                     <DockPanel x:Name="PageArea" Margin="8,20,8,8">
-                        <StackPanel x:Name="PageButtons" DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                        <DockPanel x:Name="PageButtons" DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <Button x:Name="CancelButton" Style="{StaticResource SurfaceButton}" MinWidth="84" Height="30" Margin="0,0,16,0"
                                     Content="{DynamicResource Str_Btn_Cancel}" Click="Cancel_Click"/>
                             <Button x:Name="BackButton" Style="{StaticResource SurfaceButton}" MinWidth="84" Height="30" Margin="0,0,8,0"
                                     Content="{DynamicResource Str_Setup_Back}" Click="Back_Click"/>
                             <Button x:Name="NextButton" Style="{StaticResource PrimaryButton}" MinWidth="84" Height="30" IsDefault="True" Click="Next_Click"/>
                         </StackPanel>
+                        <!-- The one option every installer has, beside the buttons so it takes no height from the tiles. It keeps
+                             its place while it is hidden, and room for the longer of its two texts. -->
+                        <CheckBox x:Name="EveryoneBox" Margin="0,0,16,0" VerticalAlignment="Center" HorizontalAlignment="Left" FontFamily="{DynamicResource UiFont}" FontSize="12"
+                                  Visibility="Hidden" Click="Everyone_Click">
+                            <Grid>
+                                <TextBlock x:Name="EveryoneText" Text="{DynamicResource Str_Choose_Everyone}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="NotEveryoneText" TextWrapping="Wrap" VerticalAlignment="Center" Visibility="Hidden"/>
+                            </Grid>
+                        </CheckBox>
+                        </DockPanel>
                         <Grid>
                             <StackPanel x:Name="WelcomePage">
                                 <TextBlock Style="{StaticResource PageHeading}" Text="{DynamicResource Str_Welcome_Title}"/>

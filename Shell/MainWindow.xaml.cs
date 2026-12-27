@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using KillerSetup.Features.Catalog;
@@ -107,6 +108,12 @@ public partial class MainWindow : Window
         ShowPage();
     }
 
+    private void Everyone_Click(object sender, RoutedEventArgs e)
+    {
+        _flow.ForEveryone = EveryoneBox.IsChecked == true;
+        ShowPage();
+    }
+
     private void ShowPage()
     {
         (UIElement Page, FrameworkElement Step, Controls.SideTabFace Tab)[] pages =
@@ -132,6 +139,14 @@ public partial class MainWindow : Window
         NextButton.Content = LocaleManager.Loc(done ? "Str_Setup_Close" : _flow.Page == SetupPage.ChooseApps ? "Str_Setup_Install" : "Str_Setup_Next");
         TickAllButton.IsEnabled = _flow.CanTickAll;
         TickAllButton.Content = LocaleManager.Loc(_flow.AllTicked ? "Str_Choose_Clear" : "Str_Choose_All");
+        var not = _flow.KeepsFromEveryone;
+        EveryoneBox.Visibility = _flow.Page == SetupPage.ChooseApps && _flow.OffersEveryone ? Visibility.Visible : Visibility.Hidden;
+        EveryoneBox.IsEnabled = not is null;
+        EveryoneBox.IsChecked = _flow.ForEveryone;
+        NotEveryoneText.Text = string.Format(LocaleManager.Loc("Str_Choose_NotEveryone"), (not ?? _flow.Apps[0].App).Name);
+        NotEveryoneText.Visibility = not is null ? Visibility.Hidden : Visibility.Visible;
+        EveryoneText.Visibility = not is null ? Visibility.Visible : Visibility.Hidden;
+        AutomationProperties.SetName(EveryoneBox, not is null ? EveryoneText.Text : NotEveryoneText.Text);
         CancelButton.Visibility = _flow.CanCancel ? Visibility.Visible : Visibility.Collapsed;
         CancelButton.IsEnabled = !_stopping;
         StatusText.Text = _flow.Page switch

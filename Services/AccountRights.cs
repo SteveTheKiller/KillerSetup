@@ -24,14 +24,22 @@ internal static class AccountRights
 
     /// <summary>Whether a program has administrator rights that nobody was asked for: UAC is off, or its account is the
     /// built-in Administrator. Rights that came from a question belong to a pair of tokens, and these don't.</summary>
-    internal static bool IsAlwaysAdministrator(int processId)
+    internal static bool IsAlwaysAdministrator(int processId) => Token(processId) is (true, Single);
+
+    /// <summary>Whether a program is run by an administrator, who may add programs for everyone: one Windows never asks, or
+    /// one it does, whose program then holds the lesser token of the pair. A standard account has a single token without rights.</summary>
+    internal static bool IsAdministratorsProgram(int processId) => Token(processId) is (true, Single) or (_, Lesser);
+
+    private const int Single = 1, Lesser = 3;   // TokenElevationTypeDefault and TokenElevationTypeLimited
+
+    private static (bool Elevated, int Type)? Token(int processId)
     {
-        const int elevation = 20, elevationType = 18, single = 1;
+        const int elevation = 20, elevationType = 18;
         using var process = OpenProcess(0x1000 /* PROCESS_QUERY_LIMITED_INFORMATION */, false, processId);
-        if (process.IsInvalid || !OpenProcessToken(process, 8 /* TOKEN_QUERY */, out var token)) return false;
+        if (process.IsInvalid || !OpenProcessToken(process, 8 /* TOKEN_QUERY */, out var token)) return null;
         using (token)
-            return GetTokenInformation(token, elevation, out int elevated, sizeof(int), out _) && elevated != 0
-                && GetTokenInformation(token, elevationType, out int type, sizeof(int), out _) && type == single;
+            return GetTokenInformation(token, elevation, out int elevated, sizeof(int), out _)
+                && GetTokenInformation(token, elevationType, out int type, sizeof(int), out _) ? (elevated != 0, type) : null;
     }
 
     [DllImport("kernel32.dll", SetLastError = true)]

@@ -51,7 +51,7 @@ public class ElevatedJobTests
     }
 
     [Fact]
-    public void A_new_app_is_refused_unless_the_one_who_asks_is_always_an_administrator()
+    public void A_new_app_is_refused_unless_the_one_who_asks_is_an_administrator()
     {
         var pdf = Notes with { What = "KillerPDF" };
 

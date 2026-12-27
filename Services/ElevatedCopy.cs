@@ -33,7 +33,7 @@ internal static class ElevatedCopy
             pipe.Connect(30_000);
             // The window's own rights decide, not this copy's: with the built-in Administrator's password typed in, this one
             // would look the same for an account that has none.
-            bool newApps = GetNamedPipeServerProcessId(pipe.SafePipeHandle.DangerousGetHandle(), out uint window) && AccountRights.IsAlwaysAdministrator((int)window);
+            bool newApps = GetNamedPipeServerProcessId(pipe.SafePipeHandle.DangerousGetHandle(), out uint window) && AccountRights.IsAdministratorsProgram((int)window);
             ElevatedJob.Serve(new StreamReader(pipe), new StreamWriter(pipe), UninstallEntries.DisplayVersion, Install, newApps);
             return InstallerExitCodes.Success;
         }

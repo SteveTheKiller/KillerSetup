@@ -84,7 +84,10 @@ namespace KillerSetup.Controls
         private void Line(DrawingContext dc, Brush? ink, double filled)
         {
             double width = RenderSize.Width, height = RenderSize.Height, round = height / 2;
-            dc.DrawRoundedRectangle(Named("CardBorderBrush"), null, new Rect(0, 0, width, height), round, round);
+            // The part still to come is a tint of the text's color, so it shows on a card and on the window alike.
+            dc.PushOpacity(0.3);
+            dc.DrawRoundedRectangle(Named("DimTextBrush"), null, new Rect(0, 0, width, height), round, round);
+            dc.Pop();
             double from = 0, to = filled;
             if (IsBusy)
             {

@@ -7,7 +7,7 @@ namespace KillerSetup.Features.Install;
 
 /// <summary>
 /// One thing for the copy with administrator rights to do: update an app that is there for everyone, or install .NET 10.
-/// A new app is accepted only where Windows never asks, so nobody gets more from it than they already have.
+/// A new app is accepted only from an administrator's own window, so a standard account can't add one with another person's yes.
 /// That copy believes nothing in it. It looks up the installed version itself, and it checks the file's hash, signature,
 /// name and version on a copy of its own before it starts it. There is no way to name a program or its arguments.
 /// </summary>

@@ -31,6 +31,9 @@
     <!-- One button above the apps. It says Clear once every app that can be ticked is. -->
     <sys:String x:Key="Str_Choose_All">Select all</sys:String>
     <sys:String x:Key="Str_Choose_Clear">Clear</sys:String>
+    <!-- A check box beside the Install button. The second text takes its place while a ticked new app can't do it. {0} is that app. -->
+    <sys:String x:Key="Str_Choose_Everyone">Install new apps for everyone on this computer</sys:String>
+    <sys:String x:Key="Str_Choose_NotEveryone">Only for your account, because {0} can't be for everyone</sys:String>
     <!-- What a tile says about its app. {0} is the installed version, {1} the latest one. -->
     <sys:String x:Key="Str_State_New">Not installed, {1}</sys:String>
     <sys:String x:Key="Str_State_NewChecking">Not installed, checking...</sys:String>
