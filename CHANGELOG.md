@@ -10,7 +10,7 @@ A setup wizard that installs the Killer Tools you pick and updates the ones you 
 - Each download's checksum, signature, publisher and version are checked before it runs. A file that fails is deleted.
 - Windows asks for permission once, and only for .NET 10 and apps that are installed for everyone.
 - .NET 10 comes from Microsoft when a ticked app needs it and it's missing.
-- An open app is never closed unasked. You can close it yourself, let KillerSetup ask it to close, or skip it.
+- An open app is never closed unasked. You can close it yourself, let KillerSetup ask it to close, or skip it. An app that KillerSetup can't close says so, and so does one whose old version still runs after the update.
 - Select all ticks every app there is something to do for, and then becomes Clear. Ctrl+A does the same.
 - On Windows, KillerSetup can open with one app or all of them already ticked: from its file name, such as `KillerSetup-KillerPDF.exe` or `KillerSetup-All.exe`, or with `--app KillerPDF` or `--app All`.
 - An app that is installed both for everyone and for your account says so. Keep one updates the copy for everyone, removes the other one, and keeps your settings.

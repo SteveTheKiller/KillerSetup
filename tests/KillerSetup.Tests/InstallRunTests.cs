@@ -44,12 +44,17 @@ public class InstallRunTests
             return SaysNo ? throw new InstallException(Problem.NoPermission) : Task.FromResult<IElevatedWork>(new Elevated(this));
         }
 
-        public bool IsOpen(AppJob job) => Open.Contains(job.App.Name);
+        /// <summary>The number of the app's running program. An app that is started again gets another one.</summary>
+        public int Program = 1;
+        public bool CanBeAsked = true;
 
-        public void AskToClose(AppJob job)
+        public IReadOnlyCollection<int> OpenPrograms(AppJob job) => Open.Contains(job.App.Name) ? [Program] : [];
+
+        public bool AskToClose(AppJob job)
         {
             Did.Add("close " + job.App.Name);
             if (ClosesWhenAsked.Contains(job.App.Name)) Open.Remove(job.App.Name);
+            return CanBeAsked;
         }
 
         public Task PauseAsync(CancellationToken cancel) { Meanwhile?.Invoke("pause"); cancel.ThrowIfCancellationRequested(); return Task.CompletedTask; }
@@ -261,6 +266,53 @@ public class InstallRunTests
 
         Assert.Equal([can ? name + " Done" : name + " Failed AppOpen"], Ends(run));
         Assert.Equal(can ? 25 : 100, pauses);
+    }
+
+    /// <summary>A program that runs as administrator doesn't take the question from one that doesn't.</summary>
+    [Fact]
+    public async Task An_app_that_cannot_be_asked_says_that_only_the_user_can_close_it()
+    {
+        var computer = new FakeComputer { Open = { "Mine", "Next" }, CanBeAsked = false };
+        var run = new InstallRun(new InstallPlan(false, [Job("Mine"), Job("Next")]), computer);
+        var said = new List<string>();
+        int pauses = 0;
+        run.Steps[0].PropertyChanged += (_, _) => said.Add($"{run.Steps[0].State} {run.Steps[0].OnlyByHand}");
+        computer.Meanwhile = what =>
+        {
+            if (what != "pause") return;
+            if (++pauses == 2) run.AskToClose();
+            if (pauses == 4) computer.Open.Remove("Mine");
+            if (pauses == 5) { Assert.False(run.Steps[1].OnlyByHand); computer.Open.Clear(); }
+        };
+
+        await run.RunAsync();
+
+        Assert.Contains("AppOpen False", said);
+        Assert.Contains("AppOpen True", said);
+        Assert.Equal(["Mine Done", "Next Done"], Ends(run));
+    }
+
+    /// <summary>The old version runs on until the app is started again.</summary>
+    [Theory]
+    [InlineData("stays", true)]
+    [InlineData("closes in the end", false)]
+    [InlineData("is started again by its installer", false)]
+    public async Task An_app_that_was_updated_under_its_running_copy_says_so(string what, bool old)
+    {
+        var computer = new FakeComputer { Open = { "KillerShell" } };
+        var run = new InstallRun(new InstallPlan(false, [new AppJob(KillerApps.All.Single(app => app.Name == "KillerShell"), Newest, "v2.0.1", false)]), computer);
+        computer.Meanwhile = now =>
+        {
+            if (now == "pause") run.AskToClose();
+            if (now != "install KillerShell") return;
+            if (what.StartsWith("closes")) computer.Open.Clear();
+            if (what.StartsWith("is")) computer.Program = 2;
+        };
+
+        await run.RunAsync();
+
+        Assert.Equal(["KillerShell Done"], Ends(run));
+        Assert.Equal(old, run.Steps[0].OldOneRuns);
     }
 
     [Fact]

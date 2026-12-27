@@ -25,8 +25,11 @@ public interface IInstallWork
     /// <summary>Runs the uninstaller of this account's copy, waits until it is through, and gives its exit code.</summary>
     Task<int> RemoveAccountCopyAsync(AppJob job);
 
-    bool IsOpen(AppJob job);
-    void AskToClose(AppJob job);
+    /// <summary>The running programs of the installed copy, by their process ids.</summary>
+    IReadOnlyCollection<int> OpenPrograms(AppJob job);
+
+    /// <summary>Gives false when one of them can't be asked, so only the user can close it.</summary>
+    bool AskToClose(AppJob job);
 
     /// <summary>A moment before looking again whether the app is still open.</summary>
     Task PauseAsync(CancellationToken cancel);
@@ -60,6 +63,12 @@ public sealed class RunStep(AppJob? job) : INotifyPropertyChanged
 
     /// <summary>The file with the app's settings, when they could not be put back.</summary>
     public string? SavedSettings { get; internal set; }
+
+    /// <summary>The app is open and couldn't be asked to close.</summary>
+    public bool OnlyByHand { get; internal set; }
+
+    /// <summary>The app is updated, and the version before it still runs.</summary>
+    public bool OldOneRuns { get; internal set; }
 
     internal ReadyFile? File { get; set; }
 
@@ -123,7 +132,9 @@ public sealed class InstallRun
     {
         if (_open is not { } step) return;
         _patience ??= PausesToClose;
-        _work.AskToClose(step.Job!);
+        if (_work.AskToClose(step.Job!)) return;
+        step.OnlyByHand = true;
+        step.Is(step.State);
     }
 
     /// <summary>Leaves out the open app that the run waits for.</summary>
@@ -196,7 +207,10 @@ public sealed class InstallRun
             }
             _stop.Token.ThrowIfCancellationRequested();
             step.Is(StepState.Installing);
+            var before = step.Job is { } open ? _work.OpenPrograms(open) : [];
             await RunInstallerAsync(step, permission);
+            // An installer may have started the app again, and that one is new.
+            step.OldOneRuns = before.Count > 0 && _work.OpenPrograms(step.Job!).Intersect(before).Any();
             Finish(step);
         }
         catch (Exception error) { step.Is(StepState.Failed, step.SavedSettings is null ? Why(error) : Problem.SettingsSaved); }
@@ -241,7 +255,7 @@ public sealed class InstallRun
         (_open, _skip, _patience) = (step, false, null);
         try
         {
-            while (_work.IsOpen(step.Job!))
+            while (_work.OpenPrograms(step.Job!).Count > 0)
             {
                 // An installer may cope with a running copy. An uninstaller can't.
                 if (_patience-- <= 0 && step.Job is { App.UpdatesWhileOpen: true, KeepsOne: false }) return;

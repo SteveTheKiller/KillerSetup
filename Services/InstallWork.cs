@@ -59,21 +59,58 @@ internal sealed class InstallWork : IInstallWork, IDisposable
         });
     }
 
-    public bool IsOpen(AppJob job)
+    public IReadOnlyCollection<int> OpenPrograms(AppJob job)
     {
-        var running = Running(job);
-        foreach (var process in running) process.Dispose();
-        return running.Count > 0;
+        var ids = new List<int>();
+        // A disposed process no longer knows its id.
+        foreach (var process in Running(job)) using (process) ids.Add(process.Id);
+        return ids;
     }
 
-    /// <summary>The same as the X of its window, so the app can still ask about unsaved work.</summary>
-    public void AskToClose(AppJob job)
+    /// <summary>The same as the X of its window, so the app can still ask about unsaved work. It comes to the front first,
+    /// because its question would be hidden behind this window.</summary>
+    public bool AskToClose(AppJob job)
     {
+        bool all = true;
         foreach (var process in Running(job))
             using (process)
-                try { process.CloseMainWindow(); }
+                try { all &= Ask(process.MainWindowHandle); }
                 catch (InvalidOperationException) { }   // it has just ended
+        return all;
     }
+
+    private static bool Ask(IntPtr window)
+    {
+        if (window == IntPtr.Zero) return false;   // only a tray icon, or a program without a window
+        SetForegroundWindow(GetLastActivePopup(window));
+        // Windows refuses messages to a program that runs as administrator. This one means nothing to any program.
+        if (!PostMessage(window, RegisterWindowMessage("KillerSetup.CanAsk"), IntPtr.Zero, IntPtr.Zero)) return false;
+        // A window with a question of its own open is disabled, and that question is what the user has to see.
+        return !IsWindowEnabled(window) || PostMessage(window, 0x0010 /* WM_CLOSE */, IntPtr.Zero, IntPtr.Zero);
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "RegisterWindowMessageW")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern uint RegisterWindowMessage(string name);
+
+    [DllImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern IntPtr GetLastActivePopup(IntPtr window);
+
+    [DllImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetForegroundWindow(IntPtr window);
+
+    [DllImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsWindowEnabled(IntPtr window);
+
+    [DllImport("user32.dll", EntryPoint = "PostMessageW")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool PostMessage(IntPtr window, uint message, IntPtr wide, IntPtr low);
 
     public Task PauseAsync(CancellationToken cancel) => Task.Delay(500, cancel);
 

@@ -69,7 +69,7 @@
                                    Foreground="{DynamicResource TextBrush}" AutomationProperties.LiveSetting="Polite"/>
                     </DockPanel>
                     <StackPanel x:Name="Choices" Grid.Column="3" Orientation="Horizontal" Margin="12,0,0,0" Visibility="Collapsed">
-                        <Button Style="{StaticResource SurfaceButton}" MinWidth="84" Height="30" Margin="0,0,8,0" Content="{DynamicResource Str_Run_CloseIt}" Click="AskToClose_Click"/>
+                        <Button x:Name="AskButton" Style="{StaticResource SurfaceButton}" MinWidth="84" Height="30" Margin="0,0,8,0" Content="{DynamicResource Str_Run_CloseIt}" Click="AskToClose_Click"/>
                         <Button Style="{StaticResource SurfaceButton}" MinWidth="60" Height="30" Content="{DynamicResource Str_Run_Skip}" Click="SkipApp_Click"/>
                     </StackPanel>
                 </Grid>
@@ -80,6 +80,9 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsOpen}" Value="True">
                     <Setter TargetName="Choices" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding CanAsk}" Value="False">
+                    <Setter TargetName="AskButton" Property="Visibility" Value="Collapsed"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsDone}" Value="True">
                     <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>

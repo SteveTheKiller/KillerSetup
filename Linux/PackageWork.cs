@@ -13,7 +13,7 @@ internal sealed class PackageWork : IInstallWork
     // Nothing is there twice under a package manager.
     public ISavedSettings SaveSettings(AppJob job) => throw new InstallException(Problem.Failed);
     public Task<int> RemoveAccountCopyAsync(AppJob job) => throw new InstallException(Problem.Failed);
-    public bool IsOpen(AppJob job) => false;
-    public void AskToClose(AppJob job) { }
+    public IReadOnlyCollection<int> OpenPrograms(AppJob job) => [];
+    public bool AskToClose(AppJob job) => true;
     public Task PauseAsync(CancellationToken cancel) => Task.Delay(500, cancel);
 }

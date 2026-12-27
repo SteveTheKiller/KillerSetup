@@ -24,6 +24,7 @@ public sealed class RunRow : INotifyPropertyChanged
     public string Name => _step.Name;
     public string Text { get; private set; }
     public bool IsOpen => _step.State == StepState.AppOpen;
+    public bool CanAsk => !_step.OnlyByHand;
     public bool IsDone => _step.State == StepState.Done;
     public bool HasFailed => _step.State == StepState.Failed;
 
@@ -42,7 +43,8 @@ public sealed class RunRow : INotifyPropertyChanged
         { State: StepState.Downloading } => _size is { } all
             ? string.Format(LocaleManager.Loc("Str_Run_DownloadingOf"), Megabytes(Math.Min(_step.Bytes, all)), Megabytes(all))
             : string.Format(LocaleManager.Loc("Str_Run_Downloading"), Megabytes(_step.Bytes)),
-        { State: StepState.Done, Job: { } job } => string.Format(LocaleManager.Loc("Str_Run_DoneVersion"), job.Version.ToString(3)),
+        { State: StepState.Done, Job: { } job } => string.Format(LocaleManager.Loc(_step.OldOneRuns ? "Str_Run_DoneOldRuns" : "Str_Run_DoneVersion"), job.Version.ToString(3)),
+        { State: StepState.AppOpen, OnlyByHand: true } => LocaleManager.Loc("Str_Run_OnlyByHand"),
         _ => LocaleManager.Loc("Str_Run_" + _step.State),
     };
 

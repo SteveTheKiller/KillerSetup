@@ -64,17 +64,20 @@
     <sys:String x:Key="Str_Done_Some">Some of it wasn't installed. The reason is beside each one.</sys:String>
     <sys:String x:Key="Str_Done_Restart">Restart Windows to finish installing .NET 10.</sys:String>
 
-    <!-- What a row says about its app while it is worked on. {0} and {1} are megabytes, in DoneVersion the version. -->
+    <!-- What a row says about its app while it is worked on. {0} and {1} are megabytes, in DoneVersion and DoneOldRuns the version. -->
     <sys:String x:Key="Str_Run_Waiting">Waiting</sys:String>
     <sys:String x:Key="Str_Run_Downloading">Downloading, {0} MB so far</sys:String>
     <sys:String x:Key="Str_Run_DownloadingOf">Downloading, {0} of {1} MB</sys:String>
     <sys:String x:Key="Str_Run_Downloaded">Ready to install</sys:String>
     <sys:String x:Key="Str_Run_AppOpen">This app is open. Save your work and close it.</sys:String>
+    <!-- The app runs as administrator, or only as an icon beside the clock. -->
+    <sys:String x:Key="Str_Run_OnlyByHand">KillerSetup can't close this app. Save your work and close it yourself.</sys:String>
     <sys:String x:Key="Str_Run_CloseIt">Ask it to close</sys:String>
     <sys:String x:Key="Str_Run_Skip">Skip</sys:String>
     <sys:String x:Key="Str_Run_Installing">Installing</sys:String>
     <sys:String x:Key="Str_Run_Done">Installed</sys:String>
     <sys:String x:Key="Str_Run_DoneVersion">Installed, {0}</sys:String>
+    <sys:String x:Key="Str_Run_DoneOldRuns">Installed, {0}. The old version is still open. Quit the app and start it again.</sys:String>
     <sys:String x:Key="Str_Run_Count">{0} of {1} finished</sys:String>
     <sys:String x:Key="Str_Run_Stopping">Stopping. An installer that is running finishes first.</sys:String>
     <!-- Why something wasn't installed. -->
