@@ -11,7 +11,7 @@ public enum CheckFailure { Offline, Refused, Unreadable }
 public sealed record ReleaseAnswer(Version? Version, string? Tag, CheckFailure? Failure);
 
 /// <summary>Reads each app's latest release from GitHub, the way the apps' own update check does. It only reads.</summary>
-public sealed partial class GitHubReleases
+public sealed class GitHubReleases
 {
     private const string Owner = "SteveTheKiller";
     private readonly HttpClient _http;
@@ -34,7 +34,7 @@ public sealed partial class GitHubReleases
         {
             using var answer = await _http.GetAsync($"https://api.github.com/repos/{Owner}/{app.Name}/releases/latest", cancel).ConfigureAwait(false);
             if (answer.IsSuccessStatusCode)
-                return Read(await answer.Content.ReadAsStringAsync(cancel).ConfigureAwait(false), app.Installer);
+                return Read(await answer.Content.ReadAsStringAsync().ConfigureAwait(false), app.Installer);
 
             // GitHub answers 60 of these an hour for a whole network. The release page has no such limit, and the
             // address it leads to names the latest release.
@@ -42,15 +42,14 @@ public sealed partial class GitHubReleases
             using var page = await _http.GetAsync(releases + "latest", HttpCompletionOption.ResponseHeadersRead, cancel).ConfigureAwait(false);
             string leads = page.Headers.Location?.OriginalString ?? "", release = releases + "tag/";
             if (leads.StartsWith(release, StringComparison.OrdinalIgnoreCase)) return Named(leads[release.Length..]);
-            return Failed(answer.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests
+            return Failed(answer.StatusCode is HttpStatusCode.Forbidden or (HttpStatusCode)429
                 ? CheckFailure.Refused : CheckFailure.Unreadable);
         }
         catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { return Failed(CheckFailure.Offline); }
         catch (HttpRequestException error)
         {
-            return Failed(error.HttpRequestError is HttpRequestError.NameResolutionError or HttpRequestError.ConnectionError
-                or HttpRequestError.SecureConnectionError or HttpRequestError.ProxyTunnelError or HttpRequestError.ResponseEnded
-                ? CheckFailure.Offline : CheckFailure.Unreadable);
+            // The network's own error is inside, and has no answer in it when none came.
+            return Failed(error.InnerException is WebException { Response: null } ? CheckFailure.Offline : CheckFailure.Unreadable);
         }
         catch (JsonException) { return Failed(CheckFailure.Unreadable); }
     }
@@ -75,11 +74,10 @@ public sealed partial class GitHubReleases
             ? value.GetString() : null;
 
     private static ReleaseAnswer Named(string tag) =>
-        ReleaseTag().IsMatch(tag) && Version.TryParse(tag.TrimStart('v'), out var version)
+        ReleaseTag.IsMatch(tag) && Version.TryParse(tag.TrimStart('v'), out var version)
             ? new(version, tag, null) : Failed(CheckFailure.Unreadable);
 
     private static ReleaseAnswer Failed(CheckFailure why) => new(null, null, why);
 
-    [GeneratedRegex(@"^v?[0-9]+\.[0-9]+\.[0-9]+\z")]
-    private static partial Regex ReleaseTag();
+    private static readonly Regex ReleaseTag = new(@"^v?[0-9]+\.[0-9]+\.[0-9]+\z");
 }

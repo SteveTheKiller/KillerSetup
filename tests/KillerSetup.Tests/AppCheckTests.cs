@@ -79,7 +79,7 @@ public class AppCheckTests
     {
         var row = Row();
 
-        var failure = await Check(row, Windows(allUsers: "1.9.0"), _ => throw new HttpRequestException(HttpRequestError.NameResolutionError));
+        var failure = await Check(row, Windows(allUsers: "1.9.0"), _ => throw new HttpRequestException("", new WebException("", WebExceptionStatus.NameResolutionFailure)));
 
         Assert.Equal(CheckFailure.Offline, failure);
         Assert.Equal(AppState.InstalledUnknown, row.State);
@@ -93,13 +93,13 @@ public class AppCheckTests
         AppChoice here = Row(), gone = Row("KillerNotes");
         Assert.Equal(AppState.NewChecking, here.State);
 
-        var answer = new TaskCompletionSource();
+        var answer = new TaskCompletionSource<bool>();
         var releases = new GitHubReleases(new FakeGitHub(_ => Release("v2.0.1")) { Wait = answer.Task });
         var check = AppCheck.RunAsync([here, gone], (app, _) => app == "KillerPDF" ? "2.0.1" : null, releases);
 
         Assert.Equal(AppState.InstalledChecking, here.State);
         Assert.Equal(AppState.NewChecking, gone.State);
-        answer.SetResult();
+        answer.SetResult(true);
         await check;
         Assert.Equal(AppState.Current, here.State);
         Assert.Equal(AppState.NewUnknown, gone.State);
@@ -111,7 +111,7 @@ public class AppCheckTests
         AppChoice pdf = Row(), notes = Row("KillerNotes");
         bool down = true;
         var gitHub = new FakeGitHub(asked => asked.RequestUri!.AbsolutePath.Contains("KillerPDF") ? Release("v2.0.1")
-            : down ? throw new HttpRequestException(HttpRequestError.ConnectionError) : Release("v2.0.1", "KillerNotes"));
+            : down ? throw new HttpRequestException("", new WebException("", WebExceptionStatus.ConnectFailure)) : Release("v2.0.1", "KillerNotes"));
         var releases = new GitHubReleases(gitHub);
 
         Assert.Equal(CheckFailure.Offline, await AppCheck.RunAsync([pdf, notes], Windows(allUsers: "1.0.0"), releases));

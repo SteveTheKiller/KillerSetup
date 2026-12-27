@@ -37,7 +37,7 @@ public class GitHubReleasesTests
 
     [Theory]
     [InlineData(HttpStatusCode.Forbidden)]
-    [InlineData(HttpStatusCode.TooManyRequests)]
+    [InlineData((HttpStatusCode)429)]
     public async Task Over_the_hourly_limit_the_release_page_still_names_the_version(HttpStatusCode refusal)
     {
         var gitHub = new FakeGitHub(asked => asked.RequestUri!.Host == "api.github.com"
@@ -53,7 +53,7 @@ public class GitHubReleasesTests
     [Fact]
     public async Task Refused_at_both_doors_is_a_refusal()
     {
-        var gitHub = new FakeGitHub(_ => new HttpResponseMessage(HttpStatusCode.TooManyRequests));
+        var gitHub = new FakeGitHub(_ => new HttpResponseMessage((HttpStatusCode)429));
 
         Assert.Equal(CheckFailure.Refused, (await new GitHubReleases(gitHub).LatestAsync(Pdf)).Failure);
     }
@@ -61,7 +61,7 @@ public class GitHubReleasesTests
     [Fact]
     public async Task No_connection_and_a_check_that_hangs_are_both_offline()
     {
-        var unplugged = new FakeGitHub(_ => throw new HttpRequestException(HttpRequestError.NameResolutionError));
+        var unplugged = new FakeGitHub(_ => throw new HttpRequestException("", new WebException("", WebExceptionStatus.NameResolutionFailure)));
         var hanging = new FakeGitHub(_ => throw new TaskCanceledException());
 
         Assert.Equal(CheckFailure.Offline, (await new GitHubReleases(unplugged).LatestAsync(Pdf)).Failure);

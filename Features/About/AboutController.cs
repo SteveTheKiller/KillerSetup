@@ -30,8 +30,9 @@ namespace KillerSetup.Features.About
         {
             try
             {
-                using var file = File.OpenRead(Environment.ProcessPath!);
-                string hash = Convert.ToHexString(SHA256.HashData(file));
+                using var file = File.OpenRead(typeof(AboutController).Assembly.Location);
+                using var sha = SHA256.Create();
+                string hash = BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "");
                 return hash[..32] + "\n" + hash[32..];
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return "?"; }

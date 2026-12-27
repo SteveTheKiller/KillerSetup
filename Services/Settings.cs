@@ -32,7 +32,8 @@ internal static class Settings
             Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
             string temp = _filePath + ".tmp";
             File.WriteAllText(temp, JsonSerializer.Serialize(values));
-            File.Move(temp, _filePath, true);
+            if (File.Exists(_filePath)) File.Replace(temp, _filePath, null);
+            else File.Move(temp, _filePath);
         }
         // A read-only or full disk loses the choice for next time, never the running window.
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }

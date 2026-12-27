@@ -12,7 +12,7 @@ What it is being built to do:
 
 ## Building
 
-The window needs the .NET 10 SDK on Windows.
+KillerSetup runs on .NET Framework 4.8, which Windows 11 and Windows 10 from version 1903 already have. Building it needs the .NET 10 SDK on Windows.
 
 ```powershell
 dotnet build KillerSetup.csproj
