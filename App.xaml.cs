@@ -37,6 +37,9 @@ public partial class App : Application
         // Render on the CPU so the window is not black over console-session screen sharing.
         System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
 
+        // The check marks beside what is installed or done: words' color when Windows' high contrast is on.
+        KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.WindowText, "OkBrush");
+
         ThemeManager.SetDefaults(DefaultTheme, DefaultAccent, DefaultAccent, DefaultAccent, DefaultAccent);
         ThemeManager.GetSetting = Settings.Get;
         ThemeManager.SetSetting = Settings.Set;
