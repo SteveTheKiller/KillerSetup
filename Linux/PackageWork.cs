@@ -9,7 +9,7 @@ namespace KillerSetup.Services;
 internal sealed class PackageWork : IInstallWork, IDisposable
 {
     /// <summary>Where KillerSetup's own package puts the helper. Only root can change it there. The AppImage has none.</summary>
-    private const string Helper = "/opt/KillerSetup/install-packages";
+    internal const string Helper ="/opt/KillerSetup/install-packages";
 
     private AppImageDownloads? _downloads;
 

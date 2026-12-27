@@ -314,7 +314,14 @@
                             <StackPanel x:Name="WelcomePage">
                                 <TextBlock Style="{StaticResource PageHeading}" Text="{DynamicResource Str_Welcome_Title}"/>
                                 <TextBlock Style="{StaticResource PageText}" Text="{DynamicResource Str_Welcome_Text}"/>
-                                <TextBlock Style="{StaticResource PageText}" Foreground="{DynamicResource MutedTextBrush}" Text="{DynamicResource Str_Welcome_Note}"/>
+                                <TextBlock x:Name="WelcomeNote" Style="{StaticResource PageText}" Foreground="{DynamicResource MutedTextBrush}" Text="{DynamicResource Str_Welcome_Note}"/>
+                                <!-- Only for the AppImage on a Linux system with a package manager. See MainWindow.OwnPackage.cs. -->
+                                <StackPanel x:Name="OwnPackagePart" Visibility="Collapsed">
+                                    <TextBlock x:Name="OwnPackageText" Style="{StaticResource PageText}" AutomationProperties.LiveSetting="Polite"/>
+                                    <kui:ProgressLine x:Name="OwnPackageBar" Margin="16,12,8,0" Visibility="Hidden"/>
+                                    <Button x:Name="OwnPackageButton" Style="{StaticResource PrimaryButton}" MinWidth="160" Height="36" FontSize="14" Margin="16,14,0,0" HorizontalAlignment="Left"
+                                            Content="{DynamicResource Str_Package_Get}" Click="OwnPackage_Click"/>
+                                </StackPanel>
                             </StackPanel>
                             <DockPanel x:Name="ChoosePage" Visibility="Collapsed">
                                 <!-- Beside the heading, in line with the tiles' right edge, so it takes no height from them. -->

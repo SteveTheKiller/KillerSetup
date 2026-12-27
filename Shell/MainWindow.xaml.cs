@@ -3,6 +3,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using KillerSetup.Features.Catalog;
+using KillerSetup.Features.Install;
 using KillerSetup.Features.Wizard;
 using KillerSetup.Services;
 
@@ -26,7 +27,8 @@ public partial class MainWindow : Window
     /// <summary>The apps KillerSetup was started for, ticked when the window opens.</summary>
     internal static IReadOnlyList<KillerApp> Wanted { get; set; } = [];
 
-    private readonly SetupFlow _flow = new([.. HostComputer.Apps.Select(app => new AppChoice(app) { IsWanted = Wanted.Any(wanted => wanted.Name == app.Name) })]);
+    private readonly IOwnPackage? _ownPackage;
+    private readonly SetupFlow _flow;
     private readonly IReleases _releases = HostComputer.Releases(GitHub);
     private readonly CancellationTokenSource _closing = new();
     private bool _checking;
@@ -35,6 +37,9 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        _ownPackage = OwnPackage();
+        // While it needs its own package, the Welcome page is where it starts and stays.
+        _flow = new([.. HostComputer.Apps.Select(app => new AppChoice(app) { IsWanted = _ownPackage is null && Wanted.Any(wanted => wanted.Name == app.Name) })]);
         InitializeComponent();
 
         RestoreWindowPlacement();
@@ -135,7 +140,8 @@ public partial class MainWindow : Window
         else ShowRun();
         bool done = _flow.Page == SetupPage.Done;
         BackButton.IsEnabled = _flow.CanGoBack;
-        NextButton.IsEnabled = _flow.CanGoNext || done;
+        NextButton.IsEnabled = _flow.CanGoNext && _ownPackage is null || done;
+        ShowOwnPackage();
         NextButton.Content = LocaleManager.Loc(done ? "Str_Setup_Close" : _flow.Page == SetupPage.ChooseApps ? "Str_Setup_Install" : "Str_Setup_Next");
         TickAllButton.IsEnabled = _flow.CanTickAll;
         TickAllButton.Content = LocaleManager.Loc(_flow.AllTicked ? "Str_Choose_Clear" : "Str_Choose_All");

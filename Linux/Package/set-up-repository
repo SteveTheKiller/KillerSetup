@@ -1,0 +1,13 @@
+# The .rpm runs this as root once it is installed. It writes down the Killer Tools package repository and its key. No package
+# owns these files, so the installed apps still get their updates after KillerSetup is removed, as with apt.
+# $1 is how many versions of the package are there: 1 the first time, 2 in an update.
+# The key isn't imported here, because rpm holds its own lock while this runs. dnf and zypper take it from this file.
+mkdir -p /etc/pki/rpm-gpg
+install -m 644 /usr/share/killersetup/killertools.asc /etc/pki/rpm-gpg/RPM-GPG-KEY-killertools
+for folder in /etc/yum.repos.d /etc/zypp/repos.d; do
+    # One that is there may have been changed, and one that is gone at an update was taken away on purpose.
+    if [ "$1" -eq 1 ] && [ -d $folder ] && [ ! -e $folder/killertools.repo ]; then
+        install -m 644 /usr/share/killersetup/killertools.repo $folder/killertools.repo
+    fi
+done
+exit 0

@@ -15,6 +15,7 @@ internal static class HostComputer
     internal static bool CanElevate() => AccountRights.IsAdministratorAccount();
     internal static bool NeverAsks() => AccountRights.IsAlwaysAdministrator();
     internal static IInstallWork Work() => new InstallWork();
+    internal static IOwnPackage? OwnPackage() => null;
 
     /// <summary>The program's own file, for its checksum on the About card.</summary>
     internal static string OwnFile => typeof(HostComputer).Assembly.Location;

@@ -54,7 +54,6 @@ fi
 rpm -qp --qf '[%{FILEMODES:perms} %{FILEUSERNAME} %{FILEGROUPNAME} %{FILENAMES}\n]' "$rpmfile" > "$work/rpm-files" 2> /dev/null
 if awk '$2 != "root" || $3 != "root"' "$work/rpm-files" | grep -q .; then fail "a file in the .rpm does not belong to root"; fi
 if awk '$1 !~ /^l/ && (substr($1, 6, 1) == "w" || substr($1, 9, 1) == "w")' "$work/rpm-files" | grep -q .; then fail "another account can change a file in the .rpm"; fi
-[ -z "$(rpm -qp --scripts "$rpmfile" 2> /dev/null)" ] || fail "the .rpm runs scripts as root"
 [ "$(rpm -qp --qf '%{BUILDHOST}' "$rpmfile" 2> /dev/null)" = localhost ] || fail "the .rpm names the computer it was built on"
 rpm -qp --requires "$rpmfile" 2> /dev/null | grep -qx /usr/bin/pkexec || fail "the .rpm does not ask for pkexec"
 if rpm -qp --requires "$rpmfile" 2> /dev/null | grep -qE 'libSkiaSharp|libHarfBuzzSharp'; then fail "the .rpm asks the system for its own libraries"; fi
@@ -63,10 +62,22 @@ rpm2cpio "$rpmfile" | (cd "$work/rpm" && cpio -idm --quiet 2> /dev/null)
 for part in opt usr/bin usr/share/applications usr/share/icons usr/share/polkit-1 usr/share/doc; do
     diff -r --no-dereference "$root/$part" "$work/rpm/$part" > /dev/null || fail "the .rpm and the .deb differ in $part"
 done
-cmp -s "$work/rpm/etc/yum.repos.d/killertools.repo" "$work/rpm/etc/zypp/repos.d/killertools.repo" || fail "dnf and zypper get different repositories"
-key=$(sed -n 's|^gpgkey=file://||p' "$work/rpm/etc/yum.repos.d/killertools.repo")
-[ -s "$work/rpm$key" ] || fail "the repository names the key $key, which is not in the .rpm"
-rpm -qp --configfiles "$rpmfile" 2> /dev/null | grep -c '/killertools.repo$' | grep -qx 2 || fail "an update would overwrite a changed repository file"
+
+# What the .rpm's only script leaves in the system, tried in a folder of its own. rpm never removes what no package brought.
+if grep -q ' /etc/' "$work/rpm-files"; then fail "removing the .rpm would take the repository with it"; fi
+rpm -qp --scripts "$rpmfile" 2> /dev/null > "$work/scripts"
+[ "$(grep -c 'scriptlet' "$work/scripts")" = 1 ] && grep -q '^postinstall scriptlet (using /bin/sh)' "$work/scripts" || fail "the .rpm runs another script than the one after installing"
+sed -e 1d -e "s|/etc/|$work/rpm/etc/|g" -e "s|/usr/share/|$work/rpm/usr/share/|g" "$work/scripts" > "$work/set-up"
+mkdir -p "$work/rpm/etc/yum.repos.d"
+sh -eu "$work/set-up" 1 || fail "the script after installing breaks off"
+repo=$work/rpm/etc/yum.repos.d/killertools.repo
+[ -s "$repo" ] && [ ! -e "$work/rpm/etc/zypp" ] || fail "the repository is not exactly where this system looks"
+key=$(sed -n 's|^gpgkey=file://||p' "$repo")
+[ -s "$work/rpm$key" ] || fail "the repository names the key $key, which is not there"
+echo changed >> "$repo"; sh -eu "$work/set-up" 1
+grep -qx changed "$repo" || fail "installing again overwrites a changed repository file"
+rm "$repo"; sh -eu "$work/set-up" 2
+[ ! -e "$repo" ] || fail "an update brings back a repository that was taken away"
 
 # The AppImage has the app and nothing that needs root.
 (cd "$work" && "$appimage" --appimage-extract > /dev/null)

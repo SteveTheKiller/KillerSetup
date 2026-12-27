@@ -29,6 +29,39 @@ internal static class HostComputer
     internal static bool NeverAsks() => false;
     internal static IInstallWork Work() => new PackageWork();
 
+    /// <summary>What an AppImage needs first on a system with a package manager. A package of ours has its helper with it.</summary>
+    internal static IOwnPackage? OwnPackage()
+    {
+        if (Kind == PackageKind.AppImage || File.Exists(PackageWork.Helper) || AppInfo.Version is not { } version) return null;
+        bool suse = File.Exists("/usr/bin/zypper")
+            && (!File.Exists("/usr/bin/dnf") || File.ReadLines("/etc/os-release").Any(line => line.StartsWith("ID", StringComparison.Ordinal) && line.Contains("suse", StringComparison.OrdinalIgnoreCase)));
+        string downloads = Path.Combine(Home, "Downloads");
+        return new OwnPackage(Kind, version, suse, Path.Combine(UserFolder("XDG_CACHE_HOME", ".cache"), "KillerSetup-" + Guid.NewGuid().ToString("N")),
+            Directory.Exists(downloads) ? downloads : Home, Run, () => File.Exists(PackageWork.Helper), open: OpenInstalled);
+    }
+
+    private static async Task<int> Run(string program, string[] arguments)
+    {
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo(program, arguments) { RedirectStandardInput = true });
+            if (process is null) return -1;
+            process.StandardInput.Close();
+            await process.WaitForExitAsync();
+            return process.ExitCode;
+        }
+        catch (Exception error) when (error is System.ComponentModel.Win32Exception or InvalidOperationException) { return -1; }
+    }
+
+    private static void OpenInstalled()
+    {
+        var start = new ProcessStartInfo("/usr/bin/killersetup");
+        // The installed copy would take itself for this AppImage.
+        foreach (string name in new[] { "APPIMAGE", "APPDIR", "ARGV0", "OWD" }) start.Environment.Remove(name);
+        try { using (Process.Start(start)) { } }
+        catch (System.ComponentModel.Win32Exception) { }   // it is in the menu
+    }
+
     /// <summary>The program's own file, for its checksum on the About card. An AppImage runs from a folder that is gone
     /// when it ends, so there it is the AppImage.</summary>
     internal static string OwnFile => LinuxUpdateRules.RunningAppImage(Environment.GetEnvironmentVariable("APPIMAGE"),

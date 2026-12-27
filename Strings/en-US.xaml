@@ -26,6 +26,12 @@
     <sys:String x:Key="Str_Welcome_Text">KillerSetup installs the Killer Tools you pick and updates the ones you have.</sys:String>
     <sys:String x:Key="Str_Welcome_Note">The apps come from their releases on GitHub. Each file's checksum and signature are checked before it runs. Portable copies are left alone.</sys:String>
     <sys:String x:Key="Str_Welcome_NoteLinux">The apps come from the Killer Tools package repository, or from GitHub on a system without apt, dnf, or zypper. Their signatures are checked before anything is installed.</sys:String>
+    <!-- Only on Linux, when the AppImage was started on a system with apt, dnf or zypper. {0} is a file. -->
+    <sys:String x:Key="Str_Package_Text">On this system the Killer Tools are packages, which your system keeps up to date. KillerSetup needs its own package to install them. It takes the place of this AppImage.</sys:String>
+    <sys:String x:Key="Str_Package_Get">Install KillerSetup</sys:String>
+    <sys:String x:Key="Str_Package_Downloading">Downloading the KillerSetup package.</sys:String>
+    <sys:String x:Key="Str_Package_Installing">Installing the KillerSetup package. Your system asks for permission first.</sys:String>
+    <sys:String x:Key="Str_Package_Kept">Your system didn't install the KillerSetup package. It was checked and is saved as {0}. Try again, or open the file with your system's own installer.</sys:String>
     <sys:String x:Key="Str_Choose_Title">Choose apps</sys:String>
     <sys:String x:Key="Str_Choose_Text">Tick the apps you want. The ones with an update are ticked for you.</sys:String>
     <!-- One button above the apps. It says Clear once every app that can be ticked is. -->

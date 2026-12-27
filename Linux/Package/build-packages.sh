@@ -6,7 +6,7 @@
 #   Linux/Package/build-packages.sh <output folder>
 # Run it on 64-bit Linux with the .NET 10 SDK, clang, binutils, python3, dpkg-deb, rpmbuild, curl and mksquashfs.
 # Both packages set up the Killer Tools package repository with its key, and carry the helper that installs the apps from
-# it as root. The AppImage has neither. No package runs scripts on install or removal.
+# it as root. The AppImage has neither. Only the .rpm runs a script, set-up-repository, and only when it is installed.
 # APPIMAGE_STARTER can name an already downloaded AppImage starter. It is checked like a fresh one.
 set -euo pipefail
 output=$(realpath -m "${1:?Give the folder for the packages.}")
@@ -95,7 +95,8 @@ Description: Installs and updates the Killer Tools
  installed and which have an update, and installs the ones you pick.
  .
  This package also sets up the Killer Tools package repository, so your system
- updates the apps and KillerSetup itself.
+ updates the apps and KillerSetup itself. Removing KillerSetup removes nothing
+ else: the apps and the repository stay.
 EOF
 (cd "$root" && find opt usr etc -type f -print0 | sort -z | xargs -0 md5sum) > "$root/DEBIAN/md5sums"
 mkdir -p "$output"
@@ -104,9 +105,9 @@ dpkg-deb --root-owner-group -Zxz --build "$root" "$work/$package" > /dev/null
 cp --no-preserve=all "$work/$package" "$output/$package"
 echo "$output/$package"
 
-# The .rpm has it in dnf's and in zypper's folder, which read the same form. Its key is a file of its own.
-install -D -m 644 "$here/killertools.repo" "$work/rpmroot/etc/yum.repos.d/killertools.repo"
-install -D -m 644 "$here/killertools.repo" "$work/rpmroot/etc/zypp/repos.d/killertools.repo"
+# rpm removes every file a package brought, and the repository has to stay for the apps. So the .rpm has a copy of it and of
+# its key, and set-up-repository puts them where dnf and zypper look. Both read the same form.
+install -D -m 644 "$here/killertools.repo" "$work/rpmroot/usr/share/killersetup/killertools.repo"
 install -D -m 644 "$here/killertools.asc" "$work/rpmroot/usr/share/killersetup/killertools.asc"
 rpmtop=$work/rpm
 mkdir -p "$rpmtop/SPECS" "$rpmtop/RPMS"
@@ -127,6 +128,7 @@ AutoReqProv: yes
 %global __brp_strip /bin/true
 %global __os_install_post %{nil}
 Requires: ca-certificates, /usr/bin/pkexec
+Requires(post): coreutils
 Requires: (${icu% or })
 Requires: libssl.so.3()(64bit), libfontconfig.so.1()(64bit), libX11.so.6()(64bit), libICE.so.6()(64bit), libSM.so.6()(64bit)
 Requires: libXcursor.so.1()(64bit), libXext.so.6()(64bit), libXfixes.so.3()(64bit), libXi.so.6()(64bit), libXrandr.so.2()(64bit)
@@ -138,10 +140,13 @@ KillerSetup shows the Killer Tools that have a Linux version, which of them are
 installed and which have an update, and installs the ones you pick.
 
 This package also sets up the Killer Tools package repository, so your system
-updates the apps and KillerSetup itself.
+updates the apps and KillerSetup itself. Removing KillerSetup removes nothing
+else: the apps and the repository stay.
 
 %install
 cp -a "$work/rpmroot/." %{buildroot}/
+
+%post -f $here/set-up-repository
 
 %files
 %defattr(-,root,root,-)
@@ -151,8 +156,6 @@ cp -a "$work/rpmroot/." %{buildroot}/
 /usr/share/icons/hicolor/*/apps/killersetup.png
 /usr/share/killersetup
 /usr/share/polkit-1/actions/net.killertools.killersetup.policy
-%config(noreplace) /etc/yum.repos.d/killertools.repo
-%config(noreplace) /etc/zypp/repos.d/killertools.repo
 %doc /usr/share/doc/killersetup
 EOF
 # The build computer's name is nobody's business.
