@@ -44,16 +44,15 @@ public partial class MainWindow
         RunText.Text = done ? Outcome(run) : Announcement(run);
         foreach (RunRow row in RunList.ItemsSource!) row.Say();
         // An app goes in the box when it is installed.
-        var installed = run.Steps.Where(step => step.State == StepState.Done).Select(step => step.Job?.App);
-        Box.Show([.. _flow.Chosen.Where(app => installed.Contains(app.App))], canTick: false, facts: false);
+        Box.Show([.. run.Installed.Select(app => _flow.Apps.First(choice => choice.App == app))], canTick: false, facts: false);
     }
 
-    /// <summary>Before Windows asks: what it will ask for.</summary>
+    /// <summary>Before Windows asks: what it will ask for. Where it never asks: why the apps are for everyone.</summary>
     private static string Announcement(InstallRun run)
     {
         if (run.Steps.All(step => step.Job is { Everyone: false })) return LocaleManager.Loc("Str_Working_Text");
         string shared = string.Join(", ", run.Steps.Where(step => step.Job is not { Everyone: false }).Select(step => step.Name));
-        return LocaleManager.Loc("Str_Working_Text") + " " + string.Format(LocaleManager.Loc("Str_Working_Permission"), shared);
+        return LocaleManager.Loc("Str_Working_Text") + " " + string.Format(LocaleManager.Loc(NeverAsks() ? "Str_Working_NeverAsks" : "Str_Working_Permission"), shared);
     }
 
     private static string Outcome(InstallRun run)

@@ -18,8 +18,9 @@ public partial class MainWindow : Window
     internal static Func<string, bool, string?> Installed { get; set; } = HostComputer.Installed;
     internal static Func<IReadOnlyList<string>> DotNetVersions { get; set; } = HostComputer.DotNetVersions;
     internal static Func<bool> CanElevate { get; set; } = HostComputer.CanElevate;
+    internal static Func<bool> NeverAsks { get; set; } = HostComputer.NeverAsks;
 
-    private static Computer ThisComputer() => new(DotNet.Has10(DotNetVersions()), CanElevate());
+    private static Computer ThisComputer() => new(DotNet.Has10(DotNetVersions()), CanElevate(), NeverAsks());
 
     /// <summary>The apps KillerSetup was started for, ticked when the window opens.</summary>
     internal static IReadOnlyList<KillerApp> Wanted { get; set; } = [];
@@ -60,6 +61,7 @@ public partial class MainWindow : Window
             _closing.Cancel();
         };
         Box.Net10Missing = !DotNet.Has10(DotNetVersions());
+        Box.NeverAsks = NeverAsks();
         InitRoomForAllApps();
         ShowPage();
         if (_flow.Page == SetupPage.ChooseApps) Loaded += (_, _) => CheckVersions();

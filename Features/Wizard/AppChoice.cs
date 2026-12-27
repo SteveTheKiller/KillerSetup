@@ -51,8 +51,8 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     /// <summary>It takes administrator rights that this account can't give.</summary>
     private bool NeedsAdmin => !_computer.CanElevate && (ForEveryone || App.NeedsNet10 && !_computer.HasNet10);
 
-    /// <summary>What a run installs is for every account: an update of such a copy, or a package.</summary>
-    public bool ForEveryone => Copies.Any(copy => copy.AllUsers) || Copies.Count == 0 && App.IsPackage;
+    /// <summary>What a run installs is for every account: an update of such a copy, a package, or a new app where Windows never asks.</summary>
+    public bool ForEveryone => Copies.Any(copy => copy.AllUsers) || Copies.Count == 0 && (App.IsPackage || _computer.AlwaysAdministrator);
 
     /// <summary>There is something to do: a known release that is not here yet.</summary>
     public bool CanChoose => State is AppState.New or AppState.Update;

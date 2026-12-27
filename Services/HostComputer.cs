@@ -12,6 +12,7 @@ internal static class HostComputer
     internal static string? Installed(string app, bool everyone) => UninstallEntries.DisplayVersion(app, everyone);
     internal static IReadOnlyList<string> DotNetVersions() => InstalledDotNet.DesktopVersions();
     internal static bool CanElevate() => AccountRights.IsAdministratorAccount();
+    internal static bool NeverAsks() => AccountRights.IsAlwaysAdministrator();
     internal static IInstallWork Work() => new InstallWork();
 
     /// <summary>The program's own file, for its checksum on the About card.</summary>

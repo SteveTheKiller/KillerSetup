@@ -34,6 +34,19 @@ public class InstallPlanTests
         Assert.True(plan.NeedsPermission);
     }
 
+    /// <summary>UAC is off there, or it is the built-in Administrator. An installer then always installs for everyone.</summary>
+    [Fact]
+    public async Task Where_Windows_never_asks_a_new_app_is_for_everyone_and_an_update_still_keeps_its_kind()
+    {
+        var always = Usual with { AlwaysAdministrator = true };
+        AppChoice[] apps = [await App("New", always), await App("Mine", always, me: "2.0.0"), await App("Ours", always, everyone: "2.0.0")];
+
+        var plan = InstallPlan.For(apps, always);
+
+        Assert.Equal([("New", true, true), ("Ours", true, false), ("Mine", false, false)], plan.Apps.Select(job => (job.App.Name, job.Everyone, job.IsNew)));
+        Assert.DoesNotContain(BoxFacts.For(apps, net10Missing: true, neverAsks: true), fact => fact.Key == "Permission");
+    }
+
     [Fact]
     public async Task Only_work_for_this_account_asks_for_no_permission()
     {

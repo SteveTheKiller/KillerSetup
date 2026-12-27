@@ -46,6 +46,9 @@ public sealed class PackingBox : Panel
     /// <summary>Whether .NET 10 has to be fetched on this computer. Set before the first measure.</summary>
     internal bool Net10Missing { get; set; }
 
+    /// <summary>Windows asks for no permission here.</summary>
+    internal bool NeverAsks { get; set; }
+
     /// <summary>Makes the same pile every time, for tests. Set before the box is made.</summary>
     internal static int? SeedForTests { get; set; }
 
@@ -106,7 +109,7 @@ public sealed class PackingBox : Panel
             _nextDrop = start + NextDropMs;
             DropIn(packed, start - now);
         }
-        Say(facts ? BoxFacts.For(chosen, Net10Missing, canTick) : []);
+        Say(facts ? BoxFacts.For(chosen, Net10Missing, canTick, NeverAsks) : []);
     }
 
     private void Place(Packed packed)

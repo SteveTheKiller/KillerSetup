@@ -51,6 +51,26 @@ public class ElevatedJobTests
     }
 
     [Fact]
+    public void A_new_app_is_refused_unless_the_one_who_asks_is_always_an_administrator()
+    {
+        var pdf = Notes with { What = "KillerPDF" };
+
+        Assert.Null(pdf.Rule(Installed));
+        Assert.NotNull(pdf.Rule(Installed, newApps: true));
+        // Even then there is no second copy beside the account's own, no older version, and no other program.
+        Assert.Null((Notes with { What = "KillerScan" }).Rule(Installed, newApps: true));
+        Assert.Null((Notes with { Version = new Version(1, 9, 0) }).Rule(Installed, newApps: true));
+        Assert.Null((Notes with { What = "notepad" }).Rule(Installed, newApps: true));
+
+        foreach (bool always in new[] { false, true })
+        {
+            var answers = new StringWriter();
+            ElevatedJob.Serve(new StringReader(pdf.ToLine() + "\n"), answers, Installed, (_, _) => 0, always);
+            Assert.Equal(always ? "0" : "1625", answers.ToString().Trim());
+        }
+    }
+
+    [Fact]
     public void The_rule_is_the_one_for_that_very_file()
     {
         const string us = "CN=Open Source Developer Stephen Riley, C=US";

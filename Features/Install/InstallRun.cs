@@ -86,6 +86,16 @@ public sealed class InstallRun
 
     public IReadOnlyList<RunStep> Steps { get; }
 
+    /// <summary>The apps that are done, in the order they finished.</summary>
+    public IReadOnlyList<KillerApp> Installed => _installed;
+    private readonly List<KillerApp> _installed = [];
+
+    private void Finish(RunStep step)
+    {
+        if (step.Job is { } job) _installed.Add(job.App);
+        step.Is(StepState.Done);
+    }
+
     /// <summary>.NET 10 is installed, and Windows wants a restart to finish it.</summary>
     public bool NeedsRestart { get; private set; }
 
@@ -155,16 +165,16 @@ public sealed class InstallRun
                 await WaitUntilClosedAsync(step);
                 // Something else may have installed or removed a copy since the choice was made.
                 var copies = InstalledCopies.Find(job.App.Name, _work.DisplayVersion);
-                if (copies.Count > 1 || copies.Any(copy => copy.AllUsers != job.Everyone) || job.Everyone && copies.Count == 0)
+                if (copies.Count > 1 || copies.Any(copy => copy.AllUsers != job.Everyone) || job.Everyone && copies.Count == 0 && !job.IsNew)
                     throw new InstallException(Problem.Failed);
-                if (copies.Any(copy => copy.Version >= job.Version)) { step.Is(StepState.Done); return; }
+                if (copies.Any(copy => copy.Version >= job.Version)) { Finish(step); return; }
             }
             _stop.Token.ThrowIfCancellationRequested();
             step.Is(StepState.Installing);
             int code = permission is not null ? await permission.InstallAsync(step.Job, step.File!) : await _work.InstallAsync(step.Job!, step.File!);
             if (IsThere(step)) NeedsRestart |= step.Job is null && code is 1641 or 3010;
             else throw new InstallException(Reason(code));
-            step.Is(StepState.Done);
+            Finish(step);
         }
         catch (Exception error) { step.Is(StepState.Failed, Why(error)); }
     }

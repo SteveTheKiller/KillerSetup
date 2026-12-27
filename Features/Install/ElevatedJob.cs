@@ -7,6 +7,7 @@ namespace KillerSetup.Features.Install;
 
 /// <summary>
 /// One thing for the copy with administrator rights to do: update an app that is there for everyone, or install .NET 10.
+/// A new app is accepted only where Windows never asks, so nobody gets more from it than they already have.
 /// That copy believes nothing in it. It looks up the installed version itself, and it checks the file's hash, signature,
 /// name and version on a copy of its own before it starts it. There is no way to name a program or its arguments.
 /// </summary>
@@ -30,20 +31,22 @@ public sealed record ElevatedJob(string What, Version Version, string Sha256, st
 
     /// <summary>What the file has to be, or null when this may not be done at all.</summary>
     /// <param name="installed">The version Windows lists for an app, for everyone or for this account.</param>
-    internal Func<PackageFile, bool>? Rule(Func<string, bool, string?> installed)
+    /// <param name="newApps">An app that isn't there may be installed too. Only for a caller that has administrator rights anyway.</param>
+    internal Func<PackageFile, bool>? Rule(Func<string, bool, string?> installed, bool newApps = false)
     {
         if (What == Net10) return Version is { Major: 10, Minor: 0 } ? file => PackageRules.IsNet10(file, Version) : null;
-        return KillerApps.All.FirstOrDefault(app => app.Name == What) is { } app
-            && InstalledCopies.Find(app.Name, installed).Any(copy => copy.AllUsers && copy.Version < Version)
+        if (KillerApps.All.FirstOrDefault(app => app.Name == What) is not { } app) return null;
+        var copies = InstalledCopies.Find(app.Name, installed);
+        return copies.Any(copy => copy.AllUsers && copy.Version < Version) || newApps && copies.Count == 0
             ? file => PackageRules.IsRelease(file, app, Version) : null;
     }
 
     /// <summary>Answers each line with an exit code until the other side is gone.</summary>
-    internal static void Serve(TextReader jobs, TextWriter answers, Func<string, bool, string?> installed, Func<ElevatedJob, Func<PackageFile, bool>, int> install)
+    internal static void Serve(TextReader jobs, TextWriter answers, Func<string, bool, string?> installed, Func<ElevatedJob, Func<PackageFile, bool>, int> install, bool newApps = false)
     {
         while (jobs.ReadLine() is { } line)
         {
-            int code = Parse(line) is { } job && job.Rule(installed) is { } rule ? install(job, rule) : InstallerExitCodes.SecurityRejected;
+            int code = Parse(line) is { } job && job.Rule(installed, newApps) is { } rule ? install(job, rule) : InstallerExitCodes.SecurityRejected;
             answers.WriteLine(code.ToString(CultureInfo.InvariantCulture));
             answers.Flush();
         }

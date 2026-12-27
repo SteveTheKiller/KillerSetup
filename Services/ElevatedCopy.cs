@@ -31,7 +31,10 @@ internal static class ElevatedCopy
             // The other side learns who this is and can't act as it.
             using var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut, PipeOptions.None, TokenImpersonationLevel.Identification);
             pipe.Connect(30_000);
-            ElevatedJob.Serve(new StreamReader(pipe), new StreamWriter(pipe), UninstallEntries.DisplayVersion, Install);
+            // The window's own rights decide, not this copy's: with the built-in Administrator's password typed in, this one
+            // would look the same for an account that has none.
+            bool newApps = GetNamedPipeServerProcessId(pipe.SafePipeHandle.DangerousGetHandle(), out uint window) && AccountRights.IsAlwaysAdministrator((int)window);
+            ElevatedJob.Serve(new StreamReader(pipe), new StreamWriter(pipe), UninstallEntries.DisplayVersion, Install, newApps);
             return InstallerExitCodes.Success;
         }
         catch (Exception error) when (error is IOException or TimeoutException or UnauthorizedAccessException) { return InstallerExitCodes.FromException(error); }
@@ -95,6 +98,11 @@ internal static class ElevatedCopy
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetDefaultDllDirectories(uint flags);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetNamedPipeServerProcessId(IntPtr pipe, out uint process);
 }
 
 /// <summary>Runs a checked installer without a window and waits for it. It is never stopped halfway.</summary>

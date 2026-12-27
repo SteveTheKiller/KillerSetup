@@ -265,6 +265,35 @@ public class InstallRunTests
         Assert.Equal(["One Done", "Two Failed Stopped"], Ends(run));
     }
 
+    /// <summary>The box fills in this order, and only with these.</summary>
+    [Fact]
+    public async Task The_run_names_what_it_installed_in_the_order_it_finished()
+    {
+        var computer = new FakeComputer { HasNet10 = false, ExitCodes = { ["Bad"] = 1 } };
+        var run = new InstallRun(new InstallPlan(true, [Job("First"), Job("Bad"), Job("Ours", everyone: true), Job("Last")]), computer);
+        computer.Versions[("Ours", true)] = "2.0.0";
+        var along = new List<string>();
+        computer.Meanwhile = what => { if (what.StartsWith("install ") || what.StartsWith("elevated ")) along.Add(string.Join(" ", run.Installed.Select(app => app.Name))); };
+
+        await run.RunAsync();
+
+        Assert.Equal(["Ours", "First", "Last"], run.Installed.Select(app => app.Name));
+        Assert.Equal(["", "", "Ours", "Ours First", "Ours First"], along);
+    }
+
+    [Fact]
+    public async Task A_new_app_for_everyone_goes_through_the_question_and_a_removed_one_does_not_come_back()
+    {
+        var computer = new FakeComputer();
+        var run = new InstallRun(new InstallPlan(false, [Job("New", everyone: true) with { IsNew = true }, Job("Gone", everyone: true)]), computer);
+
+        await run.RunAsync();
+
+        Assert.Equal(["New Done", "Gone Failed Failed"], Ends(run));
+        Assert.Equal("2.0.1", computer.DisplayVersion("New", everyone: true));
+        Assert.DoesNotContain("elevated Gone", computer.Did);
+    }
+
     [Fact]
     public async Task What_changed_since_the_choice_is_seen()
     {

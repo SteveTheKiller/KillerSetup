@@ -19,6 +19,7 @@ internal static class HostComputer
 
     /// <summary>The system's own dialog takes an administrator's password from any account.</summary>
     internal static bool CanElevate() => true;
+    internal static bool NeverAsks() => false;
     internal static IInstallWork Work() => new PackageWork();
 
     /// <summary>The program's own file, for its checksum on the About card. An AppImage runs from a folder that is gone
