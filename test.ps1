@@ -9,7 +9,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # These files never need the tests again. Anything a test reads must stay out of this list.
-$docs = '^(README|CONTRIBUTING)\.md$'
+$docs = '^(README|CONTRIBUTING|CHANGELOG)\.md$'
 . (Join-Path $PSScriptRoot 'build\docs-only-tests.ps1')
 $pass = Start-TestPass $PSScriptRoot $docs -Full:$PSBoundParameters.ContainsKey('ResultsDirectory')
 if ($pass.Kept) { exit 0 }
