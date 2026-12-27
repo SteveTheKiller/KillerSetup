@@ -2,11 +2,13 @@
 
 ## [0.1.0] - Unreleased
 
-The wizard's window and its four steps, with a sample list of apps.
+The wizard's window and its four steps, with a list that shows which Killer Tools you have and which have an update.
 
 ### Added
 
 - Four steps: Welcome, Choose apps, Working and Done, with Back, Next and Cancel. Choosing needs at least one app, and the ticks stay when you go back.
+- Choose apps shows the installed version of each app beside its latest release on GitHub. Apps with an update are ticked for you, and apps that are current can't be ticked.
+- A message and a Try again button when GitHub can't be reached or doesn't answer.
 - The fourteen Killer themes with their accents. It opens in Light with Green.
 - A language menu, the keyboard shortcut card on F1, and an About card with the version and the program's SHA-256.
 - Alt+Right and Alt+Left move between the steps.

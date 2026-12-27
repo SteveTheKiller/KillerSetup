@@ -1,0 +1,27 @@
+{
+  "url": "https://api.github.com/repos/SteveTheKiller/KillerPDF/releases/latest",
+  "html_url": "https://github.com/SteveTheKiller/KillerPDF/releases/tag/v2.0.1",
+  "tag_name": "v2.0.1",
+  "target_commitish": "main",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-22T04:35:58Z",
+  "assets": [
+    {
+      "name": "KillerPDF-Portable.exe",
+      "size": 108003328,
+      "browser_download_url": "https://github.com/SteveTheKiller/KillerPDF/releases/download/v2.0.1/KillerPDF-Portable.exe"
+    },
+    {
+      "name": "KillerPDF.exe",
+      "size": 45647872,
+      "browser_download_url": "https://github.com/SteveTheKiller/KillerPDF/releases/download/v2.0.1/KillerPDF.exe"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 843,
+      "browser_download_url": "https://github.com/SteveTheKiller/KillerPDF/releases/download/v2.0.1/SHA256SUMS.txt"
+    }
+  ],
+  "body": "The notes can quote \"tag_name\": \"v9.9.9\" without changing the answer."
+}

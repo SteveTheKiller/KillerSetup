@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using KillerSetup.Features.Catalog;
 using KillerSetup.Features.Wizard;
 using KillerSetup.Services;
 
@@ -8,7 +9,13 @@ namespace KillerSetup.Shell;
 /// <summary>The wizard's window. Which page shows and which buttons work is SetupFlow's answer, never this file's.</summary>
 public partial class MainWindow : Window
 {
-    private readonly SetupFlow _flow = new(SampleApps.Create());
+    /// <summary>Stands in for GitHub in tests. Null is the network.</summary>
+    internal static System.Net.Http.HttpMessageHandler? GitHub { get; set; }
+
+    private readonly SetupFlow _flow = new([.. KillerApps.All.Select(app => new AppChoice(app))]);
+    private readonly GitHubReleases _releases = new(GitHub);
+    private readonly CancellationTokenSource _closing = new();
+    private bool _checking;
     private Controls.LanguageMenu _languageMenu = null!;
 
     public MainWindow()
@@ -30,8 +37,29 @@ public partial class MainWindow : Window
 
         AppList.ItemsSource = _flow.Apps;
         foreach (var app in _flow.Apps) app.PropertyChanged += (_, _) => ShowPage();
+        Closed += (_, _) => _closing.Cancel();
         ShowPage();
     }
+
+    /// <summary>Looks up what is installed and what is newest. It starts on the Choose apps page and never before it,
+    /// so opening the program alone asks GitHub nothing.</summary>
+    private async void CheckVersions()
+    {
+        if (_checking || _flow.Apps.All(app => app.Latest is not null)) return;
+        _checking = true;
+        CheckNote.Visibility = Visibility.Collapsed;
+        try
+        {
+            var failure = await AppCheck.RunAsync(_flow.Apps, UninstallEntries.DisplayVersion, _releases, _closing.Token);
+            if (failure is null) return;
+            CheckNoteText.SetResourceReference(System.Windows.Controls.TextBlock.TextProperty, "Str_Check_" + failure);
+            CheckNote.Visibility = Visibility.Visible;
+        }
+        catch (OperationCanceledException) { }   // the window closed
+        finally { _checking = false; }
+    }
+
+    private void TryAgain_Click(object sender, RoutedEventArgs e) => CheckVersions();
 
     private void ShowPage()
     {
@@ -61,6 +89,7 @@ public partial class MainWindow : Window
         // Nothing is installed yet, so there is no work to wait for.
         if (_flow.Page == SetupPage.Working) _flow.WorkFinished();
         ShowPage();
+        if (_flow.Page == SetupPage.ChooseApps) CheckVersions();
     }
 
     private void Back_Click(object sender, RoutedEventArgs e)

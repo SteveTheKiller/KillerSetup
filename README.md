@@ -2,12 +2,11 @@
 
 One installer for every [Killer Tools](https://killertools.net) app on Windows and Linux.
 
-> **KillerSetup is in development, and there is no release yet.** This version is the wizard's window for Windows with a sample list. It doesn't download, install, update or change anything.
+> **KillerSetup is in development, and there is no release yet.** This version runs on Windows and shows the installed and the latest version of each app, which it reads from GitHub. It doesn't download, install, update or change anything.
 
 What it is being built to do:
 
-- Show the latest version of each app.
-- Install the ones you pick.
+- Install the apps you pick, each with its own installer. Portable copies are left alone.
 - Update the ones you already have.
 - Set up the package repository for you on Linux.
 

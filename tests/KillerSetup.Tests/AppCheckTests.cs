@@ -1,0 +1,114 @@
+using System.Net;
+using KillerSetup.Features.Catalog;
+using KillerSetup.Features.Wizard;
+using Xunit;
+
+namespace KillerSetup.Tests;
+
+/// <summary>From what Windows lists and what GitHub says to the rows on the Choose apps page.</summary>
+public class AppCheckTests
+{
+    private static AppChoice Row(string name = "KillerPDF") => new(new KillerApp(name, name + ".exe", "text"));
+
+    private static HttpResponseMessage Release(string tag, string app = "KillerPDF") => new(HttpStatusCode.OK)
+    {
+        Content = new StringContent($$"""{"tag_name":"{{tag}}","draft":false,"prerelease":false,"assets":[{"name":"{{app}}.exe"}]}"""),
+    };
+
+    private static Func<string, bool, string?> Windows(string? allUsers = null, string? justMe = null) =>
+        (_, machine) => machine ? allUsers : justMe;
+
+    private static Task<CheckFailure?> Check(AppChoice row, Func<string, bool, string?> windows, Func<HttpRequestMessage, HttpResponseMessage> gitHub) =>
+        AppCheck.RunAsync([row], windows, new GitHubReleases(new FakeGitHub(gitHub)));
+
+    [Fact]
+    public async Task An_older_installed_app_is_ticked_and_shows_both_versions()
+    {
+        var row = Row();
+
+        Assert.Null(await Check(row, Windows(allUsers: "1.9.0"), _ => Release("v1.10.0")));
+
+        Assert.Equal("1.9.0", row.InstalledText);
+        Assert.Equal("1.10.0", row.LatestText);
+        Assert.True(row.CanChoose);
+        Assert.True(row.IsChosen);
+    }
+
+    [Fact]
+    public async Task An_app_that_is_not_there_can_be_ticked_but_is_not_ticked_for_you()
+    {
+        var row = Row();
+
+        await Check(row, Windows(), _ => Release("v2.0.1"));
+
+        Assert.Equal("Str_Choose_NotInstalled", row.InstalledKey);
+        Assert.True(row.CanChoose);
+        Assert.False(row.IsChosen);
+    }
+
+    [Theory]
+    [InlineData("2.0.1")]
+    [InlineData("2.0.1.0")]
+    [InlineData("2.1.0")]
+    public async Task An_app_that_is_current_or_newer_has_nothing_to_tick(string installed)
+    {
+        var row = Row();
+
+        await Check(row, Windows(justMe: installed), _ => Release("v2.0.1"));
+
+        Assert.False(row.CanChoose);
+        Assert.False(row.IsChosen);
+    }
+
+    [Fact]
+    public async Task With_two_copies_the_older_one_decides()
+    {
+        var row = Row();
+
+        await Check(row, Windows(allUsers: "2.0.1", justMe: "1.8.0"), _ => Release("v2.0.1"));
+
+        Assert.Equal("1.8.0", row.InstalledText);
+        Assert.True(row.IsChosen);
+        Assert.Equal([new InstalledCopy(new Version(2, 0, 1), true), new InstalledCopy(new Version(1, 8, 0), false)], row.Copies);
+    }
+
+    [Fact]
+    public async Task Offline_still_shows_what_is_installed_and_offers_nothing()
+    {
+        var row = Row();
+
+        var failure = await Check(row, Windows(allUsers: "1.9.0"), _ => throw new HttpRequestException(HttpRequestError.NameResolutionError));
+
+        Assert.Equal(CheckFailure.Offline, failure);
+        Assert.Equal("1.9.0", row.InstalledText);
+        Assert.Equal("Str_Choose_Unknown", row.LatestKey);
+        Assert.False(row.CanChoose);
+    }
+
+    [Fact]
+    public async Task Trying_again_asks_only_for_what_is_missing_and_keeps_your_ticks()
+    {
+        AppChoice pdf = Row(), notes = Row("KillerNotes");
+        bool down = true;
+        var gitHub = new FakeGitHub(asked => asked.RequestUri!.AbsolutePath.Contains("KillerPDF") ? Release("v2.0.1")
+            : down ? throw new HttpRequestException(HttpRequestError.ConnectionError) : Release("v2.0.1", "KillerNotes"));
+        var releases = new GitHubReleases(gitHub);
+
+        Assert.Equal(CheckFailure.Offline, await AppCheck.RunAsync([pdf, notes], Windows(allUsers: "1.0.0"), releases));
+        pdf.IsChosen = false;
+        down = false;
+        gitHub.Asked.Clear();
+
+        Assert.Null(await AppCheck.RunAsync([pdf, notes], Windows(allUsers: "1.0.0"), releases));
+        Assert.Single(gitHub.Asked);
+        Assert.False(pdf.IsChosen);
+        Assert.True(notes.IsChosen);
+    }
+
+    [Fact]
+    public void Every_app_has_its_own_name_and_an_installer_that_is_not_the_portable_one()
+    {
+        Assert.Equal(KillerApps.All.Count, KillerApps.All.Select(app => app.Name).Distinct().Count());
+        Assert.All(KillerApps.All, app => Assert.True(app.Installer == app.Name + ".exe" || app.Installer == app.Name + "-Setup.exe"));
+    }
+}

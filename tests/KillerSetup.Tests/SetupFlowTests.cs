@@ -5,7 +5,8 @@ namespace KillerSetup.Tests;
 
 public class SetupFlowTests
 {
-    private static SetupFlow Flow() => new([new AppChoice("KillerPDF", "pdf"), new AppChoice("KillerNotes", "notes")]);
+    private static SetupFlow Flow() => 
+        new([new AppChoice(new("KillerPDF", "KillerPDF.exe", "pdf")), new AppChoice(new("KillerNotes", "KillerNotes.exe", "notes"))]);
 
     [Fact]
     public void It_opens_on_the_welcome_page_with_nowhere_to_go_back_to()

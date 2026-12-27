@@ -6,7 +6,7 @@
         xmlns:kfc="clr-namespace:KillerFamily.Controls"
         xmlns:kui="clr-namespace:KillerSetup.Controls"
         Title="KillerSetup"
-        Height="560" Width="760"
+        Height="620" Width="760"
         MinHeight="520" MinWidth="680"
         Background="{DynamicResource BackgroundBrush}"
         WindowStartupLocation="CenterScreen"
@@ -55,6 +55,11 @@
             <Setter Property="LineHeight" Value="19"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="Margin" Value="0,10,0,0"/>
+        </Style>
+        <Style x:Key="VersionCell" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
     </Window.Resources>
 
@@ -169,20 +174,58 @@
                             <DockPanel x:Name="ChoosePage" Visibility="Collapsed">
                                 <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageHeading}" Text="{DynamicResource Str_Choose_Title}"/>
                                 <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageText}" Text="{DynamicResource Str_Choose_Text}"/>
+                                <DockPanel x:Name="CheckNote" DockPanel.Dock="Bottom" Margin="0,8,0,0" Visibility="Collapsed">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource SurfaceButton}" MinWidth="84" Height="30" Margin="12,0,0,0" VerticalAlignment="Center"
+                                            Content="{DynamicResource Str_Choose_TryAgain}" Click="TryAgain_Click"/>
+                                    <TextBlock x:Name="CheckNoteText" FontSize="12" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                               AutomationProperties.LiveSetting="Polite"/>
+                                </DockPanel>
                                 <ScrollViewer Margin="0,10,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"
                                               Style="{StaticResource ShadowScrollViewer}">
+                                    <!-- The column names scroll with the rows, so a scroll bar can't push the two out of line. -->
+                                    <StackPanel>
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="90"/>
+                                            <ColumnDefinition Width="90"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="1" Style="{StaticResource VersionCell}" Text="{DynamicResource Str_Choose_Installed}"/>
+                                        <TextBlock Grid.Column="2" Style="{StaticResource VersionCell}" Text="{DynamicResource Str_Choose_Latest}"/>
+                                    </Grid>
                                     <ItemsControl x:Name="AppList" Focusable="False">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <CheckBox IsChecked="{Binding IsChosen}" AutomationProperties.Name="{Binding Name}" Margin="0,0,0,6" Padding="0">
-                                                    <StackPanel>
-                                                        <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource UiFont}" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
-                                                        <kui:KeyedText Key="{Binding DescriptionKey}" FontFamily="{DynamicResource UiFont}" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}"/>
-                                                    </StackPanel>
-                                                </CheckBox>
+                                                <Grid Margin="0,0,0,6">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="90"/>
+                                                        <ColumnDefinition Width="90"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <!-- A row with nothing to install keeps its box, faded, so the names stay in line. -->
+                                                    <CheckBox x:Name="Tick" IsChecked="{Binding IsChosen}" IsEnabled="{Binding CanChoose}" AutomationProperties.Name="{Binding Name}" Padding="0">
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Name}" FontFamily="{DynamicResource UiFont}" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                                            <kui:KeyedText Key="{Binding DescriptionKey}" FontFamily="{DynamicResource UiFont}" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}"/>
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                    <TextBlock Grid.Column="1" Style="{StaticResource VersionCell}" Text="{Binding InstalledText}"/>
+                                                    <kui:KeyedText Grid.Column="1" Style="{StaticResource VersionCell}" Key="{Binding InstalledKey}"/>
+                                                    <TextBlock x:Name="LatestCell" Grid.Column="2" Style="{StaticResource VersionCell}" Text="{Binding LatestText}"/>
+                                                    <kui:KeyedText Grid.Column="2" Style="{StaticResource VersionCell}" Key="{Binding LatestKey}"/>
+                                                </Grid>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding CanChoose}" Value="False">
+                                                        <Setter TargetName="Tick" Property="Opacity" Value="0.75"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding CanChoose}" Value="True">
+                                                        <Setter TargetName="LatestCell" Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
+                                    </StackPanel>
                                 </ScrollViewer>
                             </DockPanel>
                             <StackPanel x:Name="WorkingPage" Visibility="Collapsed">

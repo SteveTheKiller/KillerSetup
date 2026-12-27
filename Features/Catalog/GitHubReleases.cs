@@ -1,0 +1,85 @@
+using System.Net;
+using System.Net.Http;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace KillerSetup.Features.Catalog;
+
+public enum CheckFailure { Offline, Refused, Unreadable }
+
+/// <summary>What GitHub said about an app: its latest version and that release's tag, or why there is none.</summary>
+public sealed record ReleaseAnswer(Version? Version, string? Tag, CheckFailure? Failure);
+
+/// <summary>Reads each app's latest release from GitHub, the way the apps' own update check does. It only reads.</summary>
+public sealed partial class GitHubReleases
+{
+    private const string Owner = "SteveTheKiller";
+    private readonly HttpClient _http;
+
+    /// <param name="handler">Stands in for the network in tests.</param>
+    public GitHubReleases(HttpMessageHandler? handler = null)
+    {
+        // A redirect is the second door's answer, so it is read and not followed.
+        _http = new HttpClient(handler ?? new HttpClientHandler { AllowAutoRedirect = false })
+        {
+            Timeout = TimeSpan.FromSeconds(10),
+            MaxResponseContentBufferSize = 1024 * 1024,
+        };
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("KillerSetup");
+    }
+
+    public async Task<ReleaseAnswer> LatestAsync(KillerApp app, CancellationToken cancel = default)
+    {
+        try
+        {
+            using var answer = await _http.GetAsync($"https://api.github.com/repos/{Owner}/{app.Name}/releases/latest", cancel).ConfigureAwait(false);
+            if (answer.IsSuccessStatusCode)
+                return Read(await answer.Content.ReadAsStringAsync(cancel).ConfigureAwait(false), app.Installer);
+
+            // GitHub answers 60 of these an hour for a whole network. The release page has no such limit, and the
+            // address it leads to names the latest release.
+            string releases = $"https://github.com/{Owner}/{app.Name}/releases/";
+            using var page = await _http.GetAsync(releases + "latest", HttpCompletionOption.ResponseHeadersRead, cancel).ConfigureAwait(false);
+            string leads = page.Headers.Location?.OriginalString ?? "", release = releases + "tag/";
+            if (leads.StartsWith(release, StringComparison.OrdinalIgnoreCase)) return Named(leads[release.Length..]);
+            return Failed(answer.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests
+                ? CheckFailure.Refused : CheckFailure.Unreadable);
+        }
+        catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { return Failed(CheckFailure.Offline); }
+        catch (HttpRequestException error)
+        {
+            return Failed(error.HttpRequestError is HttpRequestError.NameResolutionError or HttpRequestError.ConnectionError
+                or HttpRequestError.SecureConnectionError or HttpRequestError.ProxyTunnelError or HttpRequestError.ResponseEnded
+                ? CheckFailure.Offline : CheckFailure.Unreadable);
+        }
+        catch (JsonException) { return Failed(CheckFailure.Unreadable); }
+    }
+
+    private static ReleaseAnswer Read(string json, string installer)
+    {
+        using var document = JsonDocument.Parse(json);
+        var release = document.RootElement;
+        if (release.ValueKind != JsonValueKind.Object || Is(release, "draft") || Is(release, "prerelease")
+            || Text(release, "tag_name") is not { } tag
+            || !release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array
+            || !assets.EnumerateArray().Any(asset => Text(asset, "name") == installer))
+            return Failed(CheckFailure.Unreadable);
+        return Named(tag);
+    }
+
+    private static bool Is(JsonElement release, string name) =>
+        release.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.True;
+
+    private static string? Text(JsonElement owner, string name) =>
+        owner.ValueKind == JsonValueKind.Object && owner.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString() : null;
+
+    private static ReleaseAnswer Named(string tag) =>
+        ReleaseTag().IsMatch(tag) && Version.TryParse(tag.TrimStart('v'), out var version)
+            ? new(version, tag, null) : Failed(CheckFailure.Unreadable);
+
+    private static ReleaseAnswer Failed(CheckFailure why) => new(null, null, why);
+
+    [GeneratedRegex(@"^v?[0-9]+\.[0-9]+\.[0-9]+\z")]
+    private static partial Regex ReleaseTag();
+}

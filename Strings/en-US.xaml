@@ -16,9 +16,18 @@
     <sys:String x:Key="Str_Welcome_Title">Welcome</sys:String>
     <sys:String x:Key="Str_Welcome_Text">KillerSetup is one place to pick the Killer Tools you want on this computer.</sys:String>
     <!-- PLACEHOLDER texts from here to Str_Done_Text: they say what the frame can't do yet. -->
-    <sys:String x:Key="Str_Frame_Note">This is an early test version. It shows the steps, but it doesn't download, install or change anything.</sys:String>
+    <sys:String x:Key="Str_Frame_Note">This is an early test version. It looks up the latest version of each app on GitHub, but it doesn't download, install or change anything.</sys:String>
     <sys:String x:Key="Str_Choose_Title">Choose apps</sys:String>
-    <sys:String x:Key="Str_Choose_Text">Tick the apps you want. This is a sample list, and nothing gets installed.</sys:String>
+    <sys:String x:Key="Str_Choose_Text">Tick the apps you want. The ones with an update are ticked for you. This test version doesn't install them yet.</sys:String>
+    <sys:String x:Key="Str_Choose_Installed">Installed</sys:String>
+    <sys:String x:Key="Str_Choose_Latest">Latest</sys:String>
+    <sys:String x:Key="Str_Choose_NotInstalled">Not installed</sys:String>
+    <sys:String x:Key="Str_Choose_Checking">Checking...</sys:String>
+    <sys:String x:Key="Str_Choose_Unknown">Unknown</sys:String>
+    <sys:String x:Key="Str_Choose_TryAgain">Try again</sys:String>
+    <sys:String x:Key="Str_Check_Offline">KillerSetup can't reach GitHub, so it doesn't know the latest versions. Check your internet connection.</sys:String>
+    <sys:String x:Key="Str_Check_Refused">GitHub isn't answering any more checks from your network right now. Try again in an hour.</sys:String>
+    <sys:String x:Key="Str_Check_Unreadable">KillerSetup couldn't read the latest version of some apps.</sys:String>
     <sys:String x:Key="Str_Working_Title">Working</sys:String>
     <sys:String x:Key="Str_Working_Text">The progress of each app will show here. This test version has nothing to do, so go on to the next page.</sys:String>
     <sys:String x:Key="Str_Done_Title">Done</sys:String>

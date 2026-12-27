@@ -9,9 +9,11 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
 
-  <!-- The wizard's page flow has no window in it, so it is tested on its own, on any system. -->
+  <!-- The page flow and the version check have no window in them, so they are tested on their own, on any system. -->
   <ItemGroup>
     <Compile Include="..\..\Features\Wizard\*.cs" Link="Wizard\%(Filename)%(Extension)" />
+    <Compile Include="..\..\Features\Catalog\*.cs" Link="Catalog\%(Filename)%(Extension)" />
+    <None Include="Recorded\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- The same test packages and versions as KillerVibes.Engine.Tests. -->

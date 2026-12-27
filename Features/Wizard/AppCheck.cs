@@ -1,0 +1,27 @@
+using KillerSetup.Features.Catalog;
+
+namespace KillerSetup.Features.Wizard;
+
+/// <summary>Fills the rows: what is installed first, because that needs no network, then the latest releases.</summary>
+public static class AppCheck
+{
+    /// <summary>Returns why some rows have no latest version, or null when every row has one. A second run asks only
+    /// for the rows that are still missing it.</summary>
+    public static async Task<CheckFailure?> RunAsync(IReadOnlyList<AppChoice> rows, Func<string, bool, string?> displayVersion,
+        GitHubReleases releases, CancellationToken cancel = default)
+    {
+        var missing = rows.Where(row => row.Latest is null).ToList();
+        foreach (var row in missing) row.Found(InstalledCopies.Find(row.Name, displayVersion));
+
+        CheckFailure? failure = null;
+        async Task Ask(AppChoice row)
+        {
+            // Back on the caller's thread for the row, because the window is bound to it.
+            var answer = await releases.LatestAsync(row.App, cancel);
+            row.Answered(answer);
+            failure ??= answer.Failure;
+        }
+        await Task.WhenAll(missing.Select(Ask));
+        return failure;
+    }
+}
