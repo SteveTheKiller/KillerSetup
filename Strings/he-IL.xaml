@@ -21,6 +21,8 @@
 
     <sys:String x:Key="Str_Welcome_Title">ברוכים הבאים</sys:String>
     <sys:String x:Key="Str_Welcome_Text">KillerSetup מתקין את ה-Killer Tools לבחירתך ומעדכן את אלה שכבר יש לך.</sys:String>
+    <sys:String x:Key="Str_Welcome_Found">במחשב הזה</sys:String>
+    <sys:String x:Key="Str_Welcome_None">עדיין לא מותקנת אף אפליקציית Killer.</sys:String>
     <sys:String x:Key="Str_Welcome_Note">האפליקציות מגיעות מהגרסאות שפורסמו ב-GitHub. לפני ההפעלה נבדקים סכום הביקורת והחתימה של כל קובץ. בעותקים ניידים לא נוגעים.</sys:String>
     <sys:String x:Key="Str_Welcome_NoteLinux">האפליקציות מגיעות ממאגר החבילות של Killer Tools, או מ-GitHub במערכת בלי apt, dnf או zypper. החתימות שלהן נבדקות לפני שמותקן משהו.</sys:String>
     <sys:String x:Key="Str_Package_Text">במערכת זו Killer Tools הם חבילות, שהמערכת שלך שומרת מעודכנות. כדי להתקין אותן, KillerSetup צריך חבילה משלו. היא תחליף את ה-AppImage הזה.</sys:String>

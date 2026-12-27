@@ -21,6 +21,8 @@
 
     <sys:String x:Key="Str_Welcome_Title">환영합니다</sys:String>
     <sys:String x:Key="Str_Welcome_Text">KillerSetup은 선택한 Killer Tools를 설치하고 이미 설치된 앱을 업데이트합니다.</sys:String>
+    <sys:String x:Key="Str_Welcome_Found">이 컴퓨터</sys:String>
+    <sys:String x:Key="Str_Welcome_None">아직 설치된 Killer 앱이 없습니다.</sys:String>
     <sys:String x:Key="Str_Welcome_Note">앱은 GitHub의 릴리스에서 가져옵니다. 각 파일의 체크섬과 서명은 실행하기 전에 확인합니다. 포터블 버전은 그대로 둡니다.</sys:String>
     <sys:String x:Key="Str_Welcome_NoteLinux">앱은 Killer Tools 패키지 저장소에서 가져오며, apt, dnf, zypper가 없는 시스템에서는 GitHub에서 가져옵니다. 설치하기 전에 서명을 확인합니다.</sys:String>
     <sys:String x:Key="Str_Package_Text">이 시스템에서 Killer Tools는 시스템이 최신 상태로 유지하는 패키지입니다. KillerSetup이 이를 설치하려면 자체 패키지가 필요합니다. 이 패키지가 현재 AppImage를 대신합니다.</sys:String>

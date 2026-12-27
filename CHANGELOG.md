@@ -7,6 +7,7 @@ A setup wizard that installs the Killer Tools you pick and updates the ones you 
 ### Added
 
 - Choose apps shows every Killer app, whether you have it, and whether GitHub has an update. Apps with an update are ticked for you, and one press of Install does the rest.
+- The first page lists the Killer apps on your computer, with their versions and the updates that wait.
 - Every download's checksum, signature, publisher and version are checked before it runs. A file that fails is deleted.
 - An open app is never closed unasked. You close it yourself, let KillerSetup ask it to close, or skip it.
 - Windows asks for permission once, and only for .NET 10 and apps that are installed for everyone. A new app is installed for your account, or for everyone if you tick that. An update keeps the kind of copy you have.

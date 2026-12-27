@@ -21,6 +21,8 @@
 
     <sys:String x:Key="Str_Welcome_Title">خوش‌آمدید</sys:String>
     <sys:String x:Key="Str_Welcome_Text">KillerSetup ابزارهای Killer Tools را که انتخاب می‌کنید نصب و آن‌هایی را که دارید به‌روز می‌کند.</sys:String>
+    <sys:String x:Key="Str_Welcome_Found">روی این رایانه</sys:String>
+    <sys:String x:Key="Str_Welcome_None">هنوز هیچ برنامه Killer نصب نشده است.</sys:String>
     <sys:String x:Key="Str_Welcome_Note">برنامه‌ها از نسخه‌های منتشرشده در GitHub دریافت می‌شوند. پیش از اجرا، چک‌سام و امضای هر فایل بررسی می‌شود. به نسخه‌های قابل‌حمل دست زده نمی‌شود.</sys:String>
     <sys:String x:Key="Str_Welcome_NoteLinux">برنامه‌ها از مخزن بسته‌های Killer Tools دریافت می‌شوند، یا در سیستم‌های بدون apt، dnf یا zypper از GitHub. پیش از نصب هر چیزی، امضای آن‌ها بررسی می‌شود.</sys:String>
     <sys:String x:Key="Str_Package_Text">در این سیستم، Killer Tools به صورت بسته‌هایی هستند که سیستم شما به‌روز نگهشان می‌دارد. KillerSetup برای نصب آن‌ها به بسته خودش نیاز دارد. این بسته جای این AppImage را می‌گیرد.</sys:String>

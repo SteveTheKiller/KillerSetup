@@ -27,7 +27,7 @@ public sealed class RunRow : INotifyPropertyChanged
     public bool IsOpen => _step.State == StepState.AppOpen;
     public bool CanAsk => !_step.OnlyByHand;
     public bool IsDone => _step.State == StepState.Done;
-    public bool HasFailed => _step.State == StepState.Failed;
+    public bool HasFailed => _step is { State: StepState.Failed, Problem: not Problem.NotNeeded };
 
     // What the row's bar shows.
     private RunBar _bar;

@@ -21,6 +21,8 @@
 
     <sys:String x:Key="Str_Welcome_Title">স্বাগতম</sys:String>
     <sys:String x:Key="Str_Welcome_Text">KillerSetup আপনার বেছে নেওয়া Killer Tools ইনস্টল করে এবং আগে থেকে থাকাগুলো আপডেট করে।</sys:String>
+    <sys:String x:Key="Str_Welcome_Found">এই কম্পিউটারে</sys:String>
+    <sys:String x:Key="Str_Welcome_None">এখনও কোনো Killer অ্যাপ ইনস্টল করা নেই।</sys:String>
     <sys:String x:Key="Str_Welcome_Note">অ্যাপগুলো GitHub-এ প্রকাশিত রিলিজ থেকে আসে। চালানোর আগে প্রতিটি ফাইলের চেকসাম ও স্বাক্ষর যাচাই করা হয়। পোর্টেবল কপিতে হাত দেওয়া হয় না।</sys:String>
     <sys:String x:Key="Str_Welcome_NoteLinux">অ্যাপগুলো Killer Tools প্যাকেজ রিপোজিটরি থেকে আসে, আর apt, dnf বা zypper নেই এমন সিস্টেমে GitHub থেকে। কিছু ইনস্টল করার আগে সেগুলোর স্বাক্ষর যাচাই করা হয়।</sys:String>
     <sys:String x:Key="Str_Package_Text">এই সিস্টেমে Killer Tools প্যাকেজ হিসেবে থাকে, যা আপনার সিস্টেম হালনাগাদ রাখে। সেগুলো ইনস্টল করতে KillerSetup-এর নিজের প্যাকেজ লাগবে। এটি এই AppImage-এর জায়গা নেবে।</sys:String>

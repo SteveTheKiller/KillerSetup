@@ -21,6 +21,8 @@
 
     <sys:String x:Key="Str_Welcome_Title">مرحبًا</sys:String>
     <sys:String x:Key="Str_Welcome_Text">يثبّت KillerSetup ما تختاره من Killer Tools ويحدّث الموجود لديك منها.</sys:String>
+    <sys:String x:Key="Str_Welcome_Found">على هذا الكمبيوتر</sys:String>
+    <sys:String x:Key="Str_Welcome_None">لم يُثبَّت أي تطبيق Killer بعد.</sys:String>
     <sys:String x:Key="Str_Welcome_Note">تأتي التطبيقات من إصداراتها على GitHub. يجري التحقق من المجموع الاختباري والتوقيع لكل ملف قبل تشغيله. ولا تُمس النسخ المحمولة.</sys:String>
     <sys:String x:Key="Str_Welcome_NoteLinux">تأتي التطبيقات من مستودع حزم Killer Tools، أو من GitHub على الأنظمة التي لا تتوفر فيها apt أو dnf أو zypper. يجري التحقق من تواقيعها قبل تثبيت أي شيء.</sys:String>
     <sys:String x:Key="Str_Package_Text">في هذا النظام تأتي Killer Tools على شكل حزم يتولى نظامك تحديثها. يحتاج KillerSetup إلى حزمته الخاصة لتثبيتها، وهي تحل محل ملف AppImage هذا.</sys:String>

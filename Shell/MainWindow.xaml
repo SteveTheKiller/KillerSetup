@@ -95,7 +95,35 @@
                 <DataTrigger Binding="{Binding HasFailed}" Value="True">
                     <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
                     <Setter TargetName="Mark" Property="Text" Value="&#xE711;"/>
-                    <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource WarnBrush}"/>
+                    <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource DangerRed}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <!-- One line of what the Welcome page found: an app that is here, or .NET 10. Nothing to tick or press. -->
+        <DataTemplate x:Key="FoundRowTemplate">
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="42"/><ColumnDefinition Width="150"/><ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <kui:AppPicture App="{Binding App}" Width="30" Height="30" HorizontalAlignment="Left"/>
+                <kui:AppWordmark Grid.Column="1" App="{Binding App}" Size="15" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                <TextBlock x:Name="PlainName" Grid.Column="1" Text="{Binding Name}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextBrush}" Visibility="Collapsed"/>
+                <DockPanel Grid.Column="2" VerticalAlignment="Center">
+                    <TextBlock x:Name="Mark" FontFamily="Segoe MDL2 Assets" FontSize="11" Width="17" Margin="0,1,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+                    <TextBlock Text="{Binding Text}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+                </DockPanel>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding App}" Value="">
+                    <Setter TargetName="PlainName" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter TargetName="Mark" Property="Text" Value="&#xE73E;"/>
+                    <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource OkBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasUpdate}" Value="True">
+                    <Setter TargetName="Mark" Property="Text" Value="&#xE74A;"/>
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -311,7 +339,8 @@
                         </CheckBox>
                         </DockPanel>
                         <Grid>
-                            <StackPanel x:Name="WelcomePage">
+                            <DockPanel x:Name="WelcomePage">
+                                <StackPanel DockPanel.Dock="Top">
                                 <TextBlock Style="{StaticResource PageHeading}" Text="{DynamicResource Str_Welcome_Title}"/>
                                 <TextBlock Style="{StaticResource PageText}" Text="{DynamicResource Str_Welcome_Text}"/>
                                 <TextBlock x:Name="WelcomeNote" Style="{StaticResource PageText}" Foreground="{DynamicResource MutedTextBrush}" Text="{DynamicResource Str_Welcome_Note}"/>
@@ -322,7 +351,20 @@
                                     <Button x:Name="OwnPackageButton" Style="{StaticResource PrimaryButton}" MinWidth="160" Height="36" FontSize="14" Margin="16,14,0,0" HorizontalAlignment="Left"
                                             Content="{DynamicResource Str_Package_Get}" Click="OwnPackage_Click"/>
                                 </StackPanel>
-                            </StackPanel>
+                                </StackPanel>
+                                <!-- What is on this computer, before anything is chosen. See MainWindow.Found.cs. -->
+                                <ScrollViewer x:Name="FoundPart" Margin="0,22,0,0" Visibility="Hidden" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                                              Style="{StaticResource ShadowScrollViewer}">
+                                    <StackPanel Margin="16,0,8,0">
+                                        <TextBlock Text="{DynamicResource Str_Welcome_Found}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,10"/>
+                                        <StackPanel x:Name="NoneFound" Visibility="Collapsed">
+                                            <TextBlock Text="{DynamicResource Str_Welcome_None}" FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}"/>
+                                            <WrapPanel x:Name="AllIcons" Margin="0,14,0,12"/>
+                                        </StackPanel>
+                                        <ItemsControl x:Name="FoundList" Focusable="False" ItemTemplate="{StaticResource FoundRowTemplate}"/>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </DockPanel>
                             <DockPanel x:Name="ChoosePage" Visibility="Collapsed">
                                 <!-- Beside the heading, in line with the tiles' right edge, so it takes no height from them. -->
                                 <DockPanel DockPanel.Dock="Top">

@@ -21,6 +21,8 @@
 
     <sys:String x:Key="Str_Welcome_Title">Üdvözöljük</sys:String>
     <sys:String x:Key="Str_Welcome_Text">A KillerSetup telepíti a kiválasztott Killer Tools alkalmazásokat, és frissíti a meglévőket.</sys:String>
+    <sys:String x:Key="Str_Welcome_Found">Ezen a számítógépen</sys:String>
+    <sys:String x:Key="Str_Welcome_None">Még nincs telepítve egyetlen Killer alkalmazás sem.</sys:String>
     <sys:String x:Key="Str_Welcome_Note">Az alkalmazások a GitHubon közzétett kiadásaikból származnak. Futtatás előtt a KillerSetup minden fájl ellenőrzőösszegét és aláírását ellenőrzi. A hordozható példányok változatlanok maradnak.</sys:String>
     <sys:String x:Key="Str_Welcome_NoteLinux">Az alkalmazások a Killer Tools csomagtárolójából, apt, dnf vagy zypper nélküli rendszeren pedig a GitHubról származnak. A KillerSetup telepítés előtt minden aláírást ellenőriz.</sys:String>
     <sys:String x:Key="Str_Package_Text">Ezen a rendszeren a Killer Tools alkalmazások csomagok, amelyeket a rendszer tart naprakészen. A telepítésükhöz a KillerSetupnak saját csomagra van szüksége. Ez váltja fel ezt az AppImage fájlt.</sys:String>

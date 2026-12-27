@@ -21,6 +21,8 @@
 
     <sys:String x:Key="Str_Welcome_Title">Selamat datang</sys:String>
     <sys:String x:Key="Str_Welcome_Text">KillerSetup menginstal Killer Tools yang Anda pilih dan memperbarui yang sudah Anda miliki.</sys:String>
+    <sys:String x:Key="Str_Welcome_Found">Di komputer ini</sys:String>
+    <sys:String x:Key="Str_Welcome_None">Belum ada aplikasi Killer yang diinstal.</sys:String>
     <sys:String x:Key="Str_Welcome_Note">Aplikasi diambil dari rilisnya di GitHub. Checksum dan tanda tangan setiap file diperiksa sebelum dijalankan. Salinan portabel tidak disentuh.</sys:String>
     <sys:String x:Key="Str_Welcome_NoteLinux">Aplikasi diambil dari repositori paket Killer Tools, atau dari GitHub pada sistem tanpa apt, dnf, atau zypper. Tanda tangannya diperiksa sebelum apa pun diinstal.</sys:String>
     <sys:String x:Key="Str_Package_Text">Di sistem ini Killer Tools berupa paket yang selalu diperbarui oleh sistem Anda. KillerSetup memerlukan paketnya sendiri untuk menginstalnya. Paket itu menggantikan AppImage ini.</sys:String>

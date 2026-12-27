@@ -21,6 +21,8 @@
 
     <sys:String x:Key="Str_Welcome_Title">歡迎</sys:String>
     <sys:String x:Key="Str_Welcome_Text">KillerSetup 會安裝你挑選的 Killer Tools，並更新你已經有的項目。</sys:String>
+    <sys:String x:Key="Str_Welcome_Found">這台電腦上</sys:String>
+    <sys:String x:Key="Str_Welcome_None">尚未安裝任何 Killer 應用程式。</sys:String>
     <sys:String x:Key="Str_Welcome_Note">應用程式來自它們在 GitHub 上的發行版本。每個檔案執行前都會檢查總和檢查碼與簽章。可攜版不會被更動。</sys:String>
     <sys:String x:Key="Str_Welcome_NoteLinux">應用程式來自 Killer Tools 套件儲存庫；在沒有 apt、dnf 或 zypper 的系統上則來自 GitHub。安裝任何項目之前都會檢查簽章。</sys:String>
     <sys:String x:Key="Str_Package_Text">在這個系統上，Killer Tools 是以套件形式提供，由系統保持更新。KillerSetup 需要自己的套件才能安裝它們。這個套件會取代目前的 AppImage。</sys:String>

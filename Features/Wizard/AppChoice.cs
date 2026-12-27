@@ -22,6 +22,8 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
 
     /// <summary>Every installed copy. An app can be here for all users and for this account at once.</summary>
     public IReadOnlyList<InstalledCopy> Copies { get; private set; } = [];
+    /// <summary>This computer was asked for it, whatever the answer.</summary>
+    public bool IsFound { get; private set; }
     public Version? Latest { get; private set; }
 
     /// <summary>The latest release's own tag, which its files are fetched by.</summary>
@@ -120,6 +122,7 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     {
         _computer = computer ?? _computer;
         Copies = copies;
+        IsFound = true;
         _installed = copies.Min(copy => copy.Version);
         _failed = false;
         Changed();

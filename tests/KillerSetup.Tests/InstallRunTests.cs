@@ -198,6 +198,11 @@ public class InstallRunTests
 
         Assert.Equal([".NET 10 Failed NotNeeded", "Needs Failed Download", "Plain Done"], Ends(await Run(none, net10: true, Job("Needs", net10: true), Job("Plain"))));
         Assert.DoesNotContain("ask", none.Did);
+        // That is no fault, so its bar is empty and not red.
+        var left = new InstallRun(new InstallPlan(true, [Job("Needs", net10: true)]), new FakeComputer { HasNet10 = false, NoDownload = { ["Needs"] = Problem.Download } });
+        await left.RunAsync();
+        Assert.Equal(new RunBar(0, false, false), RunProgress.Of(left.Steps[0], 1));
+        Assert.True(RunProgress.Of(left.Steps[1], 1).HasStopped);
         Assert.Equal([".NET 10 Done", "Needs Failed Download", "Other Done"], Ends(await Run(one, net10: true, Job("Needs", net10: true), Job("Other", net10: true))));
     }
 

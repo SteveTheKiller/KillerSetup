@@ -21,6 +21,8 @@
 
     <sys:String x:Key="Str_Welcome_Title">Chào mừng</sys:String>
     <sys:String x:Key="Str_Welcome_Text">KillerSetup cài đặt các Killer Tools bạn chọn và cập nhật những ứng dụng bạn đang có.</sys:String>
+    <sys:String x:Key="Str_Welcome_Found">Trên máy tính này</sys:String>
+    <sys:String x:Key="Str_Welcome_None">Chưa có ứng dụng Killer nào được cài đặt.</sys:String>
     <sys:String x:Key="Str_Welcome_Note">Ứng dụng được lấy từ các bản phát hành của chúng trên GitHub. Mã kiểm tra và chữ ký của mỗi tệp được xác minh trước khi chạy. Các bản portable được giữ nguyên.</sys:String>
     <sys:String x:Key="Str_Welcome_NoteLinux">Ứng dụng được lấy từ kho gói Killer Tools, hoặc từ GitHub trên hệ thống không có apt, dnf hay zypper. Chữ ký của chúng được kiểm tra trước khi cài bất cứ thứ gì.</sys:String>
     <sys:String x:Key="Str_Package_Text">Trên hệ thống này, Killer Tools là các gói do hệ thống của bạn tự cập nhật. KillerSetup cần gói của riêng nó để cài chúng. Gói này sẽ thay thế AppImage này.</sys:String>

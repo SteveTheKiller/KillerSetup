@@ -72,7 +72,7 @@ public partial class MainWindow : Window
         Box.NeverAsks = NeverAsks() || IsElevated();
         InitRoomForAllApps();
         ShowPage();
-        if (_flow.Page == SetupPage.ChooseApps) Loaded += (_, _) => CheckVersions();
+        Loaded += (_, _) => CheckVersions();
     }
 
     private static void FaintInk(Panel parts)
@@ -82,8 +82,8 @@ public partial class MainWindow : Window
             else Controls.ThemeMotif.SetScreen(part, true);
     }
 
-    /// <summary>Looks up what is installed and what is newest. It starts on the Choose apps page and never before it,
-    /// so opening the program on the Welcome page asks GitHub nothing.</summary>
+    /// <summary>Looks up what is installed and what is newest. It starts with the window, because the Welcome page says it
+    /// too, and again on the Choose apps page for what had no answer.</summary>
     private async void CheckVersions()
     {
         if (_checking || _flow.Apps.All(app => app.IsAnswered)) return;
@@ -121,6 +121,8 @@ public partial class MainWindow : Window
         ShowPage();
     }
 
+    private bool _sawApps;
+
     private void ShowPage()
     {
         (UIElement Page, FrameworkElement Step, Controls.SideTabFace Tab)[] pages =
@@ -138,7 +140,10 @@ public partial class MainWindow : Window
             pages[i].Tab.Margin = new Thickness(0, 0, raised ? -2 : -1, 0);
             pages[i].Step.SetResourceReference(TextBlock.ForegroundProperty, here ? "TextBrush" : "MutedTextBrush");
         }
-        if (_run is null) Box.Show([.. _flow.Chosen], canTick: _flow.Apps.Any(app => app.CanChoose));
+        ShowFound();
+        // The updates that are ticked for the user drop into the box where they can see the ticks.
+        _sawApps |= _flow.Page != SetupPage.Welcome;
+        if (_run is null) Box.Show(_sawApps ? [.. _flow.Chosen] : [], canTick: _sawApps && _flow.Apps.Any(app => app.CanChoose));
         else ShowRun();
         bool done = _flow.Page == SetupPage.Done;
         BackButton.IsEnabled = _flow.CanGoBack;

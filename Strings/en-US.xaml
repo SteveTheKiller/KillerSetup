@@ -24,6 +24,9 @@
 
     <sys:String x:Key="Str_Welcome_Title">Welcome</sys:String>
     <sys:String x:Key="Str_Welcome_Text">KillerSetup installs the Killer Tools you pick and updates the ones you have.</sys:String>
+    <!-- A heading over the list of the Killer apps and .NET 10 that are installed, and what stands there when no app is. -->
+    <sys:String x:Key="Str_Welcome_Found">On this computer</sys:String>
+    <sys:String x:Key="Str_Welcome_None">No Killer app is installed yet.</sys:String>
     <sys:String x:Key="Str_Welcome_Note">The apps come from their releases on GitHub. Each file's checksum and signature are checked before it runs. Portable copies are left alone.</sys:String>
     <sys:String x:Key="Str_Welcome_NoteLinux">The apps come from the Killer Tools package repository, or from GitHub on a system without apt, dnf, or zypper. Their signatures are checked before anything is installed.</sys:String>
     <!-- Only on Linux, when the AppImage was started on a system with apt, dnf or zypper. {0} is a file. -->

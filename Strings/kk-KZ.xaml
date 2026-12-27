@@ -21,6 +21,8 @@
 
     <sys:String x:Key="Str_Welcome_Title">Қош келдіңіз</sys:String>
     <sys:String x:Key="Str_Welcome_Text">KillerSetup сіз таңдаған Killer Tools қолданбаларын орнатады және бар қолданбаларыңызды жаңартады.</sys:String>
+    <sys:String x:Key="Str_Welcome_Found">Осы компьютерде</sys:String>
+    <sys:String x:Key="Str_Welcome_None">Әзірге бірде-бір Killer қолданбасы орнатылмаған.</sys:String>
     <sys:String x:Key="Str_Welcome_Note">Қолданбалар GitHub-тағы шығарылымдарынан алынады. Әр файлдың бақылау сомасы мен қолтаңбасы іске қосылар алдында тексеріледі. Портативті көшірмелерге тиіспейді.</sys:String>
     <sys:String x:Key="Str_Welcome_NoteLinux">Қолданбалар Killer Tools пакет репозиторийінен, ал apt, dnf немесе zypper жоқ жүйеде GitHub-тан алынады. Ештеңе орнатылмас бұрын олардың қолтаңбалары тексеріледі.</sys:String>
     <sys:String x:Key="Str_Package_Text">Бұл жүйеде Killer Tools пакет түрінде беріледі, оларды жүйе өзі жаңартып отырады. Оларды орнату үшін KillerSetup-қа өз пакеті қажет. Ол осы AppImage-дің орнын басады.</sys:String>

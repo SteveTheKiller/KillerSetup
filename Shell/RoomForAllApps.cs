@@ -52,11 +52,11 @@ public partial class MainWindow
     {
         var screen = ScreenForTests ?? WorkArea();
         var tiles = AppTiles();
-        // The rows of a run scroll, so their page has no say.
-        var pages = new UIElement[] { WelcomePage, ChoosePage, RunPage };
+        // The rows of a run and of what is on this computer scroll, so they have no say.
+        var pages = new UIElement[] { WelcomePage, ChoosePage, RunPage, FoundPart };
         var shown = pages.Select(page => page.Visibility).ToArray();
         var note = CheckNote.Visibility;
-        foreach (var page in pages) page.Visibility = page == RunPage ? Visibility.Collapsed : Visibility.Visible;
+        foreach (var page in pages) page.Visibility = page == RunPage || page == FoundPart ? Visibility.Collapsed : Visibility.Visible;
 
         (double Width, double Height)? room = null;
         foreach (bool tight in new[] { false, true })

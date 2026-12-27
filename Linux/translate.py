@@ -5,7 +5,7 @@ sys.dont_write_bytecode=True
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'Kit'))
 import wpf2ava as w
 w.configure(namespaces='xmlns:kui="using:KillerSetup.Controls" xmlns:wizard="using:KillerSetup.Features.Wizard"',
-    rows={'AppList':'wizard:AppChoice','RunRowTemplate':'local:RunRow'})
+    rows={'AppList':'wizard:AppChoice','RunRowTemplate':'local:RunRow','FoundRowTemplate':'local:FoundRow'})
 w.themes_and_languages()
 def linux_wording():
     """A string with a ...Linux twin shows the twin's text here, so shared code and XAML keep asking for one key."""

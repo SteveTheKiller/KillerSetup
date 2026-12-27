@@ -15,7 +15,7 @@ namespace KillerSetup.Controls
     /// <summary>
     /// The family's progress bar. <see cref="Filled"/> is how much is done, from 0 to 1. <see cref="IsBusy"/> is for work
     /// nobody can measure: a piece runs along the line, and with animations off it stands still in the middle. Never fill a
-    /// bar with a made-up number instead. <see cref="HasStopped"/> leaves the bar where it was, in the warning color.
+    /// bar with a made-up number instead. <see cref="HasStopped"/> leaves the bar where it was, in a delete button's red.
     /// It takes the theme's colors and its own height, 6, so a host sets only its width. 98SE draws a sunken Windows 98
     /// bar of blocks, 14 high. Say in words beside it what is going on: a screen reader reads those and not the bar.
     /// </summary>
@@ -74,7 +74,7 @@ namespace KillerSetup.Controls
         {
             if (!(RenderSize.Width > 0)) return;
             double filled = Math.Max(0, Math.Min(1, Filled));
-            Brush? ink = Named(HasStopped ? "WarnBrush" : "AccentFillBrush") ?? Named("PrimaryBrush");
+            Brush? ink = Named(HasStopped ? "DangerFillBrush" :"AccentFillBrush") ?? Named("PrimaryBrush");
             if (Classic) Blocks(drawingContext, ink, filled);
             else Line(drawingContext, ink, filled);
         }

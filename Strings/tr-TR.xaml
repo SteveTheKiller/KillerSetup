@@ -21,6 +21,8 @@
 
     <sys:String x:Key="Str_Welcome_Title">Hoş geldiniz</sys:String>
     <sys:String x:Key="Str_Welcome_Text">KillerSetup seçtiğiniz Killer Tools uygulamalarını yükler ve sizde olanları günceller.</sys:String>
+    <sys:String x:Key="Str_Welcome_Found">Bu bilgisayarda</sys:String>
+    <sys:String x:Key="Str_Welcome_None">Henüz hiçbir Killer uygulaması yüklü değil.</sys:String>
     <sys:String x:Key="Str_Welcome_Note">Uygulamalar GitHub'daki sürümlerinden alınır. Her dosyanın sağlama toplamı ve imzası çalıştırılmadan önce denetlenir. Taşınabilir kopyalara dokunulmaz.</sys:String>
     <sys:String x:Key="Str_Welcome_NoteLinux">Uygulamalar Killer Tools paket deposundan, apt, dnf veya zypper bulunmayan sistemlerde ise GitHub'dan alınır. Hiçbir şey yüklenmeden önce imzaları denetlenir.</sys:String>
     <sys:String x:Key="Str_Package_Text">Bu sistemde Killer Tools, sisteminizin güncel tuttuğu paketlerdir. KillerSetup onları yükleyebilmek için kendi paketine ihtiyaç duyar. Bu paket, bu AppImage'ın yerini alır.</sys:String>

@@ -13,6 +13,7 @@ public static class RunProgress
         return step.State switch
         {
             StepState.Done => new(1, false, false),
+            StepState.Failed when step.Problem == Problem.NotNeeded => new(0, false, false),   // no fault
             StepState.Failed => new(here, false, true),
             StepState.Installing => new(0, true, false),
             StepState.Downloading => IsChecking(step, said) || Share(step, said) is null ? new(0, true, false) : new(here, false, false),
