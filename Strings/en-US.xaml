@@ -37,6 +37,10 @@
     <sys:String x:Key="Str_State_NewNeedsAdmin">Needs an administrator to install</sys:String>
     <sys:String x:Key="Str_State_UpdateNeedsAdmin">Needs an administrator to update</sys:String>
     <sys:String x:Key="Str_State_Twice">Installed twice</sys:String>
+    <!-- After the button below was pressed. -->
+    <sys:String x:Key="Str_State_KeepOne">Keeps the copy for everyone</sys:String>
+    <sys:String x:Key="Str_Choose_KeepOne">Keep one</sys:String>
+    <sys:String x:Key="Str_Choose_KeepOneTip">Updates the copy for everyone if it needs it, and removes the one for your account. Your settings stay.</sys:String>
     <sys:String x:Key="Str_State_Current">Installed, up to date</sys:String>
     <sys:String x:Key="Str_State_Update">Update from {0} to {1}</sys:String>
     <sys:String x:Key="Str_State_InstalledChecking">{0} installed, checking...</sys:String>
@@ -84,6 +88,8 @@
     <sys:String x:Key="Str_Problem_Busy">The app is still open, or another installation is running.</sys:String>
     <sys:String x:Key="Str_Problem_NoNet10">It needs .NET 10, which wasn't installed.</sys:String>
     <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup is running as administrator and can't install for your account alone.</sys:String>
+    <!-- {0} is a file. -->
+    <sys:String x:Key="Str_Problem_SettingsSaved">Its settings couldn't be put back. They are saved in {0}</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">Not installed, because you stopped it.</sys:String>
     <sys:String x:Key="Str_Problem_Failed">The installer didn't finish. Run KillerSetup again to retry it.</sys:String>
 

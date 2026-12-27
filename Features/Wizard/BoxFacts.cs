@@ -13,8 +13,8 @@ public static class BoxFacts
         if (chosen.Count == 0) return canTick ? [new("Empty")] : [];
         var facts = new List<BoxFact>();
         // A sum with a missing part would be wrong, so there is no line then.
-        if (chosen.All(app => app.Size is not null))
-            facts.Add(new("Size", Math.Max(1, (long)Math.Round(chosen.Sum(app => app.Size!.Value) / (1024.0 * 1024)))));
+        if (chosen.Where(app => !app.OnlyRemoves).ToList() is { Count: > 0 } fetched && fetched.All(app => app.Size is not null))
+            facts.Add(new("Size", Math.Max(1, (long)Math.Round(fetched.Sum(app => app.Size!.Value) / (1024.0 * 1024)))));
         bool net10 = net10Missing && chosen.Any(app => app.App.NeedsNet10);
         if (net10) facts.Add(new("Net10"));
         if (!neverAsks && (net10 || chosen.Any(app => app.Copies.Any(copy => copy.AllUsers && copy.Version < app.Latest) || app.Copies.Count == 0 && app.ForEveryone)))

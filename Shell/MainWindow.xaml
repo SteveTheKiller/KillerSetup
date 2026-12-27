@@ -317,7 +317,20 @@
                                             <ItemsPanelTemplate><kui:TileGrid MinTileWidth="{DynamicResource AppTileMinWidth}"/></ItemsPanelTemplate>
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
-                                            <DataTemplate><kui:AppTile Style="{DynamicResource AppTileStyle}"/></DataTemplate>
+                                            <DataTemplate>
+                                                <Grid>
+                                                    <kui:AppTile Style="{DynamicResource AppTileStyle}"/>
+                                                    <!-- An app that is there twice can't be ticked, so its button is beside the tile's own box and not in it. -->
+                                                    <Button x:Name="KeepOne" Style="{DynamicResource SurfaceButton}" Content="{DynamicResource Str_Choose_KeepOne}"
+                                                            ToolTip="{DynamicResource Str_Choose_KeepOneTip}" AutomationProperties.HelpText="{Binding Name}" MinWidth="78" Height="26" Padding="10,0" Margin="8"
+                                                            HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="Collapsed" Click="KeepOne_Click"/>
+                                                </Grid>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding CanKeepOne}" Value="True">
+                                                        <Setter TargetName="KeepOne" Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </ScrollViewer>

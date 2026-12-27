@@ -10,6 +10,9 @@ internal sealed class PackageWork : IInstallWork
     public Task<ReadyFile> DownloadAsync(AppJob? job, Action<long> progress, CancellationToken cancel) => throw new InstallException(Problem.Failed);
     public Task<int> InstallAsync(AppJob job, ReadyFile file) => throw new InstallException(Problem.Failed);
     public Task<IElevatedWork> AskPermissionAsync() => throw new InstallException(Problem.NoPermission);
+    // Nothing is there twice under a package manager.
+    public ISavedSettings SaveSettings(AppJob job) => throw new InstallException(Problem.Failed);
+    public Task<int> RemoveAccountCopyAsync(AppJob job) => throw new InstallException(Problem.Failed);
     public bool IsOpen(AppJob job) => false;
     public void AskToClose(AppJob job) { }
     public Task PauseAsync(CancellationToken cancel) => Task.Delay(500, cancel);

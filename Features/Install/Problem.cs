@@ -20,6 +20,8 @@ public enum Problem
     NoNet10,
     /// <summary>It is for one account, and KillerSetup has administrator rights it can't put down.</summary>
     RunsAsAdministrator,
+    /// <summary>A copy was removed and its settings did not all come back. They are in a file, which the step names.</summary>
+    SettingsSaved,
     /// <summary>The user stopped the run before this one began.</summary>
     Stopped,
     /// <summary>The installer failed, or said it was done and wasn't.</summary>

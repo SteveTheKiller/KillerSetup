@@ -22,8 +22,8 @@ internal sealed class InstallWork : IInstallWork, IDisposable
 
     public Task<int> InstallAsync(AppJob job, ReadyFile file)
     {
-        // As administrator the installer would put the app there for everyone.
-        if (InstallerExitCodes.IsElevated()) throw new InstallException(Problem.RunsAsAdministrator);
+        // As administrator the installer would put the app there for everyone, unless it never does that.
+        if (InstallerExitCodes.IsElevated() && !(job.App.OneAccountOnly && AccountRights.IsAlwaysAdministrator())) throw new InstallException(Problem.RunsAsAdministrator);
         return Task.Run(() =>
         {
             try { return InstallerProcess.Run(file.Path, net10: false); }
@@ -32,6 +32,32 @@ internal sealed class InstallWork : IInstallWork, IDisposable
     }
 
     public Task<IElevatedWork> AskPermissionAsync() => ElevatedConnection.StartAsync();
+
+    public ISavedSettings SaveSettings(AppJob job) => SavedSettings.Save(@"Software\" + job.App.Name,
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KillerSetup", "Saved settings"), job.App.Name);
+
+    public Task<int> RemoveAccountCopyAsync(AppJob job)
+    {
+        // It is a program of the account's own, so it never gets rights the account doesn't always have.
+        if (InstallerExitCodes.IsElevated() && !AccountRights.IsAlwaysAdministrator()) throw new InstallException(Problem.RunsAsAdministrator);
+        if (UninstallEntries.QuietUninstall(job.App.Name, allUsers: false) is not { } uninstall) throw new InstallException(Problem.Failed);
+        return Task.Run(async () =>
+        {
+            int code;
+            try
+            {
+                using var uninstaller = Process.Start(new ProcessStartInfo(uninstall.Program, uninstall.Arguments)
+                { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Environment.SystemDirectory }) ?? throw new IOException("The uninstaller didn't start.");
+                uninstaller.WaitForExit();
+                code = uninstaller.ExitCode;
+            }
+            catch (Exception error) when (error is IOException or Win32Exception) { return InstallerExitCodes.FromException(error); }
+            // Some leave the work to a second program. The entry in Windows' list is the last thing that goes, after the settings.
+            var waited = Stopwatch.StartNew();
+            while (code != InstallerExitCodes.Busy && DisplayVersion(job.App.Name, everyone: false) is not null && waited.Elapsed < TimeSpan.FromMinutes(1)) await Task.Delay(250).ConfigureAwait(false);
+            return code;
+        });
+    }
 
     public bool IsOpen(AppJob job)
     {
@@ -54,13 +80,14 @@ internal sealed class InstallWork : IInstallWork, IDisposable
     /// <summary>The programs that run from the installed copy's folder. A portable copy elsewhere is no obstacle.</summary>
     private static List<Process> Running(AppJob job)
     {
-        if (UninstallEntries.Folder(job.App.Name, job.Everyone) is not { } folder) return [];
-        folder = folder.TrimEnd('\\') + "\\";
+        var folders = (job.KeepsOne ? new[] { true, false } : [job.Everyone]).Select(everyone => UninstallEntries.Folder(job.App.Name, everyone))
+            .OfType<string>().Select(folder => folder.TrimEnd('\\') + "\\").ToList();
+        if (folders.Count == 0) return [];
         var found = new List<Process>();
         foreach (var process in Process.GetProcesses())
         {
             if (process.ProcessName.StartsWith(job.App.Name, StringComparison.OrdinalIgnoreCase) && PathOf(process) is { } path
-                && path.StartsWith(folder, StringComparison.OrdinalIgnoreCase)) found.Add(process);
+                && folders.Any(folder => path.StartsWith(folder, StringComparison.OrdinalIgnoreCase))) found.Add(process);
             else process.Dispose();
         }
         return found;

@@ -77,6 +77,56 @@ public class InstallPlanTests
         Assert.False(app.IsChosen);
     }
 
+    [Theory]
+    [InlineData("2.0.0", "1.9.0", false)]
+    [InlineData("2.0.0", "2.0.1", false)]
+    [InlineData("2.0.1", "2.0.0", true)]
+    public async Task Asked_to_an_app_that_is_there_twice_keeps_the_copy_for_everyone(string everyone, string me, bool isCurrent)
+    {
+        var app = await App("Both", Usual, everyone, me);
+        Assert.True(app.CanKeepOne);
+
+        app.KeepOne();
+
+        Assert.Equal(AppState.KeepOne, app.State);
+        Assert.True(app.IsChosen);
+        var plan = InstallPlan.For([app], Usual);
+        var job = Assert.Single(plan.Apps);
+        Assert.Equal((true, true, isCurrent), (job.Everyone, job.KeepsOne, job.IsCurrent));
+        Assert.Equal(!isCurrent, plan.NeedsPermission);
+        Assert.Equal(isCurrent ? [] : ["Size", "Permission"], BoxFacts.For([app], net10Missing: false).Select(fact => fact.Key));
+
+        app.IsChosen = false;
+        Assert.Equal(AppState.Twice, app.State);
+        Assert.False(app.CanChoose);
+        Assert.True(app.CanKeepOne);
+    }
+
+    [Fact]
+    public async Task Keeping_one_is_offered_only_when_this_account_can_do_all_of_it()
+    {
+        var limited = Usual with { CanElevate = false };
+
+        Assert.False((await App("Old", limited, everyone: "2.0.0", me: "2.0.0")).CanKeepOne);
+        Assert.True((await App("Current", limited, everyone: "2.0.1", me: "2.0.0")).CanKeepOne);
+        Assert.False((await App("Needs", limited with { HasNet10 = false }, everyone: "2.0.1", me: "2.0.0", net10: true)).CanKeepOne);
+        Assert.False((await App("Once", Usual, me: "2.0.0")).CanKeepOne);
+    }
+
+    /// <summary>KillerMCP's setup installs for one account, whatever rights it has.</summary>
+    [Fact]
+    public async Task An_app_that_is_only_ever_for_one_account_stays_that_where_Windows_never_asks()
+    {
+        var always = Usual with { AlwaysAdministrator = true };
+        var app = new AppChoice(KillerApps.All.Single(app => app.Name == "KillerMCP"));
+        await AppCheck.RunAsync([app], (_, _) => null, new GitHubReleases(new FakeGitHub(_ => new(HttpStatusCode.OK)
+        {
+            Content = new StringContent("""{"tag_name":"v2.0.1","assets":[{"name":"KillerMCP-Setup.exe","size":5}]}"""),
+        })), always);
+
+        Assert.False(app.ForEveryone);
+    }
+
     [Fact]
     public async Task Without_administrator_rights_an_app_for_everyone_is_left_alone()
     {

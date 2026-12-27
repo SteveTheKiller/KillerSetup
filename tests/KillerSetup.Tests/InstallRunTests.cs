@@ -54,6 +54,28 @@ public class InstallRunTests
 
         public Task PauseAsync(CancellationToken cancel) { Meanwhile?.Invoke("pause"); cancel.ThrowIfCancellationRequested(); return Task.CompletedTask; }
 
+        public string? KeptAt;
+        public bool Stays, RemovesTheOther;
+
+        public ISavedSettings SaveSettings(AppJob job)
+        {
+            Did.Add("save " + job.App.Name);
+            Meanwhile?.Invoke("save " + job.App.Name);
+            return new Saved(this);
+        }
+
+        public Task<int> RemoveAccountCopyAsync(AppJob job)
+        {
+            Did.Add("remove " + job.App.Name);
+            if (!Stays) Versions.Remove((job.App.Name, false));
+            return Task.FromResult(ExitCodes.TryGetValue("remove", out int code) ? code : 0);
+        }
+
+        private sealed class Saved(FakeComputer computer) : ISavedSettings
+        {
+            public string? PutBack() { computer.Did.Add("put back"); return computer.KeptAt; }
+        }
+
         private int Installed(string app, string how, Version version, bool everyone)
         {
             Did.Add(how + app);
@@ -61,6 +83,7 @@ public class InstallRunTests
             int code = ExitCodes.TryGetValue(app, out int own) ? own : 0;
             if (code is 0 or 3010 && app != SaysDoneButIsNot)
                 if (app == "NET") HasNet10 = true; else Versions[(app, everyone)] = version.ToString();
+            if (RemovesTheOther && everyone) Versions.Remove((app, false));
             return code;
         }
 
@@ -292,6 +315,106 @@ public class InstallRunTests
         Assert.Equal(["New Done", "Gone Failed Failed"], Ends(run));
         Assert.Equal("2.0.1", computer.DisplayVersion("New", everyone: true));
         Assert.DoesNotContain("elevated Gone", computer.Did);
+    }
+
+    private static FakeComputer Twice(string everyone = "2.0.0") =>
+        new() { Versions = { [("Both", true)] = everyone, [("Both", false)] = "1.9.0" } };
+
+    private static AppJob KeepOne(bool isCurrent = false) => Job("Both", everyone: true) with { KeepsOne = true, IsCurrent = isCurrent };
+
+    private static async Task<InstallRun> Run(FakeComputer computer, AppJob job)
+    {
+        var run = new InstallRun(new InstallPlan(false, [job]), computer);
+        await run.RunAsync();
+        return run;
+    }
+
+    [Fact]
+    public async Task The_copy_for_everyone_is_updated_first_and_the_settings_outlive_the_other_one()
+    {
+        var computer = Twice();
+
+        Assert.Equal(["Both Done"], Ends(await Run(computer, KeepOne())));
+        Assert.Equal(["get Both", "ask", "save Both", "elevated Both", "remove Both", "put back", "permission over"], computer.Did);
+    }
+
+    [Fact]
+    public async Task With_a_current_copy_for_everyone_the_other_one_goes_without_a_download_or_a_question()
+    {
+        var computer = Twice("2.0.1");
+
+        Assert.Equal(["Both Done"], Ends(await Run(computer, KeepOne(isCurrent: true))));
+        Assert.Equal(["save Both", "remove Both", "put back"], computer.Did);
+    }
+
+    /// <summary>Several installers for everyone take the account's copy out themselves.</summary>
+    [Fact]
+    public async Task A_copy_that_the_installer_took_out_is_not_removed_again()
+    {
+        var computer = Twice();
+        computer.RemovesTheOther = true;
+
+        Assert.Equal(["Both Done"], Ends(await Run(computer, KeepOne())));
+        Assert.DoesNotContain("remove Both", computer.Did);
+        Assert.Contains("put back", computer.Did);
+    }
+
+    [Fact]
+    public async Task Without_the_update_or_the_saved_settings_nothing_is_removed()
+    {
+        var noUpdate = Twice();
+        noUpdate.ExitCodes["Both"] = 1;
+        Assert.Equal(["Both Failed Failed"], Ends(await Run(noUpdate, KeepOne())));
+        Assert.DoesNotContain("remove Both", noUpdate.Did);
+
+        var noCopy = Twice("2.0.1");
+        noCopy.Meanwhile = what => { if (what == "save Both") throw new UnauthorizedAccessException(); };
+        Assert.Equal(["Both Failed Failed"], Ends(await Run(noCopy, KeepOne(isCurrent: true))));
+        Assert.DoesNotContain("remove Both", noCopy.Did);
+    }
+
+    [Fact]
+    public async Task A_copy_that_stays_is_said_and_its_settings_are_still_put_back()
+    {
+        var computer = Twice("2.0.1");
+        (computer.Stays, computer.ExitCodes["remove"]) = (true, 1618);
+
+        Assert.Equal(["Both Failed Busy"], Ends(await Run(computer, KeepOne(isCurrent: true))));
+        Assert.Contains("put back", computer.Did);
+    }
+
+    [Fact]
+    public async Task Settings_that_did_not_come_back_are_said_with_the_place_of_the_saved_ones()
+    {
+        var computer = Twice("2.0.1");
+        computer.KeptAt = @"C:\saved.reg";
+
+        var run = await Run(computer, KeepOne(isCurrent: true));
+
+        Assert.Equal(["Both Failed SettingsSaved"], Ends(run));
+        Assert.Equal(@"C:\saved.reg", run.Steps[0].SavedSettings);
+        Assert.Empty(run.Installed);
+    }
+
+    /// <summary>An uninstaller can't work around a running copy the way an update can.</summary>
+    [Fact]
+    public async Task A_copy_that_goes_has_to_be_closed_however_long_it_takes()
+    {
+        var app = KillerApps.All.Single(app => app.Name == "KillerShell");
+        var computer = new FakeComputer { Open = { "KillerShell" }, Versions = { [("KillerShell", true)] = "2.0.1", [("KillerShell", false)] = "1.9.0" } };
+        var run = new InstallRun(new InstallPlan(false, [new AppJob(app, Newest, "v2.0.1", true) { KeepsOne = true, IsCurrent = true }]), computer);
+        int pauses = 0;
+        computer.Meanwhile = what =>
+        {
+            if (what != "pause") return;
+            if (++pauses == 2) run.AskToClose();
+            if (pauses == 100) run.Skip();
+        };
+
+        await run.RunAsync();
+
+        Assert.Equal(["KillerShell Failed AppOpen"], Ends(run));
+        Assert.DoesNotContain("remove KillerShell", computer.Did);
     }
 
     [Fact]

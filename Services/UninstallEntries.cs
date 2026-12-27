@@ -12,6 +12,18 @@ internal static class UninstallEntries
     /// <summary>The folder it is installed in.</summary>
     internal static string? Folder(string app, bool allUsers) => Read(app, allUsers, "InstallLocation") is { Length: > 3 } folder ? folder : null;
 
+    /// <summary>The command that uninstalls it without a window.</summary>
+    internal static (string Program, string Arguments)? QuietUninstall(string app, bool allUsers) => Split(Read(app, allUsers, "QuietUninstallString"));
+
+    /// <summary>A command whose program is a whole path in quotes, as every Killer app writes it. For anything else Windows
+    /// would go looking for the program, and could find a wrong one.</summary>
+    internal static (string Program, string Arguments)? Split(string? command)
+    {
+        if (command is not ['"', ..] || command.IndexOf('"', 1) is not (> 4 and var end)) return null;
+        string program = command.Substring(1, end - 1);
+        return char.IsLetter(program[0]) && program.Substring(1, 2) == @":\" ? (program, command.Substring(end + 1).Trim()) : null;
+    }
+
     private static string? Read(string app, bool allUsers, string value)
     {
         try

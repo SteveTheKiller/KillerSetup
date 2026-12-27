@@ -94,6 +94,8 @@ public partial class MainWindow : Window
 
     private void TryAgain_Click(object sender, RoutedEventArgs e) => CheckVersions();
 
+    private void KeepOne_Click(object sender, RoutedEventArgs e) => (((FrameworkElement)sender).DataContext as AppChoice)?.KeepOne();
+
     private bool _tickingAll;
 
     /// <summary>All ticks change together, so the box gets them in one go and drops them in one after another.</summary>

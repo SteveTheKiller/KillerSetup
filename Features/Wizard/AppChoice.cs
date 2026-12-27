@@ -4,7 +4,7 @@ using KillerSetup.Features.Catalog;
 namespace KillerSetup.Features.Wizard;
 
 /// <summary>What a tile says about its app. Each has its words in Str_State_ and the name.</summary>
-public enum AppState { New, NewChecking, NewUnknown, NewNeedsAdmin, Current, Update, UpdateNeedsAdmin, InstalledChecking, InstalledUnknown, Twice, NoVersion, NoAppImage }
+public enum AppState { New, NewChecking, NewUnknown, NewNeedsAdmin, Current, Update, UpdateNeedsAdmin, InstalledChecking, InstalledUnknown, Twice, KeepOne, NoVersion, NoAppImage }
 
 /// <summary>One tile on the Choose apps page: the app, the version that is here, the latest one, and its tick.</summary>
 public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
@@ -39,8 +39,8 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     public AppState State => (_installed, Latest) switch
     {
         _ when App.Missing is { } missing => missing == MissingBuild.Version ? AppState.NoVersion : AppState.NoAppImage,
-        // Several installers remove one of the two copies, and that is the user's to decide.
-        _ when Copies.Count > 1 => AppState.Twice,
+        // Removing one of the two copies is the user's to decide.
+        _ when Copies.Count > 1 => KeepsOne ? AppState.KeepOne : AppState.Twice,
         (null, null) => _failed ? AppState.NewUnknown : AppState.NewChecking,
         (null, _) => NeedsAdmin ? AppState.NewNeedsAdmin : AppState.New,
         (_, null) => _failed ? AppState.InstalledUnknown : AppState.InstalledChecking,
@@ -52,10 +52,30 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     private bool NeedsAdmin => !_computer.CanElevate && (ForEveryone || App.NeedsNet10 && !_computer.HasNet10);
 
     /// <summary>What a run installs is for every account: an update of such a copy, a package, or a new app where Windows never asks.</summary>
-    public bool ForEveryone => Copies.Any(copy => copy.AllUsers) || Copies.Count == 0 && (App.IsPackage || _computer.AlwaysAdministrator);
+    public bool ForEveryone => Copies.Any(copy => copy.AllUsers) || Copies.Count == 0 && (App.IsPackage || _computer.AlwaysAdministrator && !App.OneAccountOnly);
 
-    /// <summary>There is something to do: a known release that is not here yet.</summary>
-    public bool CanChoose => State is AppState.New or AppState.Update;
+    /// <summary>The user asked for one copy instead of two: the one for everyone, brought up to date.</summary>
+    public bool KeepsOne { get; private set; }
+
+    /// <summary>The copy that stays is current, so all there is to do is remove the other one.</summary>
+    internal bool OnlyRemoves => KeepsOne && EveryoneIsCurrent;
+    private bool EveryoneIsCurrent => Copies.Any(copy => copy.AllUsers && copy.Version >= Latest);
+
+    /// <summary>It is there twice, and this account can do all it takes to keep one.</summary>
+    public bool CanKeepOne => State == AppState.Twice && Latest is not null
+        && (_computer.CanElevate || EveryoneIsCurrent && (_computer.HasNet10 || !App.NeedsNet10));
+
+    /// <summary>Keeps one copy and ticks the app. Taking the tick off again leaves both.</summary>
+    public void KeepOne()
+    {
+        if (!CanKeepOne) return;
+        KeepsOne = true;
+        Changed();
+        IsChosen = true;
+    }
+
+    /// <summary>There is something to do: a known release that is not here yet, or two copies of which one goes.</summary>
+    public bool CanChoose => State is AppState.New or AppState.Update or AppState.KeepOne;
 
     /// <summary>The tick. It stays off while there is nothing to do.</summary>
     public bool IsChosen
@@ -65,7 +85,8 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
         {
             if (_isChosen == value || value && !CanChoose) return;
             _isChosen = value;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsChosen)));
+            if (!value && KeepsOne) { KeepsOne = false; Changed(); }
+            else PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsChosen)));
         }
     }
 

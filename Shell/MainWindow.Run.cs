@@ -50,8 +50,8 @@ public partial class MainWindow
     /// <summary>Before Windows asks: what it will ask for. Where it never asks: why the apps are for everyone.</summary>
     private static string Announcement(InstallRun run)
     {
-        if (run.Steps.All(step => step.Job is { Everyone: false })) return LocaleManager.Loc("Str_Working_Text");
-        string shared = string.Join(", ", run.Steps.Where(step => step.Job is not { Everyone: false }).Select(step => step.Name));
+        if (run.Steps.All(step => step.Job is { NeedsPermission: false })) return LocaleManager.Loc("Str_Working_Text");
+        string shared = string.Join(", ", run.Steps.Where(step => step.Job is not { NeedsPermission: false }).Select(step => step.Name));
         return LocaleManager.Loc("Str_Working_Text") + " " + string.Format(LocaleManager.Loc(NeverAsks() ? "Str_Working_NeverAsks" : "Str_Working_Permission"), shared);
     }
 

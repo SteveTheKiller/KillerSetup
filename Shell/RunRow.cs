@@ -38,7 +38,7 @@ public sealed class RunRow : INotifyPropertyChanged
 
     private string Words() => _step switch
     {
-        { State: StepState.Failed, Problem: { } problem } => LocaleManager.Loc("Str_Problem_" + problem),
+        { State: StepState.Failed, Problem: { } problem } => string.Format(LocaleManager.Loc("Str_Problem_" + problem), _step.SavedSettings),
         { State: StepState.Downloading } => _size is { } all
             ? string.Format(LocaleManager.Loc("Str_Run_DownloadingOf"), Megabytes(Math.Min(_step.Bytes, all)), Megabytes(all))
             : string.Format(LocaleManager.Loc("Str_Run_Downloading"), Megabytes(_step.Bytes)),
