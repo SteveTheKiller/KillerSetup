@@ -1,0 +1,241 @@
+using KillerSetup.Features.Catalog;
+using KillerSetup.Features.Install;
+using Xunit;
+
+namespace KillerSetup.Tests;
+
+/// <summary>A whole run on a made-up computer: nothing is downloaded and nothing is started.</summary>
+public class InstallRunTests
+{
+    private static readonly Version Newest = new(2, 0, 1);
+
+    /// <summary>Remembers what was done, in order, and changes its list of installed apps the way an installer does.</summary>
+    private sealed class FakeComputer : IInstallWork
+    {
+        public readonly List<string> Did = [];
+        public readonly Dictionary<string, Problem> NoDownload = [];
+        public readonly Dictionary<string, int> ExitCodes = [];
+        public readonly Dictionary<(string App, bool Everyone), string> Versions = [];
+        public readonly HashSet<string> Open = [], ClosesWhenAsked = [];
+        public string? SaysDoneButIsNot;
+        public bool SaysNo;
+        public Action<string>? Meanwhile;
+
+        public bool HasNet10 { get; set; } = true;
+        public string? DisplayVersion(string app, bool everyone) => Versions.TryGetValue((app, everyone), out string version) ? version : null;
+
+        public Task<ReadyFile> DownloadAsync(AppJob? job, Action<long> progress, CancellationToken cancel)
+        {
+            string name = job?.App.Name ?? "NET";
+            Did.Add("get " + name);
+            Meanwhile?.Invoke("get " + name);
+            cancel.ThrowIfCancellationRequested();
+            if (NoDownload.TryGetValue(name, out var problem)) throw new InstallException(problem);
+            progress(7);
+            return Task.FromResult(new ReadyFile(name + ".exe", "hash", job?.Version ?? new Version(10, 0, 16)));
+        }
+
+        public Task<int> InstallAsync(AppJob job, ReadyFile file) => Task.FromResult(Installed(job.App.Name, "install ", job.Version, everyone: false));
+
+        public Task<IElevatedWork> AskPermissionAsync()
+        {
+            Did.Add("ask");
+            return SaysNo ? throw new InstallException(Problem.NoPermission) : Task.FromResult<IElevatedWork>(new Elevated(this));
+        }
+
+        public bool IsOpen(AppJob job) => Open.Contains(job.App.Name);
+
+        public void AskToClose(AppJob job)
+        {
+            Did.Add("close " + job.App.Name);
+            if (ClosesWhenAsked.Contains(job.App.Name)) Open.Remove(job.App.Name);
+        }
+
+        public Task PauseAsync(CancellationToken cancel) { Meanwhile?.Invoke("pause"); cancel.ThrowIfCancellationRequested(); return Task.CompletedTask; }
+
+        private int Installed(string app, string how, Version version, bool everyone)
+        {
+            Did.Add(how + app);
+            Meanwhile?.Invoke(how + app);
+            int code = ExitCodes.TryGetValue(app, out int own) ? own : 0;
+            if (code is 0 or 3010 && app != SaysDoneButIsNot)
+                if (app == "NET") HasNet10 = true; else Versions[(app, everyone)] = version.ToString();
+            return code;
+        }
+
+        private sealed class Elevated(FakeComputer computer) : IElevatedWork
+        {
+            public Task<int> InstallAsync(AppJob? job, ReadyFile file) =>
+                Task.FromResult(computer.Installed(job?.App.Name ?? "NET", "elevated ", file.Version, everyone: true));
+            public void Dispose() => computer.Did.Add("permission over");
+        }
+    }
+
+    private static AppJob Job(string name, bool everyone = false, bool net10 = false) => new(new KillerApp(name, name + ".exe", "text", net10), Newest, "v2.0.1", everyone);
+
+    private static async Task<InstallRun> Run(FakeComputer computer, bool net10, params AppJob[] jobs)
+    {
+        foreach (var job in jobs.Where(job => job.Everyone)) computer.Versions[(job.App.Name, true)] = "2.0.0";
+        var run = new InstallRun(new InstallPlan(net10, jobs), computer);
+        await run.RunAsync();
+        return run;
+    }
+
+    private static string[] Ends(InstallRun run) => [.. run.Steps.Select(step => $"{step.Name} {step.State}{(step.Problem is { } why ? " " + why : "")}")];
+
+    [Fact]
+    public async Task Everything_is_fetched_before_the_one_question_and_NET_10_goes_first()
+    {
+        var computer = new FakeComputer { HasNet10 = false };
+
+        var run = await Run(computer, net10: true, Job("Ours", everyone: true), Job("Mine", net10: true));
+
+        Assert.Equal(["get NET", "get Ours", "get Mine", "ask", "elevated NET", "elevated Ours", "permission over", "install Mine"], computer.Did);
+        Assert.Equal([".NET 10 Done", "Ours Done", "Mine Done"], Ends(run));
+    }
+
+    [Fact]
+    public async Task Work_for_this_account_alone_asks_nothing()
+    {
+        var computer = new FakeComputer();
+
+        await Run(computer, net10: false, Job("Mine"));
+
+        Assert.Equal(["get Mine", "install Mine"], computer.Did);
+    }
+
+    [Fact]
+    public async Task No_to_the_question_still_installs_what_needs_no_permission()
+    {
+        var computer = new FakeComputer { HasNet10 = false, SaysNo = true };
+
+        var run = await Run(computer, net10: true, Job("Ours", everyone: true), Job("Needs", net10: true), Job("Plain"));
+
+        Assert.Equal([".NET 10 Failed NoPermission", "Ours Failed NoPermission", "Needs Failed NoNet10", "Plain Done"], Ends(run));
+        Assert.DoesNotContain(computer.Did, did => did.StartsWith("elevated"));
+    }
+
+    [Fact]
+    public async Task One_bad_download_drops_only_that_app()
+    {
+        var computer = new FakeComputer { NoDownload = { ["Bad"] = Problem.NotVerified } };
+
+        var run = await Run(computer, net10: false, Job("Bad"), Job("Good"));
+
+        Assert.Equal(["Bad Failed NotVerified", "Good Done"], Ends(run));
+        Assert.DoesNotContain("install Bad", computer.Did);
+    }
+
+    [Fact]
+    public async Task Without_NET_10_the_apps_that_need_it_are_never_started()
+    {
+        var download = new FakeComputer { HasNet10 = false, NoDownload = { ["NET"] = Problem.Offline } };
+        var install = new FakeComputer { HasNet10 = false, ExitCodes = { ["NET"] = 1603 } };
+
+        Assert.Equal([".NET 10 Failed Offline", "Needs Failed NoNet10", "Plain Done"], Ends(await Run(download, net10: true, Job("Needs", net10: true), Job("Plain"))));
+        Assert.DoesNotContain("get Needs", download.Did);
+        Assert.DoesNotContain("ask", download.Did);
+        Assert.Equal([".NET 10 Failed Failed", "Needs Failed NoNet10", "Plain Done"], Ends(await Run(install, net10: true, Job("Needs", net10: true), Job("Plain"))));
+        Assert.DoesNotContain("install Needs", install.Did);
+    }
+
+    [Fact]
+    public async Task An_installer_that_says_done_and_changed_nothing_has_failed()
+    {
+        var computer = new FakeComputer { SaysDoneButIsNot = "Mine" };
+
+        Assert.Equal(["Mine Failed Failed"], Ends(await Run(computer, net10: false, Job("Mine"))));
+    }
+
+    [Theory]
+    [InlineData(1, Problem.Failed)]
+    [InlineData(10, Problem.NoNet10)]
+    [InlineData(112, Problem.DiskFull)]
+    [InlineData(1618, Problem.Busy)]
+    [InlineData(1625, Problem.NotVerified)]
+    public async Task An_installers_exit_code_becomes_a_reason(int code, Problem problem)
+    {
+        var computer = new FakeComputer { ExitCodes = { ["Mine"] = code } };
+
+        Assert.Equal([$"Mine Failed {problem}"], Ends(await Run(computer, net10: false, Job("Mine"))));
+    }
+
+    [Fact]
+    public async Task NET_10_that_wants_a_restart_is_installed()
+    {
+        var computer = new FakeComputer { HasNet10 = false, ExitCodes = { ["NET"] = 3010 } };
+
+        var run = await Run(computer, net10: true, Job("Needs", net10: true));
+
+        Assert.Equal([".NET 10 Done", "Needs Done"], Ends(run));
+        Assert.True(run.NeedsRestart);
+    }
+
+    [Fact]
+    public async Task An_open_app_is_waited_for_and_never_closed_unasked()
+    {
+        var computer = new FakeComputer { Open = { "Mine" } };
+        int pauses = 0;
+        computer.Meanwhile = what => { if (what == "pause" && ++pauses == 3) computer.Open.Clear(); };
+
+        var run = await Run(computer, net10: false, Job("Mine"));
+
+        Assert.Equal(["Mine Done"], Ends(run));
+        Assert.DoesNotContain("close Mine", computer.Did);
+        Assert.Equal(3, pauses);
+    }
+
+    [Fact]
+    public async Task An_open_app_can_be_asked_to_close_or_left_out()
+    {
+        var asked = new FakeComputer { Open = { "Mine" }, ClosesWhenAsked = { "Mine" } };
+        var run = new InstallRun(new InstallPlan(false, [Job("Mine")]), asked);
+        asked.Meanwhile = what => { if (what != "pause") return; Assert.Equal(StepState.AppOpen, run.Steps[0].State); run.AskToClose(); };
+        await run.RunAsync();
+        Assert.Equal(["Mine Done"], Ends(run));
+
+        var skipped = new FakeComputer { Open = { "Mine" } };
+        var other = new InstallRun(new InstallPlan(false, [Job("Mine"), Job("Next")]), skipped);
+        skipped.Meanwhile = what => { if (what == "pause") other.Skip(); };
+        await other.RunAsync();
+        Assert.Equal(["Mine Failed AppOpen", "Next Done"], Ends(other));
+    }
+
+    [Fact]
+    public async Task Stop_ends_the_downloads_and_starts_no_installer()
+    {
+        var computer = new FakeComputer();
+        var run = new InstallRun(new InstallPlan(false, [Job("One"), Job("Two")]), computer);
+        computer.Meanwhile = what => { if (what == "get One") run.Stop(); };
+
+        await run.RunAsync();
+
+        Assert.Equal(["One Failed Stopped", "Two Failed Stopped"], Ends(run));
+        Assert.Equal(["get One"], computer.Did);
+    }
+
+    [Fact]
+    public async Task Stop_lets_a_running_installer_finish()
+    {
+        var computer = new FakeComputer();
+        var run = new InstallRun(new InstallPlan(false, [Job("One"), Job("Two")]), computer);
+        computer.Meanwhile = what => { if (what == "install One") run.Stop(); };
+
+        await run.RunAsync();
+
+        Assert.Equal(["One Done", "Two Failed Stopped"], Ends(run));
+    }
+
+    [Fact]
+    public async Task What_changed_since_the_choice_is_seen()
+    {
+        var done = new FakeComputer { Versions = { [("Mine", false)] = "2.0.1" } };
+        Assert.Equal(["Mine Done"], Ends(await Run(done, net10: false, Job("Mine"))));
+        Assert.DoesNotContain("install Mine", done.Did);
+
+        // Another installer put a copy for everyone there in the meantime.
+        var twice = new FakeComputer { Versions = { [("Mine", true)] = "2.0.0" } };
+        Assert.Equal(["Mine Failed Failed"], Ends(await Run(twice, net10: false, Job("Mine"))));
+        Assert.DoesNotContain("install Mine", twice.Did);
+    }
+}
