@@ -16,15 +16,15 @@
 
     <sys:String x:Key="Str_Setup_Back">Back</sys:String>
     <sys:String x:Key="Str_Setup_Next">Next</sys:String>
+    <sys:String x:Key="Str_Setup_Install">Install</sys:String>
     <sys:String x:Key="Str_Setup_Close">Close</sys:String>
     <sys:String x:Key="Str_Setup_ChosenCount">{0} of {1} chosen</sys:String>
 
     <sys:String x:Key="Str_Welcome_Title">Welcome</sys:String>
-    <sys:String x:Key="Str_Welcome_Text">KillerSetup is one place to pick the Killer Tools you want on this computer.</sys:String>
-    <!-- PLACEHOLDER texts from here to Str_Done_Text: they say what the frame can't do yet. -->
-    <sys:String x:Key="Str_Frame_Note">This is an early test version. It looks up the latest version of each app on GitHub, but it doesn't download, install or change anything.</sys:String>
+    <sys:String x:Key="Str_Welcome_Text">KillerSetup installs the Killer Tools you pick and updates the ones you have.</sys:String>
+    <sys:String x:Key="Str_Welcome_Note">The apps come from their releases on GitHub. Each file's checksum and signature are checked before it runs. Portable copies are left alone.</sys:String>
     <sys:String x:Key="Str_Choose_Title">Choose apps</sys:String>
-    <sys:String x:Key="Str_Choose_Text">Tick the apps you want. The ones with an update are ticked for you. This test version doesn't install them yet.</sys:String>
+    <sys:String x:Key="Str_Choose_Text">Tick the apps you want. The ones with an update are ticked for you.</sys:String>
     <!-- What a tile says about its app. {0} is the installed version, {1} the latest one. -->
     <sys:String x:Key="Str_State_New">Not installed, {1}</sys:String>
     <sys:String x:Key="Str_State_NewChecking">Not installed, checking...</sys:String>
@@ -41,9 +41,39 @@
     <sys:String x:Key="Str_Check_Refused">GitHub isn't answering any more checks from your network right now. Try again in an hour.</sys:String>
     <sys:String x:Key="Str_Check_Unreadable">KillerSetup couldn't read the latest version of some apps.</sys:String>
     <sys:String x:Key="Str_Working_Title">Working</sys:String>
-    <sys:String x:Key="Str_Working_Text">The progress of each app will show here. This test version has nothing to do, so go on to the next page.</sys:String>
+    <sys:String x:Key="Str_Working_Text">Everything is downloaded and checked first, and then installed.</sys:String>
+    <!-- {0} is a list of names, such as ".NET 10, KillerPDF". -->
+    <sys:String x:Key="Str_Working_Permission">Installed for everyone on this computer: {0}. Windows will ask for permission once.</sys:String>
     <sys:String x:Key="Str_Done_Title">Done</sys:String>
-    <sys:String x:Key="Str_Done_Text">That's the last step. Nothing was installed or changed on this computer.</sys:String>
+    <sys:String x:Key="Str_Done_All">Everything you picked is installed.</sys:String>
+    <sys:String x:Key="Str_Done_Some">Some of it wasn't installed. The reason is beside each one.</sys:String>
+    <sys:String x:Key="Str_Done_Restart">Restart Windows to finish installing .NET 10.</sys:String>
+
+    <!-- What a row says about its app while it is worked on. {0} and {1} are megabytes, in DoneVersion the version. -->
+    <sys:String x:Key="Str_Run_Waiting">Waiting</sys:String>
+    <sys:String x:Key="Str_Run_Downloading">Downloading, {0} MB so far</sys:String>
+    <sys:String x:Key="Str_Run_DownloadingOf">Downloading, {0} of {1} MB</sys:String>
+    <sys:String x:Key="Str_Run_Downloaded">Ready to install</sys:String>
+    <sys:String x:Key="Str_Run_AppOpen">This app is open. Save your work and close it.</sys:String>
+    <sys:String x:Key="Str_Run_CloseIt">Ask it to close</sys:String>
+    <sys:String x:Key="Str_Run_Skip">Skip</sys:String>
+    <sys:String x:Key="Str_Run_Installing">Installing</sys:String>
+    <sys:String x:Key="Str_Run_Done">Installed</sys:String>
+    <sys:String x:Key="Str_Run_DoneVersion">Installed, {0}</sys:String>
+    <sys:String x:Key="Str_Run_Count">{0} of {1} finished</sys:String>
+    <sys:String x:Key="Str_Run_Stopping">Stopping. An installer that is running finishes first.</sys:String>
+    <!-- Why something wasn't installed. -->
+    <sys:String x:Key="Str_Problem_Offline">The download failed because there's no internet connection.</sys:String>
+    <sys:String x:Key="Str_Problem_Download">The download failed. Try again later.</sys:String>
+    <sys:String x:Key="Str_Problem_NotVerified">The downloaded file didn't pass its safety check, so it was not run.</sys:String>
+    <sys:String x:Key="Str_Problem_DiskFull">There isn't enough free space on the disk.</sys:String>
+    <sys:String x:Key="Str_Problem_NoPermission">It needs an administrator's permission, and Windows didn't get it.</sys:String>
+    <sys:String x:Key="Str_Problem_AppOpen">Skipped, because the app is open.</sys:String>
+    <sys:String x:Key="Str_Problem_Busy">The app is still open, or another installation is running.</sys:String>
+    <sys:String x:Key="Str_Problem_NoNet10">It needs .NET 10, which wasn't installed.</sys:String>
+    <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup is running as administrator and can't install for your account alone.</sys:String>
+    <sys:String x:Key="Str_Problem_Stopped">Not installed, because you stopped it.</sys:String>
+    <sys:String x:Key="Str_Problem_Failed">The installer didn't finish. Run KillerSetup again to retry it.</sys:String>
 
     <sys:String x:Key="Str_App_PDF">PDF editor</sys:String>
     <sys:String x:Key="Str_App_Notes">Encrypted notepad</sys:String>

@@ -201,6 +201,30 @@ public class InstallRunTests
         Assert.Equal(["Mine Failed AppOpen", "Next Done"], Ends(other));
     }
 
+    /// <summary>KillerShell's desktop bar and KillerShot's tray icon have no window to close. Their installers put the new
+    /// version beside the running one.</summary>
+    [Theory]
+    [InlineData("KillerShell", true)]
+    [InlineData("KillerNotes", false)]
+    public async Task An_app_that_stays_open_after_the_question_is_updated_only_when_its_installer_can(string name, bool can)
+    {
+        var app = KillerApps.All.Single(app => app.Name == name);
+        var computer = new FakeComputer { Open = { name } };
+        var run = new InstallRun(new InstallPlan(false, [new AppJob(app, Newest, "v2.0.1", false)]), computer);
+        int pauses = 0;
+        computer.Meanwhile = what =>
+        {
+            if (what != "pause") return;
+            if (++pauses == 5) run.AskToClose();
+            if (pauses == 100) run.Skip();
+        };
+
+        await run.RunAsync();
+
+        Assert.Equal([can ? name + " Done" : name + " Failed AppOpen"], Ends(run));
+        Assert.Equal(can ? 25 : 100, pauses);
+    }
+
     [Fact]
     public async Task Stop_ends_the_downloads_and_starts_no_installer()
     {

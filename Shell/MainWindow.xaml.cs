@@ -75,31 +75,37 @@ public partial class MainWindow : Window
     private void ShowPage()
     {
         (UIElement Page, FrameworkElement Step)[] pages =
-            [(WelcomePage, WelcomeStep), (ChoosePage, ChooseStep), (WorkingPage, WorkingStep), (DonePage, DoneStep)];
+            [(WelcomePage, WelcomeStep), (ChoosePage, ChooseStep), (RunPage, WorkingStep), (RunPage, DoneStep)];
         for (int i = 0; i < pages.Length; i++)
         {
             bool here = i == (int)_flow.Page;
-            pages[i].Page.Visibility = here ? Visibility.Visible : Visibility.Collapsed;
+            pages[i].Page.Visibility = pages[i].Page == pages[(int)_flow.Page].Page ? Visibility.Visible : Visibility.Collapsed;
             KillerFamily.Theming.Marker.SetEnabled(pages[i].Step, here);
             pages[i].Step.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, here ? "TextBrush" : "MutedTextBrush");
         }
-        Box.Show([.. _flow.Chosen], canTick: _flow.Apps.Any(app => app.CanChoose));
+        if (_run is null) Box.Show([.. _flow.Chosen], canTick: _flow.Apps.Any(app => app.CanChoose));
+        else ShowRun();
         bool done = _flow.Page == SetupPage.Done;
         BackButton.IsEnabled = _flow.CanGoBack;
         NextButton.IsEnabled = _flow.CanGoNext || done;
-        NextButton.Content = LocaleManager.Loc(done ? "Str_Setup_Close" : "Str_Setup_Next");
+        NextButton.Content = LocaleManager.Loc(done ? "Str_Setup_Close" : _flow.Page == SetupPage.ChooseApps ? "Str_Setup_Install" : "Str_Setup_Next");
         CancelButton.Visibility = _flow.CanCancel ? Visibility.Visible : Visibility.Collapsed;
-        StatusText.Text = _flow.Page == SetupPage.ChooseApps
-            ? string.Format(LocaleManager.Loc("Str_Setup_ChosenCount"), _flow.Chosen.Count(), _flow.Apps.Count)
-            : LocaleManager.Loc("Str_Status_Ready");
+        CancelButton.IsEnabled = !_stopping;
+        StatusText.Text = _flow.Page switch
+        {
+            SetupPage.ChooseApps => string.Format(LocaleManager.Loc("Str_Setup_ChosenCount"), _flow.Chosen.Count(), _flow.Apps.Count),
+            SetupPage.Working when _stopping => LocaleManager.Loc("Str_Run_Stopping"),
+            SetupPage.Working when _run is { } run =>
+                string.Format(LocaleManager.Loc("Str_Run_Count"), run.Steps.Count(step => step.IsOver), run.Steps.Count),
+            _ => LocaleManager.Loc("Str_Status_Ready"),
+        };
     }
 
     private void Next_Click(object sender, RoutedEventArgs e)
     {
         if (_flow.Page == SetupPage.Done) { Close(); return; }
         _flow.Next();
-        // Nothing is installed yet, so there is no work to wait for.
-        if (_flow.Page == SetupPage.Working) _flow.WorkFinished();
+        if (_flow.Page == SetupPage.Working) { StartRun(); return; }
         ShowPage();
         if (_flow.Page == SetupPage.ChooseApps) CheckVersions();
     }
@@ -110,7 +116,11 @@ public partial class MainWindow : Window
         ShowPage();
     }
 
-    private void Cancel_Click(object sender, RoutedEventArgs e) => Close();
+    /// <summary>During a run it ends the run, and the Done page says what became of each app.</summary>
+    private void Cancel_Click(object sender, RoutedEventArgs e)
+    {
+        if (IsRunning) StopRun(); else Close();
+    }
 
     private void LangButton_Click(object sender, RoutedEventArgs e) => _languageMenu.Open();
     private void AboutButton_Click(object sender, RoutedEventArgs e) => ShowAboutOverlay();

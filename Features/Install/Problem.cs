@@ -18,6 +18,8 @@ public enum Problem
     Busy,
     /// <summary>It needs .NET 10, and that didn't install.</summary>
     NoNet10,
+    /// <summary>It is for one account, and KillerSetup has administrator rights it can't put down.</summary>
+    RunsAsAdministrator,
     /// <summary>The user stopped the run before this one began.</summary>
     Stopped,
     /// <summary>The installer failed, or said it was done and wasn't.</summary>

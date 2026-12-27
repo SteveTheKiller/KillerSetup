@@ -2,10 +2,16 @@
 
 ## [0.1.0] - Unreleased
 
-The wizard's window and its four steps, with a list that shows which Killer Tools you have and which have an update.
+A setup wizard that installs the Killer Tools you pick and updates the ones you have.
 
 ### Added
 
+- Installs and updates the ticked apps with their own installers. A new app is installed for your account, and an update keeps the kind of copy you have. The Working and Done pages show how far each app is and why one wasn't installed.
+- Each download's checksum, signature, publisher and version are checked before it runs. A file that fails is deleted.
+- Windows asks for permission once, and only for .NET 10 and apps that are installed for everyone.
+- .NET 10 comes from Microsoft when a ticked app needs it and it's missing.
+- An open app is never closed unasked. You can close it yourself, let KillerSetup ask it to close, or skip it.
+- An app that is installed twice or needs an administrator says so and can't be ticked.
 - Four steps: Welcome, Choose apps, Working and Done, with Back, Next and Cancel. Choosing needs at least one app, and the ticks stay when you go back.
 - Choose apps has a tile for each app with its icon, its wordmark in its own color, and whether it's missing, up to date or has an update on GitHub. Apps with an update are ticked for you, and apps that are current can't be ticked.
 - An open box beside the list. Each app you tick drops into it on top of the ones before, and the ones above fall down when you take one out. Below it is the size of the download, whether .NET 10 is needed, and whether Windows will ask for permission.

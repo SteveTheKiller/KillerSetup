@@ -75,7 +75,8 @@ public sealed class PackingBox : Panel
     }
 
     /// <summary>Puts the ticked apps in the box and says what is true about them.</summary>
-    internal void Show(IReadOnlyCollection<AppChoice> chosen, bool canTick)
+    /// <param name="facts">Off while installing: the lines are about what is still to come.</param>
+    internal void Show(IReadOnlyCollection<AppChoice> chosen, bool canTick, bool facts = true)
     {
         var change = _places.Hold(chosen);
         foreach (object app in change.Out)
@@ -97,7 +98,7 @@ public sealed class PackingBox : Panel
             _nextDrop = start + NextDropMs;
             DropIn(packed, start - now);
         }
-        Say(BoxFacts.For(chosen, Net10Missing, canTick));
+        Say(facts ? BoxFacts.For(chosen, Net10Missing, canTick) : []);
     }
 
     private void Place(Packed packed)

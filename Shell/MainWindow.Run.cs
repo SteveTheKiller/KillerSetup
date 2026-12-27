@@ -1,0 +1,84 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using KillerSetup.Features.Install;
+using KillerSetup.Features.Wizard;
+using KillerSetup.Services;
+
+namespace KillerSetup.Shell;
+
+// The Working and Done pages. They are one page with the same rows. What happens in which order is InstallRun's.
+public partial class MainWindow
+{
+    /// <summary>What a run does to the computer. Tests put a computer of their own in its place.</summary>
+    internal static Func<IInstallWork> Work { get; set; } = () => new InstallWork();
+
+    private InstallRun? _run;
+    private bool _stopping, _closeAfterRun;
+
+    private bool IsRunning => _run is not null && _flow.Page == SetupPage.Working;
+
+    private async void StartRun()
+    {
+        var plan = InstallPlan.For(_flow.Chosen, ThisComputer());
+        var work = Work();
+        _run = new InstallRun(plan, work);
+        RunList.ItemsSource = _run.Steps.Select(step => new RunRow(step, _flow.Apps.FirstOrDefault(app => app.App == step.Job?.App)?.Size)).ToList();
+        foreach (var step in _run.Steps)
+            step.PropertyChanged += (_, change) => { if (change.PropertyName != nameof(RunStep.Bytes)) ShowPage(); };
+        ShowPage();
+        try { await _run.RunAsync(); }
+        finally { (work as IDisposable)?.Dispose(); }
+        _flow.WorkFinished();
+        _flow.Next();
+        if (_closeAfterRun) { Close(); return; }
+        ShowPage();
+        Activate();
+    }
+
+    private void ShowRun()
+    {
+        if (_run is not { } run) return;
+        bool done = _flow.Page == SetupPage.Done;
+        RunTitle.SetResourceReference(TextBlock.TextProperty, done ? "Str_Done_Title" : "Str_Working_Title");
+        RunText.Text = done ? Outcome(run) : Announcement(run);
+        foreach (RunRow row in RunList.ItemsSource) row.Say();
+        // An app goes in the box when it is installed.
+        var installed = run.Steps.Where(step => step.State == StepState.Done).Select(step => step.Job?.App);
+        Box.Show([.. _flow.Chosen.Where(app => installed.Contains(app.App))], canTick: false, facts: false);
+    }
+
+    /// <summary>Before Windows asks: what it will ask for.</summary>
+    private static string Announcement(InstallRun run)
+    {
+        if (run.Steps.All(step => step.Job is { Everyone: false })) return LocaleManager.Loc("Str_Working_Text");
+        string shared = string.Join(", ", run.Steps.Where(step => step.Job is not { Everyone: false }).Select(step => step.Name));
+        return LocaleManager.Loc("Str_Working_Text") + " " + string.Format(LocaleManager.Loc("Str_Working_Permission"), shared);
+    }
+
+    private static string Outcome(InstallRun run)
+    {
+        string text = LocaleManager.Loc(run.Steps.All(step => step.State == StepState.Done) ? "Str_Done_All" : "Str_Done_Some");
+        return run.NeedsRestart ? text + " " + LocaleManager.Loc("Str_Done_Restart") : text;
+    }
+
+    private void AskToClose_Click(object sender, RoutedEventArgs e) => _run?.AskToClose();
+    private void SkipApp_Click(object sender, RoutedEventArgs e) => _run?.Skip();
+
+    /// <summary>Ends the downloads. An installer that is running always finishes.</summary>
+    private void StopRun()
+    {
+        _stopping = true;
+        _run!.Stop();
+        ShowPage();
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        if (e.Cancel || !IsRunning) return;
+        // The window goes when the run has ended, which takes a moment at most unless an installer is at work.
+        e.Cancel = _closeAfterRun = true;
+        StopRun();
+    }
+}

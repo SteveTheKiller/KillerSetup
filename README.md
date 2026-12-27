@@ -2,13 +2,12 @@
 
 One installer for every [Killer Tools](https://killertools.net) app on Windows and Linux.
 
-> **KillerSetup is in development, and there is no release yet.** This version runs on Windows and shows the installed and the latest version of each app, which it reads from GitHub. It doesn't download, install, update or change anything.
+> **KillerSetup is in development, and there is no release yet.** This version runs on Windows, and its installing part hasn't been tried on a real computer yet.
 
-What it is being built to do:
-
-- Install the apps you pick, each with its own installer. Portable copies are left alone.
-- Update the ones you already have.
-- Set up the package repository for you on Linux.
+- It installs the apps you pick, each with its own installer from its GitHub release, and updates the ones you already have. Portable copies are left alone.
+- It checks every download's checksum, signature and version before it runs.
+- It gets .NET 10 from Microsoft when an app needs it.
+- Still to come: setting up the package repository for you on Linux.
 
 ## Building
 

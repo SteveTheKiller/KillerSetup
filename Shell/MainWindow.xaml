@@ -49,6 +49,48 @@
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="Margin" Value="16,10,8,0"/>
         </Style>
+        <!-- One app on the Working and Done pages: its picture, its name, how far it is, and what to do when it is open. -->
+        <DataTemplate x:Key="RunRowTemplate">
+            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                    CornerRadius="{DynamicResource ControlCornerRadius}" Margin="0,0,0,4" Padding="12,5">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="42"/><ColumnDefinition Width="150"/><ColumnDefinition/><ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <kui:AppPicture App="{Binding App}" Width="30" Height="30" HorizontalAlignment="Left"/>
+                    <kui:AppWordmark Grid.Column="1" App="{Binding App}" Size="15" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="PlainName" Grid.Column="1" Text="{Binding Name}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextBrush}" Visibility="Collapsed"/>
+                    <DockPanel Grid.Column="2" MinHeight="30">
+                        <TextBlock x:Name="Mark" FontFamily="Segoe MDL2 Assets" FontSize="11" Margin="0,1,6,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                        <TextBlock x:Name="Words" Text="{Binding Text, Mode=OneWay}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextBrush}" AutomationProperties.LiveSetting="Polite"/>
+                    </DockPanel>
+                    <StackPanel x:Name="Choices" Grid.Column="3" Orientation="Horizontal" Margin="12,0,0,0" Visibility="Collapsed">
+                        <Button Style="{StaticResource SurfaceButton}" MinWidth="84" Height="30" Margin="0,0,8,0" Content="{DynamicResource Str_Run_CloseIt}" Click="AskToClose_Click"/>
+                        <Button Style="{StaticResource SurfaceButton}" MinWidth="60" Height="30" Content="{DynamicResource Str_Run_Skip}" Click="SkipApp_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding App}" Value="">
+                    <Setter TargetName="PlainName" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsOpen}" Value="True">
+                    <Setter TargetName="Choices" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsDone}" Value="True">
+                    <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="Mark" Property="Text" Value="&#xE73E;"/>
+                    <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource OkBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasFailed}" Value="True">
+                    <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="Mark" Property="Text" Value="&#xE711;"/>
+                    <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource WarnBrush}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
         <!-- Room for the longest wordmark beside the box. -->
         <sys:Double x:Key="AppTileMinWidth">264</sys:Double>
         <!-- One app on the Choose apps page: its picture, its wordmark and its state in words. The box and the frame say it is ticked. -->
@@ -244,7 +286,7 @@
                             <StackPanel x:Name="WelcomePage">
                                 <TextBlock Style="{StaticResource PageHeading}" Text="{DynamicResource Str_Welcome_Title}"/>
                                 <TextBlock Style="{StaticResource PageText}" Text="{DynamicResource Str_Welcome_Text}"/>
-                                <TextBlock Style="{StaticResource PageText}" Foreground="{DynamicResource MutedTextBrush}" Text="{DynamicResource Str_Frame_Note}"/>
+                                <TextBlock Style="{StaticResource PageText}" Foreground="{DynamicResource MutedTextBrush}" Text="{DynamicResource Str_Welcome_Note}"/>
                             </StackPanel>
                             <DockPanel x:Name="ChoosePage" Visibility="Collapsed">
                                 <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageHeading}" Text="{DynamicResource Str_Choose_Title}"/>
@@ -267,14 +309,15 @@
                                     </ItemsControl>
                                 </ScrollViewer>
                             </DockPanel>
-                            <StackPanel x:Name="WorkingPage" Visibility="Collapsed">
-                                <TextBlock Style="{StaticResource PageHeading}" Text="{DynamicResource Str_Working_Title}"/>
-                                <TextBlock Style="{StaticResource PageText}" Text="{DynamicResource Str_Working_Text}"/>
-                            </StackPanel>
-                            <StackPanel x:Name="DonePage" Visibility="Collapsed">
-                                <TextBlock Style="{StaticResource PageHeading}" Text="{DynamicResource Str_Done_Title}"/>
-                                <TextBlock Style="{StaticResource PageText}" Text="{DynamicResource Str_Done_Text}"/>
-                            </StackPanel>
+                            <!-- Working and Done: the same rows, first with how far each app is and then with how it ended. -->
+                            <DockPanel x:Name="RunPage" Visibility="Collapsed">
+                                <TextBlock x:Name="RunTitle" DockPanel.Dock="Top" Style="{StaticResource PageHeading}"/>
+                                <TextBlock x:Name="RunText" DockPanel.Dock="Top" Style="{StaticResource PageText}" AutomationProperties.LiveSetting="Polite"/>
+                                <ScrollViewer Margin="0,12,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                                              Style="{StaticResource ShadowScrollViewer}">
+                                    <ItemsControl x:Name="RunList" Focusable="False" ItemTemplate="{StaticResource RunRowTemplate}"/>
+                                </ScrollViewer>
+                            </DockPanel>
                         </Grid>
                     </DockPanel>
                 </Border>

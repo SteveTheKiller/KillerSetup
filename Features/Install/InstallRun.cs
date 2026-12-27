@@ -70,6 +70,10 @@ public sealed class InstallRun
     private readonly CancellationTokenSource _stop = new();
     private RunStep? _open;
     private bool _skip;
+    private int? _patience;
+
+    /// <summary>How long an app gets to close after the question: ten seconds. Then its installer goes ahead if it can.</summary>
+    private const int PausesToClose = 20;
 
     public InstallRun(InstallPlan plan, IInstallWork work)
     {
@@ -86,7 +90,12 @@ public sealed class InstallRun
     public void Stop() => _stop.Cancel();
 
     /// <summary>Asks the open app that the run waits for to close. It can still ask about unsaved work.</summary>
-    public void AskToClose() { if (_open is { } step) _work.AskToClose(step.Job!); }
+    public void AskToClose()
+    {
+        if (_open is not { } step) return;
+        _patience ??= PausesToClose;
+        _work.AskToClose(step.Job!);
+    }
 
     /// <summary>Leaves out the open app that the run waits for.</summary>
     public void Skip() => _skip = _open is not null;
@@ -157,11 +166,12 @@ public sealed class InstallRun
 
     private async Task WaitUntilClosedAsync(RunStep step)
     {
-        (_open, _skip) = (step, false);
+        (_open, _skip, _patience) = (step, false, null);
         try
         {
             while (_work.IsOpen(step.Job!))
             {
+                if (_patience-- <= 0 && step.Job!.App.UpdatesWhileOpen) return;
                 if (step.State != StepState.AppOpen) step.Is(StepState.AppOpen);
                 await _work.PauseAsync(_stop.Token);
                 if (_skip) throw new InstallException(Problem.AppOpen);
