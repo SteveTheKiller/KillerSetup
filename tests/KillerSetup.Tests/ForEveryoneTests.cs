@@ -73,8 +73,9 @@ public class ForEveryoneTests
             twice = App("Twice", elevated, copies: [Ours, Mine]), one = App("KillerMCP", elevated, oneAccountOnly: true);
         var flow = Flow(elevated, added, mine, ours, twice, one);
 
-        Assert.Equal([AppState.New, AppState.RunsAsAdministrator, AppState.Update, AppState.Twice, AppState.RunsAsAdministrator], flow.Apps.Select(app => app.State));
-        Assert.True(added.ForEveryone);
+        // A new app is refused there too, because the part with the rights can't tell who said yes to this window.
+        Assert.Equal([AppState.RunsAsAdministrator, AppState.RunsAsAdministrator, AppState.Update, AppState.Twice, AppState.RunsAsAdministrator], flow.Apps.Select(app => app.State));
+        Assert.False(added.CanChoose);
         Assert.False(flow.OffersEveryone);
         Assert.False(mine.IsChosen);
         Assert.True(ours.IsChosen);
@@ -96,7 +97,7 @@ public class ForEveryoneTests
 
     [Theory]
     [InlineData(true, 1, true)]    // Windows never asks
-    [InlineData(true, 2, true)]    // it asked, and this program has the rights
+    [InlineData(true, 2, false)]   // this window was started as administrator, and anyone may have said yes to that
     [InlineData(false, 3, true)]   // it will ask
     [InlineData(false, 1, false)]  // a standard account
     public void Only_an_administrators_window_may_add_apps_for_everyone(bool elevated, int type, bool may) =>

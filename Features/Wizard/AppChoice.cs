@@ -64,7 +64,7 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     /// <summary>What a run installs is for every account: an update of such a copy, a package, or a new app where Windows never
     /// asks or where the user wants it so.</summary>
     public bool ForEveryone => Copies.Any(copy => copy.AllUsers)
-        || Copies.Count == 0 && (App.IsPackage || !App.OneAccountOnly && (_computer.AlwaysAdministrator || _computer.IsElevated || _wantedForEveryone && _computer.CanElevate));
+        || Copies.Count == 0 && (App.IsPackage || !App.OneAccountOnly && (_computer.AlwaysAdministrator || _wantedForEveryone && _computer.CanElevate));
 
     /// <summary>It is new, and the user can choose whom it is for.</summary>
     internal bool CanBeForEither => Copies.Count == 0 && CanChoose && !App.IsPackage && !App.OneAccountOnly && _computer is { CanElevate: true, AlwaysAdministrator: false, IsElevated: false };
