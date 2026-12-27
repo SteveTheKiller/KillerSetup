@@ -165,6 +165,31 @@ public class PackageRepositoryTests
         Assert.Equal(CheckFailure.Unreadable, answer.Failure);
     }
 
+    // The answer begins, and then the connection is gone.
+    private sealed class BreaksOff : HttpContent
+    {
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) => throw new IOException("reset");
+        protected override Task<Stream> CreateContentReadStreamAsync() => Task.FromResult<Stream>(new Broken());
+        protected override bool TryComputeLength(out long length) { length = 0; return false; }
+
+        private sealed class Broken : MemoryStream
+        {
+            public override int Read(Span<byte> buffer) => throw new IOException("reset");
+            public override int Read(byte[] buffer, int offset, int count) => throw new IOException("reset");
+            public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancel = default) => throw new IOException("reset");
+        }
+    }
+
+    [Fact]
+    public async Task An_rpm_list_that_breaks_off_is_a_lost_connection()
+    {
+        var network = new FakeGitHub(request => request.RequestUri!.AbsolutePath.EndsWith("repomd.xml") ? Ok(RpmIndex) : new(HttpStatusCode.OK) { Content = new BreaksOff() });
+
+        var answer = await new PackageRepository(PackageKind.Rpm, network).LatestAsync(App(PackageKind.Rpm));
+
+        Assert.Equal(CheckFailure.Offline, answer.Failure);
+    }
+
     [Fact]
     public async Task A_broken_rpm_list_is_unreadable_and_not_a_crash()
     {

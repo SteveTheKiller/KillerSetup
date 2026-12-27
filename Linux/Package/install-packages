@@ -7,7 +7,9 @@ set -u
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 LC_ALL=C
 DEBIAN_FRONTEND=noninteractive
-export PATH LC_ALL DEBIAN_FRONTEND
+# Seconds that zypper waits while something else installs. Desktops look for updates in the background.
+ZYPP_LOCK_TIMEOUT=120
+export PATH LC_ALL DEBIAN_FRONTEND ZYPP_LOCK_TIMEOUT
 
 # A window that closes takes the pipe with it. A package manager at work must not end because of that.
 trap '' HUP INT PIPE

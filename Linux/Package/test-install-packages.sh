@@ -59,8 +59,13 @@ check "openSUSE" "ready killendar 0 killerpdf 0 " "$(answers killendar killerpdf
 check "with zypper, and the key that came with the package" \
     "rpm --import /usr/share/killersetup/killertools.asc|zypper --non-interactive refresh killertools|zypper --non-interactive update killendar|zypper --non-interactive install killerpdf|" "$(did)"
 
+computer ID=opensuse-tumbleweed zypper rpm
+printf '%s\n' '#!/bin/sh' "echo \"waits \$ZYPP_LOCK_TIMEOUT\" >> '$root/did'" > "$root/bin/zypper"
+answers killerpdf > /dev/null
+check "zypper waits for another installation, as apt does" 2 "$(grep -cx 'waits 120' "$root/did")"
+
 computer ID=fedora dnf rpm
-touch "$root/dnf-fails"   # the first call, which is the refresh
+touch "$root/dnf-fails"  # the first call, which is the refresh
 check "a refresh that fails is no reason not to try" "ready killerpdf 0 " "$(answers killerpdf)"
 
 computer ID=arch pacman

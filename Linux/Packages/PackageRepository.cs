@@ -53,8 +53,9 @@ public sealed class PackageRepository(PackageKind kind, HttpMessageHandler? hand
         string? place = Named(index, "data").FirstOrDefault(data => (string?)data.Attribute("type") == "primary") is { } primary
             ? (string?)Named(primary, "location").FirstOrDefault()?.Attribute("href") : null;
         if (place is null || !place.StartsWith("repodata/", StringComparison.Ordinal)) throw new InvalidDataException("The list names no packages.");
-        await using var packed = await _http.GetStreamAsync(Repo + "rpm/" + place, cancel).ConfigureAwait(false);
-        await using var text = new GZipStream(packed, CompressionMode.Decompress);
+        // Read whole first, so the time and size limits count for all of it.
+        byte[] packed = await _http.GetByteArrayAsync(Repo + "rpm/" + place, cancel).ConfigureAwait(false);
+        await using var text = new GZipStream(new MemoryStream(packed), CompressionMode.Decompress);
         return Rpms(await XDocument.LoadAsync(text, LoadOptions.None, cancel).ConfigureAwait(false));
     }
 
