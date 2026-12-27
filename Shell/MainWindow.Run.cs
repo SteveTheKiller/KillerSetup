@@ -58,7 +58,7 @@ public partial class MainWindow
     private static string Announcement(InstallRun run)
     {
         if (run.Steps.All(step => step.Job is { NeedsPermission: false })) return LocaleManager.Loc("Str_Working_Text");
-        string shared = string.Join(", ", run.Steps.Where(step => step.Job is not { NeedsPermission: false }).Select(step => step.Name));
+        string shared = string.Join(", ", run.Steps.Where(step => step.Job is not { NeedsPermission: false }).Select(step => BidiText.LeftToRight(step.Name)));
         return LocaleManager.Loc("Str_Working_Text") + " " + string.Format(LocaleManager.Loc(NeverAsks() ? "Str_Working_NeverAsks" : "Str_Working_Permission"), shared);
     }
 

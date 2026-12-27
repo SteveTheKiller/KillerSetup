@@ -21,7 +21,8 @@ public sealed class RunRow : INotifyPropertyChanged
 
     /// <summary>The app, for its picture and wordmark. .NET 10 has neither, so it is empty there.</summary>
     public string App => _step.Job?.App.Name ?? "";
-    public string Name => _step.Name;
+    /// <summary>Marked, or the dot of .NET 10 would stand behind the 10 in Arabic.</summary>
+    public string Name => BidiText.LeftToRight(_step.Name)!;
     public string Text { get; private set; }
     public bool IsOpen => _step.State == StepState.AppOpen;
     public bool CanAsk => !_step.OnlyByHand;

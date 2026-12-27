@@ -71,10 +71,10 @@
     <sys:String x:Key="Str_Working_Text">Everything is downloaded and checked first, and then installed.</sys:String>
     <sys:String x:Key="Str_Working_TextLinux">Each app's signature is checked before it is installed.</sys:String>
     <!-- {0} is a list of names, such as ".NET 10, KillerPDF". -->
-    <sys:String x:Key="Str_Working_Permission">Installed for everyone on this computer: {0}. Windows will ask for permission once.</sys:String>
-    <sys:String x:Key="Str_Working_PermissionLinux">Installed for everyone on this computer: {0}. Your system will ask for permission once.</sys:String>
+    <sys:String x:Key="Str_Working_Permission">For everyone on this computer: {0}. Windows will ask for permission once.</sys:String>
+    <sys:String x:Key="Str_Working_PermissionLinux">For everyone on this computer: {0}. Your system will ask for permission once.</sys:String>
     <!-- User Account Control is off, or this is the built-in Administrator. -->
-    <sys:String x:Key="Str_Working_NeverAsks">Installed for everyone on this computer, because your account always has administrator rights: {0}.</sys:String>
+    <sys:String x:Key="Str_Working_NeverAsks">For everyone on this computer, because your account always has administrator rights: {0}.</sys:String>
     <sys:String x:Key="Str_Done_Title">Done</sys:String>
     <sys:String x:Key="Str_Done_All">Everything you picked is installed.</sys:String>
     <sys:String x:Key="Str_Done_Some">Some of it wasn't installed. The reason is beside each one.</sys:String>

@@ -18,6 +18,7 @@
     <!-- The shared code that fetches files and checks signatures. Its files need each other. -->
     <Compile Include="..\..\Services\AppInfo.cs;..\..\Services\CodeSignature.cs;..\..\Services\DesktopLaunch.cs;..\..\Services\ExecutableDeployment.cs;..\..\Services\FinishUpdate.cs;..\..\Services\HttpDownload.cs;..\..\Services\ImmutablePowerShell.cs;..\..\Services\InstallationFiles.cs;..\..\Services\InstallerExitCodes.cs;..\..\Services\ReleaseIdentity.cs;..\..\Services\SavedSettings.cs;..\..\Services\UninstallEntries.cs;..\..\Services\SelfUpdate.cs;..\..\Services\SingleFlight.cs;..\..\Services\TrustedUpdate.cs;..\..\Services\UpdateComputer.cs;..\..\Services\UpdateHandoff.cs;..\..\Services\UpdateImagePublication.cs;..\..\Services\UpdateService.cs;..\..\Services\UpdateStatus.cs" Link="Services\%(Filename)%(Extension)" />
     <None Include="Recorded\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Strings\*.xaml" Link="Strings\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- The same test packages and versions as KillerVibes.Engine.Tests. -->
