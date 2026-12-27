@@ -31,6 +31,7 @@ public sealed class OwnPackageTests : IDisposable
         });
         return new(kind, "0.1.0", suse, Path.Combine(_root, "get"), Kept, (program, arguments) =>
         {
+            if (program != "pkexec") { _ran.Add(program + " " + string.Join(" ", arguments)); return Task.FromResult(-1); }   // it isn't there
             Assert.Equal(Package, File.ReadAllBytes(arguments[^1]));
             Assert.Equal("--disable-internal-agent", arguments[0]);
             _ran.Add(program + " " + string.Join(" ", arguments[1..^1]) + " " + Path.GetFileName(arguments[^1]));
@@ -49,7 +50,8 @@ public sealed class OwnPackageTests : IDisposable
         Assert.Null(await Own(kind, 0, suse: suse).InstallAsync((_, _) => Assert.False(asked), () => asked = true, default));
 
         Assert.True(asked);
-        Assert.Equal([ran], _ran);
+        // Then Plasma is told to look for the icon again. A system without D-Bus's tool has the package all the same.
+        Assert.Equal([ran, "dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0"], _ran);
         // Nothing of it is left behind.
         Assert.Empty(Directory.GetFiles(_root, "*", SearchOption.AllDirectories));
     }

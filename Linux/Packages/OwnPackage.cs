@@ -26,7 +26,13 @@ public sealed class OwnPackage(PackageKind kind, string version, bool isSuse, st
             : isSuse ? ["/usr/bin/zypper", "--non-interactive", "install", "--allow-unsigned-rpm"]   // the signed list has vouched for it
             : ["/usr/bin/dnf", "-y", "install"];
         // Without the desktop's own dialog pkexec would ask in a terminal, which may not be there.
-        if (await run("pkexec", ["--disable-internal-agent", .. manager, file.Path]) == 0 && isThere()) return null;
+        if (await run("pkexec", ["--disable-internal-agent", .. manager, file.Path]) == 0 && isThere())
+        {
+            // Plasma looked for this icon while only the AppImage was there, and remembers until the next sign-in that there is
+            // none. The menu and the taskbar would show a blank page.
+            await run("dbus-send", ["--session", "--type=signal", "/KIconLoader", "org.kde.KIconLoader.iconChanged", "int32:0"]);
+            return null;
+        }
 
         string kept = Path.Combine(keepIn, name);
         try { File.Move(file.Path, kept, overwrite: true); }
