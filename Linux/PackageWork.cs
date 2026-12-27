@@ -32,7 +32,7 @@ internal sealed class PackageWork : IInstallWork, IDisposable
     {
         if (!File.Exists(Helper)) throw new InstallException(Problem.NoHelper);
         // Without the desktop's own dialog pkexec would ask in a terminal, which may not be there.
-        try { return PackageHelper.StartAsync(new RootHelper("pkexec", "--disable-internal-agent", Helper)); }
+        try { return PackageHelper.StartAsync(HostComputer.HasRights() ? new RootHelper(Helper) : new RootHelper("pkexec", "--disable-internal-agent", Helper)); }
         catch (Win32Exception error) { throw new InstallException(Problem.NoPermission, error); }
     }
 

@@ -110,9 +110,20 @@ internal static class Program
         if (!UriParser.IsKnownScheme("pack")) UriParser.Register(new GenericUriParser(GenericUriParserOptions.GenericAuthority), "pack", -1);
     }
 
+    private static int Command(string[] args)
+    {
+        using var stop = new CancellationTokenSource();
+        Console.CancelKeyPress += (_, press) => { press.Cancel = true; stop.Cancel(); };
+        var here = new Features.Catalog.Computer(HasNet10: true, HostComputer.CanElevate());
+        return Features.CommandLine.SetupCommands.RunAsync(args, new("killersetup", AppInfo.Version ?? "", HostComputer.Apps, HostComputer.Installed,
+            HostComputer.Releases(null), here, HostComputer.HasRights(), HostComputer.Work), Console.Out, Console.Error, stop.Token).GetAwaiter().GetResult();
+    }
+
     [STAThread]
     public static int Main(string[] args)
     {
+        if (Features.CommandLine.SetupCommands.IsCommand(args, "--lang-file", "--x11", "--app")) return Command(args);
+
         // Translator test mode, as in every Killer app: --lang-file <path> shows that translation over English.
         int file = Array.IndexOf(args, "--lang-file");
         if (file >= 0 && file + 1 < args.Length) LocaleManager.ExternalFile = Path.GetFullPath(args[file + 1]);

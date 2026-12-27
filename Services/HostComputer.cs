@@ -15,6 +15,8 @@ internal static class HostComputer
     internal static bool CanElevate() => AccountRights.IsAdministratorAccount();
     internal static bool NeverAsks() => AccountRights.IsAlwaysAdministrator();
     internal static bool IsElevated() => KillerFamily.Deployment.InstallerExitCodes.IsElevated();
+    /// <summary>Nothing has to be asked for here.</summary>
+    internal static bool HasRights() => IsElevated();
     internal static IInstallWork Work() => new InstallWork();
     internal static IOwnPackage? OwnPackage() => null;
 

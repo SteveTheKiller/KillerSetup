@@ -28,6 +28,8 @@ internal static class HostComputer
     internal static bool CanElevate() => true;
     internal static bool NeverAsks() => false;
     internal static bool IsElevated() => false;
+    /// <summary>This is root, so nothing has to be asked for.</summary>
+    internal static bool HasRights() => Environment.IsPrivilegedProcess;
     internal static IInstallWork Work() => new PackageWork();
 
     /// <summary>What an AppImage needs first on a system with a package manager. A package of ours has its helper with it.</summary>

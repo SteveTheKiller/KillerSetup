@@ -4,6 +4,8 @@ One installer for every [Killer Tools](https://killertools.net) app on Windows a
 
 It shows which of them you have and which have an update. Pick the ones you want, and it installs them one after another. The apps that need an update are already ticked. It's free, open source, needs no account, and has no telemetry. It only goes online for the version lists and for the files you asked for.
 
+Get it at [killertools.net/setup](https://killertools.net/setup), or with the links below.
+
 ## What it does
 
 - Installs the newest release of each app, and updates the ones you already have. Portable copies are left alone.
@@ -68,6 +70,49 @@ The package file itself isn't signed, so your system says that it comes from a t
 Without apt, dnf, or zypper, or when the base system is read-only, use [KillerSetup-x86_64.AppImage](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-x86_64.AppImage). Make it executable with `chmod +x KillerSetup-x86_64.AppImage` and start it. It installs the apps as AppImages for your account, checks each one against its signed release, and adds it to your menu. On a system that has a package manager, the AppImage installs the right package in its place.
 
 An app with no Linux version stays in the list in gray and says so. KillerMCP has no AppImage, so it needs apt, dnf, or zypper. After KillerMCP is installed, KillerSetup connects it to the AI apps in your account.
+
+## Command line
+
+KillerSetup installs any of the apps without its window. The case of a name doesn't matter, and a wrong name installs nothing. Downloads get the same checks as in the window.
+
+On Windows, in the folder with `KillerSetup.exe`:
+
+```powershell
+.\KillerSetup.exe install KillerPDF KillerScan | Out-Host
+.\KillerSetup.exe install all --everyone --quiet | Out-Host
+.\KillerSetup.exe update | Out-Host
+.\KillerSetup.exe list | Out-Host
+```
+
+`| Out-Host` makes PowerShell wait until it's done and sets `$LASTEXITCODE`. A batch file waits without it.
+
+On Linux:
+
+```sh
+killersetup install KillerPDF KillerScan
+sudo killersetup install all --quiet
+killersetup update
+killersetup list
+```
+
+With the AppImage, use its file name in place of `killersetup`.
+
+- `install` also updates an app that is there already. `update` leaves out what you don't have. An update keeps the kind of copy you have.
+- `--everyone` is for Windows and installs new apps for everyone on the PC. The terminal has to be opened as administrator. KillerMCP is always for one account, so install it from a normal terminal.
+- `--quiet` never asks for permission and prints only the results. What would need permission fails and says so.
+- Without `--quiet`, Windows asks only when .NET 10 is missing, and Linux asks for a password as it does with the window.
+- An open app is never closed. One that can't be updated while it's open is skipped.
+
+Each app gets one line that says what became of it. The exit codes are:
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Everything you asked for is installed |
+| 1 | Nothing was installed |
+| 2 | The command wasn't understood, and nothing was changed |
+| 3 | Some apps were installed and some failed |
+| 5 | It needs administrator rights |
+| 130 | You stopped it |
 
 ## Build from source
 

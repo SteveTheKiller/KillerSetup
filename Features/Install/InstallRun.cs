@@ -127,6 +127,10 @@ public sealed class InstallRun
 
     public IReadOnlyList<RunStep> Steps { get; }
 
+    /// <summary>The run waits until the user closed an open app. In a terminal there is nobody to wait for: an app whose
+    /// installer copes with it goes ahead, and any other is left out.</summary>
+    public bool WaitsForOpenApps { get; init; } = true;
+
     /// <summary>The apps that are done, in the order they finished.</summary>
     public IReadOnlyList<KillerApp> Installed => _installed;
     private readonly List<KillerApp> _installed = [];
@@ -292,6 +296,11 @@ public sealed class InstallRun
     private async Task WaitUntilClosedAsync(RunStep step)
     {
         if (step.Job is { App.OldOneRunsOn: true }) return;
+        if (!WaitsForOpenApps)
+        {
+            if (_work.OpenPrograms(step.Job!).Count > 0 && !GoesAhead(step)) throw new InstallException(Problem.AppOpen);
+            return;
+        }
         (_open, _skip, _patience) = (step, false, null);
         try
         {

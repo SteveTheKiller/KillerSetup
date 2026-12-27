@@ -15,9 +15,10 @@
     <Compile Include="..\..\Features\Catalog\*.cs" Link="Catalog\%(Filename)%(Extension)" />
     <Compile Include="..\..\Features\Install\CheckedFiles.cs;..\..\Services\HttpDownload.cs;..\..\Services\UpdateService.cs;..\..\Services\AppInfo.cs;..\..\Linux\Kit\ReleaseSignature.cs;..\..\Linux\Kit\LinuxUpdateRules.cs" Link="Install\%(Filename)%(Extension)" />
     <Compile Include="..\..\Features\Install\InstallPlan.cs;..\..\Features\Install\InstallRun.cs;..\..\Features\Install\Problem.cs;..\..\Features\Install\IOwnPackage.cs" Link="Install\%(Filename)%(Extension)" />
+    <Compile Include="..\..\Features\CommandLine\*.cs" Link="CommandLine\%(Filename)%(Extension)" />
     <Compile Include="..\..\Linux\Packages\*.cs" Link="Packages\%(Filename)%(Extension)" />
     <!-- The same tests on the .NET that the Linux program runs on, where network errors look different. -->
-    <Compile Include="..\KillerSetup.Tests\AppCheckTests.cs;..\KillerSetup.Tests\BoxFactsTests.cs;..\KillerSetup.Tests\BoxPileTests.cs;..\KillerSetup.Tests\GitHubReleasesTests.cs;..\KillerSetup.Tests\SetupFlowTests.cs" Link="Shared\%(Filename)%(Extension)" />
+    <Compile Include="..\KillerSetup.Tests\AppCheckTests.cs;..\KillerSetup.Tests\BoxFactsTests.cs;..\KillerSetup.Tests\BoxPileTests.cs;..\KillerSetup.Tests\GitHubReleasesTests.cs;..\KillerSetup.Tests\SetupFlowTests.cs;..\KillerSetup.Tests\SetupCommandsTests.cs" Link="Shared\%(Filename)%(Extension)" />
     <None Include="..\KillerSetup.Tests\Recorded\*.json" Link="Recorded\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
