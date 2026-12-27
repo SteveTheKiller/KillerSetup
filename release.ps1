@@ -9,8 +9,13 @@
 # every Killer app. This file holds what only KillerSetup needs. Everything has to be committed and on origin first, and
 # nothing leaves this PC before step 10.
 #
-# KillerSetup has no landing page and no Microsoft Store listing, so steps 8, 13 and 14 are left out. It is not on WinGet
-# or Chocolatey either.
+# The step numbers are the same in every Killer app, so three are missing here and step 1 says which: 8 (KillerSetup's page
+# belongs to killertools.net, not to this repository), 13 (thekiller.net doesn't list it yet) and 14 (no Microsoft Store
+# listing yet). It is not on WinGet or Chocolatey, and never will be.
+#
+# When step 12 fails, the GitHub release is already public with every download, the DEB, RPM and AppImage included. Only
+# apt, dnf and zypper don't have the new version yet. Steps 12 and 15 print the one command that finishes it. It can be
+# run again as often as needed, until bin\Release is built again.
 #
 # No tests run here. test.ps1 does that, and step 2 reads the result it saved.
 
@@ -37,6 +42,7 @@ $Tag = "v$Version"
 if ($csproj -notmatch '<ReleaseDate>([0-9]{4}-[0-9]{2}-[0-9]{2})</ReleaseDate>') { Fail 'KillerSetup.csproj has no <ReleaseDate>yyyy-MM-dd</ReleaseDate>.' }
 $projectDate = $Matches[1]
 Write-Host "    KillerSetup $Tag"
+Write-Host '    Not in this release: step 8 (no landing page here), step 13 (not on thekiller.net yet), step 14 (not in the Store yet)'
 
 # ---------------------------------------------------------------------------------------------------------------------
 Step 2    # Quick checks
