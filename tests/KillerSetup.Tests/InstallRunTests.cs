@@ -40,6 +40,7 @@ public class InstallRunTests
         public Task<IElevatedWork> AskPermissionAsync()
         {
             Did.Add("ask");
+            Meanwhile?.Invoke("ask");
             return SaysNo ? throw new InstallException(Problem.NoPermission) : Task.FromResult<IElevatedWork>(new Elevated(this));
         }
 
@@ -124,6 +125,20 @@ public class InstallRunTests
 
         Assert.Equal(["Bad Failed NotVerified", "Good Done"], Ends(run));
         Assert.DoesNotContain("install Bad", computer.Did);
+    }
+
+    /// <summary>Such as a virus scanner that locks a file. It ends that app, never the run.</summary>
+    [Theory]
+    [InlineData("get Ours", "Ours Failed Failed", "Mine Done")]
+    [InlineData("ask", "Ours Failed Failed", "Mine Done")]
+    [InlineData("elevated Ours", "Ours Failed Failed", "Mine Done")]
+    [InlineData("install Mine", "Ours Done", "Mine Failed Failed")]
+    public async Task An_error_nobody_expected_ends_only_what_it_happened_to(string where, params string[] ends)
+    {
+        var computer = new FakeComputer();
+        computer.Meanwhile = what => { if (what == where) throw new UnauthorizedAccessException(); };
+
+        Assert.Equal(ends, Ends(await Run(computer, net10: false, Job("Ours", everyone: true), Job("Mine"))));
     }
 
     [Fact]

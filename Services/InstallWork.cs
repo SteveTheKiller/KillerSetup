@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 using KillerFamily.Deployment;
 using KillerSetup.Features.Catalog;
 using KillerSetup.Features.Install;
@@ -66,10 +68,16 @@ internal sealed class InstallWork : IInstallWork, IDisposable
 
     private static string? PathOf(Process process)
     {
+        // Process.MainModule is refused for a program that runs as administrator. This much is allowed for it as well.
+        using var running = new UpdateProcess(OpenProcess(0x1000 /* PROCESS_QUERY_LIMITED_INFORMATION */, false, process.Id));
         // Another account's program doesn't tell. Its installer notices it all the same.
-        try { return process.MainModule?.FileName; }
-        catch (Exception error) when (error is Win32Exception or InvalidOperationException) { return null; }
+        try { return running.Path; }
+        catch (Win32Exception) { return null; }
     }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern SafeProcessHandle OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inherit, int id);
 
     public void Dispose() => _downloads.Dispose();
 }

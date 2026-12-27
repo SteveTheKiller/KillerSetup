@@ -112,7 +112,7 @@ public sealed class InstallRun
                 using var permission = await _work.AskPermissionAsync();
                 foreach (var step in elevated) await InstallAsync(step, permission);
             }
-            catch (InstallException error) { foreach (var step in elevated.Where(step => !step.IsOver)) step.Is(StepState.Failed, error.Problem); }
+            catch (Exception error) { foreach (var step in elevated.Where(step => !step.IsOver)) step.Is(StepState.Failed, Why(error)); }
         }
         foreach (var step in Steps.Where(step => !step.IsOver)) await InstallAsync(step, null);
     }
@@ -131,9 +131,16 @@ public sealed class InstallRun
             step.File = await _work.DownloadAsync(step.Job, step.Has, _stop.Token);
             step.Is(StepState.Downloaded);
         }
-        catch (OperationCanceledException) { step.Is(StepState.Failed, Problem.Stopped); }
-        catch (InstallException error) { step.Is(StepState.Failed, error.Problem); }
+        catch (Exception error) { step.Is(StepState.Failed, Why(error)); }
     }
+
+    /// <summary>Any error ends only the step it happened in, also one that nobody expected.</summary>
+    private static Problem Why(Exception error) => error switch
+    {
+        OperationCanceledException => Problem.Stopped,
+        InstallException known => known.Problem,
+        _ => Problem.Failed,
+    };
 
     private async Task InstallAsync(RunStep step, IElevatedWork? permission)
     {
@@ -156,8 +163,7 @@ public sealed class InstallRun
             else throw new InstallException(Reason(code));
             step.Is(StepState.Done);
         }
-        catch (OperationCanceledException) { step.Is(StepState.Failed, Problem.Stopped); }
-        catch (InstallException error) { step.Is(StepState.Failed, error.Problem); }
+        catch (Exception error) { step.Is(StepState.Failed, Why(error)); }
     }
 
     /// <summary>An exit code is only a claim, so Windows' own list decides.</summary>

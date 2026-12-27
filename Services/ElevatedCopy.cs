@@ -52,7 +52,7 @@ internal static class ElevatedCopy
         try
         {
             folder = PrivateFolder();
-            string program = Path.Combine(folder, Path.GetFileName(job.Path));
+            string program = Path.Combine(folder, job.FileName);
             using (var from = new FileStream(job.Path, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
                 if (from.Length > MostBytes) return InstallerExitCodes.SecurityRejected;

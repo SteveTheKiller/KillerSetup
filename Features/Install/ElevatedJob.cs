@@ -14,6 +14,9 @@ public sealed record ElevatedJob(string What, Version Version, string Sha256, st
 {
     internal const string Net10 = ".NET 10";
 
+    /// <summary>The name its installer gets in the private folder, from KillerSetup's own list.</summary>
+    internal string FileName => What == Net10 ? PackageRules.Net10Name(Version) : KillerApps.All.First(app => app.Name == What).Installer;
+
     internal string ToLine() => string.Join("\t", What, Version.ToString(3), Sha256, Path);
 
     internal static ElevatedJob? Parse(string line)
