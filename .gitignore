@@ -1,0 +1,7 @@
+bin/
+obj/
+*.user
+.vs/
+
+# Private working artwork, including source files and exports.
+/brand/

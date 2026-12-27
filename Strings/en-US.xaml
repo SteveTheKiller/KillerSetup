@@ -1,0 +1,106 @@
+<!-- English strings: KillerSetup's own first, then the keys the shared controls look up. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="Str_Step_Welcome">Welcome</sys:String>
+    <sys:String x:Key="Str_Step_Choose">Choose apps</sys:String>
+    <sys:String x:Key="Str_Step_Working">Working</sys:String>
+    <sys:String x:Key="Str_Step_Done">Done</sys:String>
+
+    <sys:String x:Key="Str_Setup_Back">Back</sys:String>
+    <sys:String x:Key="Str_Setup_Next">Next</sys:String>
+    <sys:String x:Key="Str_Setup_Close">Close</sys:String>
+    <sys:String x:Key="Str_Setup_ChosenCount">{0} of {1} chosen</sys:String>
+
+    <sys:String x:Key="Str_Welcome_Title">Welcome</sys:String>
+    <sys:String x:Key="Str_Welcome_Text">KillerSetup is one place to pick the Killer Tools you want on this computer.</sys:String>
+    <!-- PLACEHOLDER texts from here to Str_Done_Text: they say what the frame can't do yet. -->
+    <sys:String x:Key="Str_Frame_Note">This is an early test version. It shows the steps, but it doesn't download, install or change anything.</sys:String>
+    <sys:String x:Key="Str_Choose_Title">Choose apps</sys:String>
+    <sys:String x:Key="Str_Choose_Text">Tick the apps you want. This is a sample list, and nothing gets installed.</sys:String>
+    <sys:String x:Key="Str_Working_Title">Working</sys:String>
+    <sys:String x:Key="Str_Working_Text">The progress of each app will show here. This test version has nothing to do, so go on to the next page.</sys:String>
+    <sys:String x:Key="Str_Done_Title">Done</sys:String>
+    <sys:String x:Key="Str_Done_Text">That's the last step. Nothing was installed or changed on this computer.</sys:String>
+
+    <sys:String x:Key="Str_App_PDF">PDF editor</sys:String>
+    <sys:String x:Key="Str_App_Notes">Encrypted notepad</sys:String>
+    <sys:String x:Key="Str_App_Scan">Network scanner</sys:String>
+    <sys:String x:Key="Str_App_Shell">File browser, terminal and administration tools</sys:String>
+    <sys:String x:Key="Str_App_Killendar">Encrypted calendar</sys:String>
+    <sys:String x:Key="Str_App_Bench">Diagnosis and repair workbench</sys:String>
+    <sys:String x:Key="Str_App_Shot">Encrypted screenshot album and virtual camera</sys:String>
+    <sys:String x:Key="Str_App_MCP">Connects AI apps to the Killer Tools</sys:String>
+
+    <sys:String x:Key="Str_About_Tagline">A setup wizard for the Killer Tools.</sys:String>
+    <sys:String x:Key="Str_About_Version">Version</sys:String>
+    <sys:String x:Key="Str_KS_Next">Next page</sys:String>
+    <sys:String x:Key="Str_KS_Back">Page before</sys:String>
+
+    <!-- The shared controls' keys, with KillerUI's wording. -->
+    <sys:String x:Key="Str_About_Computing">computing...</sys:String>
+    <sys:String x:Key="Str_Btn_Cancel">Cancel</sys:String>
+    <sys:String x:Key="Str_Btn_Quit">Quit</sys:String>
+    <sys:String x:Key="Str_Ctx_Copy">Copy</sys:String>
+    <sys:String x:Key="Str_Ctx_Cut">Cut</sys:String>
+    <sys:String x:Key="Str_Ctx_Paste">Paste</sys:String>
+    <sys:String x:Key="Str_Ctx_SelectAll">Select all</sys:String>
+    <sys:String x:Key="Str_Sys_Minimize">Minimize</sys:String>
+    <sys:String x:Key="Str_Sys_Maximize">Maximize</sys:String>
+    <sys:String x:Key="Str_Sys_Close">Close</sys:String>
+    <sys:String x:Key="Str_TT_About">About</sys:String>
+    <sys:String x:Key="Str_TT_Theme">Theme</sys:String>
+    <sys:String x:Key="Str_TT_Language">Language</sys:String>
+    <sys:String x:Key="Str_Status_Ready">Ready</sys:String>
+    <sys:String x:Key="Str_St_AppSize">App size {0}%</sys:String>
+
+    <sys:String x:Key="Str_KS_Title">Keyboard shortcuts</sys:String>
+    <sys:String x:Key="Str_KS_ViewList">LIST</sys:String>
+    <sys:String x:Key="Str_KS_ViewMap">KEYBOARD</sys:String>
+    <sys:String x:Key="Str_KS_Hint">Single keys stand down while you are typing</sys:String>
+    <sys:String x:Key="Str_KS_ThisList">This shortcut list</sys:String>
+    <sys:String x:Key="Str_KS_About">About card</sys:String>
+    <sys:String x:Key="Str_KS_Close">Close the panel or a card</sys:String>
+    <sys:String x:Key="Str_KS_GrpFile">FILE</sys:String>
+    <sys:String x:Key="Str_KS_GrpView">VIEW</sys:String>
+    <sys:String x:Key="Str_KS_GrpNav">NAVIGATION</sys:String>
+    <sys:String x:Key="Str_KS_GrpHelp">HELP</sys:String>
+
+    <sys:String x:Key="Str_Theme_FilmGrain">Film Grain</sys:String>
+    <sys:String x:Key="Str_Key_Alt">Alt</sys:String>
+    <sys:String x:Key="Str_Key_Shift">Shift</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIcons">Killer icons</sys:String>
+    <sys:String x:Key="Str_Theme_KillerIconsWindows">Shows the Killer icons for files and folders. Turn it off to use Windows' own.</sys:String>
+    <sys:String x:Key="Str_Color_Red">Red</sys:String>
+    <sys:String x:Key="Str_Color_Orange">Orange</sys:String>
+    <sys:String x:Key="Str_Color_Yellow">Yellow</sys:String>
+    <sys:String x:Key="Str_Color_Green">Green</sys:String>
+    <sys:String x:Key="Str_Color_Teal">Teal</sys:String>
+    <sys:String x:Key="Str_Color_Blue">Blue</sys:String>
+    <sys:String x:Key="Str_Color_Purple">Purple</sys:String>
+    <sys:String x:Key="Str_Color_Magenta">Magenta</sys:String>
+    <sys:String x:Key="Str_Theme_Dark">Dark</sys:String>
+    <sys:String x:Key="Str_Theme_Light">Light</sys:String>
+    <sys:String x:Key="Str_Theme_Black">Black</sys:String>
+    <sys:String x:Key="Str_Theme_98SE">98SE</sys:String>
+    <sys:String x:Key="Str_Theme_Blood">Blood</sys:String>
+    <sys:String x:Key="Str_Theme_Greed">Greed</sys:String>
+    <sys:String x:Key="Str_Theme_Cyanotic">Cyanotic</sys:String>
+    <sys:String x:Key="Str_Theme_Ectoplasm">Ectoplasm</sys:String>
+    <sys:String x:Key="Str_Theme_Decay">Decay</sys:String>
+    <sys:String x:Key="Str_Theme_Malaise">Malaise</sys:String>
+    <sys:String x:Key="Str_Theme_Sepulchre">Sepulchre</sys:String>
+    <sys:String x:Key="Str_Theme_Delirium">Delirium</sys:String>
+    <sys:String x:Key="Str_Theme_Mourning">Mourning</sys:String>
+    <sys:String x:Key="Str_Theme_TrashPolka">Trash Polka</sys:String>
+
+    <sys:String x:Key="Str_Scroll_PageUp">Page up</sys:String>
+    <sys:String x:Key="Str_Scroll_PageDown">Page down</sys:String>
+    <sys:String x:Key="Str_Scroll_PageLeft">Page left</sys:String>
+    <sys:String x:Key="Str_Scroll_PageRight">Page right</sys:String>
+    <sys:String x:Key="Str_Scroll_Up">Scroll up</sys:String>
+    <sys:String x:Key="Str_Scroll_Down">Scroll down</sys:String>
+    <sys:String x:Key="Str_Scroll_Left">Scroll left</sys:String>
+    <sys:String x:Key="Str_Scroll_Right">Scroll right</sys:String>
+</ResourceDictionary>

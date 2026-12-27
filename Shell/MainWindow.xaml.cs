@@ -1,0 +1,86 @@
+using System.Windows;
+using System.Windows.Input;
+using KillerSetup.Features.Wizard;
+using KillerSetup.Services;
+
+namespace KillerSetup.Shell;
+
+/// <summary>The wizard's window. Which page shows and which buttons work is SetupFlow's answer, never this file's.</summary>
+public partial class MainWindow : Window
+{
+    private readonly SetupFlow _flow = new(SampleApps.Create());
+    private Controls.LanguageMenu _languageMenu = null!;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        RestoreWindowPlacement();
+        SourceInitialized += MainWindow_SourceInitialized;
+        ApplyGrainTexture();
+        Loaded += (_, _) => FadeInContent();
+        InitAppScale();
+        InitThemePicker();
+        _languageMenu = new Controls.LanguageMenu(LangMenu, LangButton, ContentPane, ShowPage);
+        _about = new Features.About.AboutController(this);
+        KillerFamily.Shell.QuitShortcut.Attach(this, Close);
+        FooterCell.VersionText.Text = "v" + AppInfo.Version;
+        KillerFamily.Controls.FooterLink.AddClickHandler(FooterCell.VersionText, VersionLabel_Click);
+        new KillerFamily.Accessibility.OverlayFocus(this).Track(ShortcutsOverlay, AboutOverlay);
+
+        AppList.ItemsSource = _flow.Apps;
+        foreach (var app in _flow.Apps) app.PropertyChanged += (_, _) => ShowPage();
+        ShowPage();
+    }
+
+    private void ShowPage()
+    {
+        (UIElement Page, FrameworkElement Step)[] pages =
+            [(WelcomePage, WelcomeStep), (ChoosePage, ChooseStep), (WorkingPage, WorkingStep), (DonePage, DoneStep)];
+        for (int i = 0; i < pages.Length; i++)
+        {
+            bool here = i == (int)_flow.Page;
+            pages[i].Page.Visibility = here ? Visibility.Visible : Visibility.Collapsed;
+            KillerFamily.Theming.Marker.SetEnabled(pages[i].Step, here);
+            pages[i].Step.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, here ? "TextBrush" : "MutedTextBrush");
+        }
+        bool done = _flow.Page == SetupPage.Done;
+        BackButton.IsEnabled = _flow.CanGoBack;
+        NextButton.IsEnabled = _flow.CanGoNext || done;
+        NextButton.Content = LocaleManager.Loc(done ? "Str_Setup_Close" : "Str_Setup_Next");
+        CancelButton.Visibility = _flow.CanCancel ? Visibility.Visible : Visibility.Collapsed;
+        StatusText.Text = _flow.Page == SetupPage.ChooseApps
+            ? string.Format(LocaleManager.Loc("Str_Setup_ChosenCount"), _flow.Chosen.Count(), _flow.Apps.Count)
+            : LocaleManager.Loc("Str_Status_Ready");
+    }
+
+    private void Next_Click(object sender, RoutedEventArgs e)
+    {
+        if (_flow.Page == SetupPage.Done) { Close(); return; }
+        _flow.Next();
+        // Nothing is installed yet, so there is no work to wait for.
+        if (_flow.Page == SetupPage.Working) _flow.WorkFinished();
+        ShowPage();
+    }
+
+    private void Back_Click(object sender, RoutedEventArgs e)
+    {
+        _flow.Back();
+        ShowPage();
+    }
+
+    private void Cancel_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void LangButton_Click(object sender, RoutedEventArgs e) => _languageMenu.Open();
+    private void AboutButton_Click(object sender, RoutedEventArgs e) => ShowAboutOverlay();
+
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (HandleFilmGrainKey(e) || HandleShortcutsKey(e)) return;
+        if (Keyboard.Modifiers != ModifierKeys.Alt || AboutOverlay.IsVisible || ShortcutsOverlay.IsVisible) return;
+        if (e.SystemKey == Key.Right && NextButton.IsEnabled && _flow.Page != SetupPage.Done) Next_Click(this, e);
+        else if (e.SystemKey == Key.Left && BackButton.IsEnabled) Back_Click(this, e);
+        else return;
+        e.Handled = true;
+    }
+}
