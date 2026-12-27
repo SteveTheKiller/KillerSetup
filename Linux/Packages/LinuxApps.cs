@@ -3,11 +3,9 @@ using KillerSetup.Features.Catalog;
 namespace KillerSetup.Packages;
 
 /// <summary>The catalog as a Linux computer has it: the same apps in the same order, each with the file its releases
-/// carry for this system, or with the reason why there is none.</summary>
+/// carry for this system, and with what to say when there is none. Which apps that is, their releases decide.</summary>
 public static class LinuxApps
 {
-    private static readonly string[] NoVersion = ["KillerShell", "KillerBench"], NoAppImage = ["KillerMCP"];
-
     public static IReadOnlyList<KillerApp> For(PackageKind kind) => [.. KillerApps.All.Select(app => app with
     {
         Installer = app.Name + kind switch
@@ -20,7 +18,7 @@ public static class LinuxApps
         OneAccountOnly = kind == PackageKind.AppImage,
         OldOneRunsOn = true,
         NeedsNet10 = false,   // each program carries what it runs on
-        Missing = NoVersion.Contains(app.Name) ? MissingBuild.Version
-            : kind == PackageKind.AppImage && NoAppImage.Contains(app.Name) ? MissingBuild.AppImage : null,
+        // KillerMCP comes as a package or an archive, so where there is no AppImage of it, there is still a Linux version.
+        WithoutFile = kind == PackageKind.AppImage && app.Name == "KillerMCP" ? MissingBuild.AppImage : MissingBuild.Version,
     })];
 }

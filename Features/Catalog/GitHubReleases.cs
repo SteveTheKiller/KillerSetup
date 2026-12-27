@@ -10,7 +10,8 @@ public enum CheckFailure { Offline, Refused, Unreadable }
 /// <summary>What was said about an app: its latest version, that release's tag and the installer's size in bytes, or
 /// why there is none. The size is missing when only the release page answered.</summary>
 /// <param name="OnGitHub">GitHub's version, when a package repository answered and has another one.</param>
-public sealed record ReleaseAnswer(Version? Version, string? Tag, CheckFailure? Failure, long? Size = null, Version? OnGitHub = null);
+/// <param name="HasNoFile">The answer came and is good, and the installer isn't among the files.</param>
+public sealed record ReleaseAnswer(Version? Version, string? Tag, CheckFailure? Failure, long? Size = null, Version? OnGitHub = null, bool HasNoFile = false);
 
 /// <summary>Where the apps come from on this computer.</summary>
 public interface IReleases
@@ -49,7 +50,14 @@ public sealed class GitHubReleases : IReleases
             string releases = $"https://github.com/{Owner}/{app.Name}/releases/";
             using var page = await _http.GetAsync(releases + "latest", HttpCompletionOption.ResponseHeadersRead, cancel).ConfigureAwait(false);
             string leads = page.Headers.Location?.OriginalString ?? "", release = releases + "tag/";
-            if (leads.StartsWith(release, StringComparison.OrdinalIgnoreCase)) return Named(leads[release.Length..]);
+            if (leads.StartsWith(release, StringComparison.OrdinalIgnoreCase))
+            {
+                var named = Named(leads[release.Length..]);
+                if (named.Tag is null || app.WithoutFile is null) return named;
+                // It names no files, and this app may have none for this system. A file that is there leads on to its download.
+                using var file = await _http.GetAsync(releases + "download/" + named.Tag + "/" + app.Installer, HttpCompletionOption.ResponseHeadersRead, cancel).ConfigureAwait(false);
+                return file.StatusCode == HttpStatusCode.NotFound ? NoFile : named;
+            }
             return Failed(answer.StatusCode is HttpStatusCode.Forbidden or (HttpStatusCode)429
                 ? CheckFailure.Refused : CheckFailure.Unreadable);
         }
@@ -71,9 +79,10 @@ public sealed class GitHubReleases : IReleases
         if (release.ValueKind != JsonValueKind.Object || Is(release, "draft") || Is(release, "prerelease")
             || Text(release, "tag_name") is not { } tag
             || !release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array
-            || assets.EnumerateArray().FirstOrDefault(asset => Text(asset, "name") == installer) is not { ValueKind: JsonValueKind.Object } file)
+            || Named(tag) is not { Version: not null } named)
             return Failed(CheckFailure.Unreadable);
-        return Named(tag) with { Size = file.TryGetProperty("size", out var size) && size.TryGetInt64(out long bytes) && bytes > 0 ? bytes : null };
+        if (assets.EnumerateArray().FirstOrDefault(asset => Text(asset, "name") == installer) is not { ValueKind: JsonValueKind.Object } file) return NoFile;
+        return named with { Size = file.TryGetProperty("size", out var size) && size.TryGetInt64(out long bytes) && bytes > 0 ? bytes : null };
     }
 
     private static bool Is(JsonElement release, string name) =>
@@ -88,6 +97,7 @@ public sealed class GitHubReleases : IReleases
             ? new(version, tag, null) : Failed(CheckFailure.Unreadable);
 
     private static ReleaseAnswer Failed(CheckFailure why) => new(null, null, why);
+    private static ReleaseAnswer NoFile => Failed(CheckFailure.Unreadable) with { HasNoFile = true };
 
     private static readonly Regex ReleaseTag = new(@"^v?[0-9]+\.[0-9]+\.[0-9]+\z");
 }

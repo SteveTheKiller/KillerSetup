@@ -36,11 +36,14 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
     public string? LatestText => Latest?.ToString(3);
 
     /// <summary>There is nothing left to ask about it.</summary>
-    public bool IsAnswered => Latest is not null || App.Missing is not null;
+    public bool IsAnswered => Latest is not null || _missing is not null;
+
+    /// <summary>Why this system can't have it, once its releases were asked. A copy that is already here says otherwise.</summary>
+    private MissingBuild? _missing;
 
     public AppState State => (_installed, Latest) switch
     {
-        _ when App.Missing is { } missing => missing == MissingBuild.Version ? AppState.NoVersion : AppState.NoAppImage,
+        _ when _missing is { } missing => missing == MissingBuild.Version ? AppState.NoVersion : AppState.NoAppImage,
         // Removing one of the two copies is the user's to decide.
         _ when Copies.Count > 1 => KeepsOne ? AppState.KeepOne : AppState.Twice,
         (null, null) => _failed ? AppState.NewUnknown : AppState.NewChecking,
@@ -134,6 +137,7 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
         Tag = answer.Tag;
         Size = answer.Size;
         _differs = answer.OnGitHub is not null;
+        _missing = answer.HasNoFile && Copies.Count == 0 ? App.WithoutFile : null;
         _failed = answer.Version is null;
         Changed();
         // An update is ticked for the user. A new app is theirs to pick, unless they came here for it.

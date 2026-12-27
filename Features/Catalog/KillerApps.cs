@@ -7,9 +7,10 @@ namespace KillerSetup.Features.Catalog;
 /// <param name="IsPackage">The system's package manager installs it, always for every account.</param>
 /// <param name="OneAccountOnly">Its installer never installs for everyone.</param>
 /// <param name="OldOneRunsOn">An update replaces the file, and a running copy goes on undisturbed with the old one.</param>
-/// <param name="Missing">Why this system can't have it, or null when it can.</param>
+/// <param name="WithoutFile">What it means when the installer isn't among the published files. Null where every app has one,
+/// so its absence is a failed check.</param>
 public sealed record KillerApp(string Name, string Installer, string DescriptionKey, bool NeedsNet10 = false, bool UpdatesWhileOpen = false,
-    bool IsPackage = false, bool OneAccountOnly = false, bool OldOneRunsOn = false, MissingBuild? Missing = null);
+    bool IsPackage = false, bool OneAccountOnly = false, bool OldOneRunsOn = false, MissingBuild? WithoutFile = null);
 
 /// <summary>Version: there is none for this system yet. AppImage: there is one, and it needs a package manager.</summary>
 public enum MissingBuild { Version, AppImage }

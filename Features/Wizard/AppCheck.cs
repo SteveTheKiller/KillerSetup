@@ -20,7 +20,7 @@ public static class AppCheck
             // Back on the caller's thread for the row, because the window is bound to it.
             var answer = await releases.LatestAsync(row.App, cancel);
             row.Answered(answer);
-            failure ??= answer.Failure;
+            if (!row.IsAnswered) failure ??= answer.Failure;
         }
         await Task.WhenAll(missing.Select(Ask));
         return failure;

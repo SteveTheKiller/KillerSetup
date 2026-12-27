@@ -7,6 +7,6 @@ namespace KillerSetup.Features.Wizard;
 public sealed record FoundHere(IReadOnlyList<AppChoice> Apps, bool? HasNet10)
 {
     public static FoundHere? In(IReadOnlyList<AppChoice> apps, bool hasNet10) =>
-        apps.All(app => app.IsFound || app.App.Missing is not null)
+        apps.All(app => app.IsFound)
             ? new([.. apps.Where(app => app.Copies.Count > 0)], apps.Any(app => app.App.NeedsNet10) ? hasNet10 : null) : null;
 }

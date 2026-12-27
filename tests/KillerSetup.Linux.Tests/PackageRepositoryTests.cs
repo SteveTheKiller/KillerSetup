@@ -179,14 +179,52 @@ public class PackageRepositoryTests
     }
 
     [Theory]
-    [InlineData("KillerNotes", DebList)]   // not in the list
-    [InlineData("KillerPDF", "<html>Sign in to this network</html>")]
-    public async Task An_app_the_list_does_not_name_has_no_version(string app, string list)
+    [InlineData(PackageKind.Deb)]
+    [InlineData(PackageKind.Rpm)]
+    public async Task An_app_the_repository_does_not_have_says_that_there_is_no_linux_version(PackageKind kind)
     {
-        var answer = await new PackageRepository(PackageKind.Deb, new FakeGitHub(_ => Ok(list))).LatestAsync(App(PackageKind.Deb, app));
+        var row = new AppChoice(App(kind, "KillerShell")) { IsWanted = true };
 
-        Assert.Null(answer.Version);
-        Assert.Equal(CheckFailure.Unreadable, answer.Failure);
+        Assert.Null(await AppCheck.RunAsync([row], (_, _) => null, new PackageRepository(kind, Network(kind))));
+
+        Assert.Equal(AppState.NoVersion, row.State);
+        Assert.False(row.CanChoose || row.IsChosen);
+    }
+
+    /// <summary>A release is on GitHub first. Until the repository has it too, that isn't "no Linux version".</summary>
+    [Fact]
+    public async Task An_app_that_only_github_has_so_far_can_be_asked_about_again()
+    {
+        var network = new FakeGitHub(request => Ok(request.RequestUri!.Host == "packages.killertools.net" ? DebList
+            : """{"tag_name":"v2.0.0","assets":[{"name":"KillerBench-linux-amd64.deb","size":5}]}"""));
+        var row = new AppChoice(App(PackageKind.Deb, "KillerBench"));
+
+        Assert.Equal(CheckFailure.Unreadable, await AppCheck.RunAsync([row], (_, _) => null, new PackageRepository(PackageKind.Deb, network)));
+
+        Assert.Equal(AppState.NewUnknown, row.State);
+        Assert.False(row.IsAnswered);
+    }
+
+    [Fact]
+    public async Task An_installed_app_the_repository_does_not_have_is_not_called_missing()
+    {
+        var row = new AppChoice(App(PackageKind.Deb, "KillerBench"));
+
+        await AppCheck.RunAsync([row], (_, everyone) => everyone ? "2.0.0" : null, new PackageRepository(PackageKind.Deb, Network(PackageKind.Deb)));
+
+        Assert.Equal(AppState.InstalledUnknown, row.State);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("<html>Sign in to this network</html>")]
+    public async Task A_list_without_any_package_says_nothing_about_an_app(string list)
+    {
+        var row = new AppChoice(App(PackageKind.Deb, "KillerShell"));
+
+        Assert.Equal(CheckFailure.Unreadable, await AppCheck.RunAsync([row], (_, _) => null, new PackageRepository(PackageKind.Deb, new FakeGitHub(_ => Ok(list)))));
+
+        Assert.Equal(AppState.NewUnknown, row.State);
     }
 
     // The answer begins, and then the connection is gone.

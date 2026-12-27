@@ -33,12 +33,15 @@ public sealed class PackageRepository(PackageKind kind, HttpMessageHandler? hand
         {
             string name = app.Name.ToLowerInvariant();
             // An older version stays in the list.
-            var newest = (await reading.ConfigureAwait(false)).Where(package => package.Name == name).MaxBy(package => package.Version);
+            var list = await reading.ConfigureAwait(false);
+            var newest = list.Where(package => package.Name == name).MaxBy(package => package.Version);
             var elsewhere = (await gitHub.ConfigureAwait(false)).Version;
+            if (newest is not null) return new(newest.Version, "v" + newest.Version, null, newest.Size, elsewhere == newest.Version ? null : elsewhere);
+            // The list is a good one without this app, and GitHub has no package of it either.
+            if (list.Count > 0 && elsewhere is null) return Failed(CheckFailure.Unreadable) with { HasNoFile = true };
             // It may be published by the time someone tries again, so that reads a new list.
-            if (newest is null) lock (_one) if (_list == reading) _list = null;
-            return newest is null ? Failed(CheckFailure.Unreadable)
-                : new(newest.Version, "v" + newest.Version, null, newest.Size, elsewhere == newest.Version ? null : elsewhere);
+            lock (_one) if (_list == reading) _list = null;
+            return Failed(CheckFailure.Unreadable);
         }
         catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { return Failed(CheckFailure.Offline); }
         catch (HttpRequestException error) { return Failed(GitHubReleases.Why(error)); }

@@ -52,29 +52,75 @@ public class PackagesTests
     }
 
     [Theory]
-    [InlineData(PackageKind.Deb, "KillerShell KillerBench", "")]
-    [InlineData(PackageKind.AppImage, "KillerShell KillerBench", "KillerMCP")]
-    public void The_list_is_the_same_everywhere_and_says_which_apps_cannot_be_had(PackageKind kind, string noVersion, string noAppImage)
-    {
-        var apps = LinuxApps.For(kind);
+    [InlineData(PackageKind.Deb)]
+    [InlineData(PackageKind.Rpm)]
+    [InlineData(PackageKind.AppImage)]
+    public void The_list_is_the_same_everywhere(PackageKind kind) =>
+        Assert.Equal(KillerApps.All.Select(app => app.Name), LinuxApps.For(kind).Select(app => app.Name));
 
-        Assert.Equal(KillerApps.All.Select(app => app.Name), apps.Select(app => app.Name));
-        Assert.Equal(noVersion, string.Join(" ", apps.Where(app => app.Missing == MissingBuild.Version).Select(app => app.Name)));
-        Assert.Equal(noAppImage, string.Join(" ", apps.Where(app => app.Missing == MissingBuild.AppImage).Select(app => app.Name)));
-    }
+    private static List<AppChoice> Rows(params string[] names) =>
+        [.. LinuxApps.For(PackageKind.AppImage).Where(app => names.Contains(app.Name)).Select(app => new AppChoice(app) { IsWanted = true })];
+
+    private static GitHubReleases LatestHas(string tag, string file) => new(new FakeGitHub(_ => new(HttpStatusCode.OK)
+    {
+        Content = new StringContent($$"""{"tag_name":"{{tag}}","assets":[{"name":"{{file}}","size":5}]}"""),
+    }));
 
     [Fact]
-    public async Task An_app_without_a_linux_version_says_so_and_github_is_not_asked_about_it()
+    public async Task An_app_whose_release_has_nothing_for_linux_says_so_and_cannot_be_ticked()
     {
-        var rows = LinuxApps.For(PackageKind.AppImage).Where(app => app.Name is "KillerShell" or "KillerMCP").Select(app => new AppChoice(app) { IsWanted = true }).ToList();
-        var gitHub = new FakeGitHub(_ => new(HttpStatusCode.InternalServerError));
+        var rows = Rows("KillerShell", "KillerMCP");
 
-        Assert.Null(await AppCheck.RunAsync(rows, (_, _) => null, new GitHubReleases(gitHub)));
+        Assert.Null(await AppCheck.RunAsync(rows, (_, _) => null, LatestHas("v1.8.2", "KillerShell.exe")));
 
         Assert.Equal(["NoVersion", "NoAppImage"], rows.Select(row => row.State.ToString()));
         Assert.All(rows, row => Assert.False(row.CanChoose || row.IsChosen));
         Assert.All(rows, row => Assert.True(row.IsAnswered));
-        Assert.Empty(gitHub.Asked);
+    }
+
+    [Fact]
+    public async Task An_app_is_on_offer_as_soon_as_its_release_has_a_file_for_linux()
+    {
+        var rows = Rows("KillerBench");
+
+        Assert.Null(await AppCheck.RunAsync(rows, (_, _) => null, LatestHas("v2.0.0", "KillerBench-x86_64.AppImage")));
+
+        Assert.Equal(AppState.New, rows[0].State);
+        Assert.True(rows[0].IsChosen);
+    }
+
+    [Fact]
+    public async Task Without_an_answer_no_app_is_said_to_have_no_linux_version()
+    {
+        var rows = Rows("KillerShell");
+
+        Assert.Equal(CheckFailure.Unreadable, await AppCheck.RunAsync(rows, (_, _) => null, new GitHubReleases(new FakeGitHub(_ => new(HttpStatusCode.InternalServerError)))));
+
+        Assert.Equal(AppState.NewUnknown, rows[0].State);
+        Assert.False(rows[0].IsAnswered);
+    }
+
+    /// <summary>Over GitHub's hourly limit only the release page answers, and it names no files.</summary>
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound, AppState.NoVersion)]
+    [InlineData(HttpStatusCode.Found, AppState.New)]
+    public async Task When_only_the_release_page_answers_the_file_itself_is_looked_for(HttpStatusCode file, AppState state)
+    {
+        var rows = Rows("KillerShell");
+        var gitHub = new FakeGitHub(request =>
+        {
+            string address = request.RequestUri!.AbsoluteUri;
+            if (request.RequestUri.Host == "api.github.com") return new(HttpStatusCode.Forbidden);
+            if (address.EndsWith("/KillerShell/releases/download/v1.8.2/KillerShell-x86_64.AppImage", StringComparison.Ordinal)) return new(file);
+            Assert.EndsWith("/releases/latest", address);
+            var page = new HttpResponseMessage(HttpStatusCode.Found);
+            page.Headers.Location = new Uri("https://github.com/SteveTheKiller/KillerShell/releases/tag/v1.8.2");
+            return page;
+        });
+
+        Assert.Null(await AppCheck.RunAsync(rows, (_, _) => null, new GitHubReleases(gitHub)));
+
+        Assert.Equal(state, rows[0].State);
     }
 
     [Theory]
