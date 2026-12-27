@@ -2,7 +2,7 @@
 
 One installer for every [Killer Tools](https://killertools.net) app on Windows and Linux.
 
-> **KillerSetup is in development, and there is no release yet.** This version runs on Windows, and its installing part hasn't been tried on a real computer yet.
+> **KillerSetup is in development, and there is no release yet.** On Windows, its installing part hasn't been tried on a real computer yet. On Linux it shows your apps and their versions, but it can't install them yet.
 
 - It installs the apps you pick, each with its own installer from its GitHub release, and updates the ones you already have. Portable copies are left alone.
 - It checks every download's checksum, signature and version before it runs.
@@ -11,11 +11,19 @@ One installer for every [Killer Tools](https://killertools.net) app on Windows a
 
 ## Building
 
-KillerSetup runs on .NET Framework 4.8, which Windows 11 and Windows 10 from version 1903 already have. Building it needs the .NET 10 SDK on Windows.
+On Windows, KillerSetup runs on .NET Framework 4.8, which Windows 11 and Windows 10 from version 1903 already have. Building it needs the .NET 10 SDK on Windows.
 
 ```powershell
 dotnet build KillerSetup.csproj
 dotnet test tests\KillerSetup.Tests\KillerSetup.Tests.csproj
+```
+
+The Linux version shares most of its code and uses Avalonia for the window. Building it needs the .NET 10 SDK and Python 3, which translates the window's layout first.
+
+```bash
+python3 Linux/translate.py
+dotnet build Linux/KillerSetup.Linux.csproj
+dotnet test tests/KillerSetup.Linux.Tests/KillerSetup.Linux.Tests.csproj
 ```
 
 ## License

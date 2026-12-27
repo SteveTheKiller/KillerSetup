@@ -1,0 +1,12 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="KillerSetup.App" Name="KillerSetup">
+  <Application.Styles>
+    <SimpleTheme/>
+    <!-- Every window takes the theme's own face unless it names one. In 98SE that's a different one. -->
+    <Style Selector=":is(Window)"><Setter Property="FontFamily" Value="{DynamicResource UiFont}"/></Style>
+  </Application.Styles>
+  <Application.Resources>
+    <ResourceDictionary>
+      <FontFamily x:Key="KillerIcons">avares://KillerSetup/Fonts/#Killer Icons</FontFamily>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>
