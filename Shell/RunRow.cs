@@ -19,7 +19,7 @@ public sealed class RunRow : INotifyPropertyChanged
         step.PropertyChanged += (_, _) => Say();
     }
 
-    /// <summary>The app, for its picture and wordmark. .NET 10 has neither, so it is empty there.</summary>
+    /// <summary>The app, for its picture and wordmark. Empty for .NET 10, whose row has the .NET logo.</summary>
     public string App => _step.Job?.App.Name ?? "";
     /// <summary>Marked, or the dot of .NET 10 would stand behind the 10 in Arabic.</summary>
     public string Name => BidiText.LeftToRight(_step.Name)!;

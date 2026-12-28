@@ -41,7 +41,12 @@ public partial class MainWindow
     }
 
     /// <summary>The app size is about to change, and the room is looked for once it has.</summary>
-    partial void ApplyAppScaleTo(double scale, ref bool handled) => MakeRoom();
+    partial void ApplyAppScaleTo(double scale, ref bool handled)
+    {
+        // The .NET logo may not get smaller than 50 pixels, so it doesn't shrink with a small app size.
+        Resources["DotNetLogoSize"] = Math.Ceiling(50 / Math.Min(1, scale));
+        MakeRoom();
+    }
 
     private void MakeRoom()
     {

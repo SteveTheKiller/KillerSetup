@@ -145,3 +145,5 @@ dotnet test tests/KillerSetup.Linux.Tests/KillerSetup.Linux.Tests.csproj
 ## License
 
 KillerSetup is licensed under the [GNU General Public License Version 3](LICENSE).
+
+The .NET logo is copyright of the .NET authors and isn't covered by that license. It comes unchanged from [dotnet/brand](https://github.com/dotnet/brand).

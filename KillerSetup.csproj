@@ -39,6 +39,7 @@
     <Resource Include="Resources\*.cur" />
     <Resource Include="Assets\Apps\*.ico" />
     <Resource Include="Assets\Box\*.png" />
+    <Resource Include="Assets\DotNet\*.png" />
     <None Include="LICENSE" CopyToPublishDirectory="PreserveNewest" />
     <!-- The fonts are embedded in the program, so their license notices travel beside it. -->
     <None Include="Fonts\*.txt" Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />

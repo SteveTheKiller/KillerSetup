@@ -57,6 +57,17 @@
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="Margin" Value="16,10,8,0"/>
         </Style>
+        <!-- The official .NET logo, unchanged. Its rules ask for 50 pixels or more and 13 free around it. See Assets/DotNet/README.md. -->
+        <sys:Double x:Key="DotNetLogoSize">50</sys:Double>
+        <Style x:Key="DotNetLogoStyle" TargetType="Image">
+            <Setter Property="Source" Value="/Assets/DotNet/dotnet-logo.png"/>
+            <Setter Property="Width" Value="{DynamicResource DotNetLogoSize}"/>
+            <Setter Property="Height" Value="{DynamicResource DotNetLogoSize}"/>
+            <Setter Property="Margin" Value="0,7"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
+            <Setter Property="Visibility" Value="Collapsed"/>
+        </Style>
         <!-- One app on the Working and Done pages: its picture, its name, how far it is, and what to do when it is open. -->
         <DataTemplate x:Key="RunRowTemplate">
             <Grid Margin="0,0,0,4">
@@ -69,6 +80,7 @@
                         <ColumnDefinition Width="42"/><ColumnDefinition Width="150"/><ColumnDefinition/><ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <kui:AppPicture App="{Binding App}" Width="30" Height="30" HorizontalAlignment="Left"/>
+                    <Image x:Name="DotNetLogo" Grid.ColumnSpan="2" Style="{StaticResource DotNetLogoStyle}"/>
                     <kui:AppWordmark Grid.Column="1" App="{Binding App}" Size="15" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                     <TextBlock x:Name="PlainName" Grid.Column="1" Text="{Binding Name}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"
                                Foreground="{DynamicResource TextBrush}" Visibility="Collapsed"/>
@@ -87,6 +99,8 @@
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding App}" Value="">
                     <Setter TargetName="PlainName" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="PlainName" Property="Margin" Value="21,0,0,0"/>
+                    <Setter TargetName="DotNetLogo" Property="Visibility" Value="Visible"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsOpen}" Value="True">
                     <Setter TargetName="Choices" Property="Visibility" Value="Visible"/>
@@ -113,6 +127,7 @@
                     <ColumnDefinition Width="42"/><ColumnDefinition Width="150"/><ColumnDefinition/>
                 </Grid.ColumnDefinitions>
                 <kui:AppPicture App="{Binding App}" Width="30" Height="30" HorizontalAlignment="Left"/>
+                <Image x:Name="DotNetLogo" Grid.ColumnSpan="2" Style="{StaticResource DotNetLogoStyle}"/>
                 <kui:AppWordmark Grid.Column="1" App="{Binding App}" Size="15" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                 <TextBlock x:Name="PlainName" Grid.Column="1" Text="{Binding Name}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"
                            Foreground="{DynamicResource TextBrush}" Visibility="Collapsed"/>
@@ -124,6 +139,8 @@
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding App}" Value="">
                     <Setter TargetName="PlainName" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="PlainName" Property="Margin" Value="21,0,0,0"/>
+                    <Setter TargetName="DotNetLogo" Property="Visibility" Value="Visible"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsCurrent}" Value="True">
                     <Setter TargetName="Mark" Property="Text" Value="&#xE73E;"/>

@@ -11,7 +11,7 @@ A setup wizard that installs the Killer Tools you pick and updates the ones you 
 - An open app is never closed unasked. You close it yourself, let KillerSetup ask it to close, or skip it.
 - Windows asks for permission once, and only for .NET 10 and apps that are installed for everyone. A new app is installed for your account, or for everyone if you tick that. An update keeps the kind of copy you have.
 - An app that is installed twice, for everyone and for your account, says so. Keep one updates the copy for everyone, removes the other one, and keeps your settings.
-- .NET 10 comes from Microsoft when a ticked app needs it and it's missing.
+- .NET 10 comes from Microsoft when a ticked app needs it and it's missing. Its row has the official .NET logo.
 - On Linux with apt, dnf, or zypper, KillerSetup's `.deb` or `.rpm` sets up the signed Killer Tools package repository, and your package manager installs the apps from it. Removing KillerSetup leaves the apps and the repository.
 - On other Linux systems, KillerSetup and the apps are AppImages, checked against their signed releases and added to your menu.
 - On Linux, the window connects KillerMCP to the AI apps in your account right after it is installed.

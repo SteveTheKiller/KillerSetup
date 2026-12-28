@@ -26,8 +26,6 @@ public partial class MainWindow
         if (AllIcons.Children.Count == 0)
             foreach (var app in _flow.Apps) AllIcons.Children.Add(new Controls.AppPicture { App = app.Name, Width = 48, Height = 48, Margin = new Thickness(0, 0, 14, 8) });
         NoneFound.Visibility = here.Apps.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        // Without an app's line above it, .NET 10 starts at the edge and leaves no room for a picture.
-        FoundList.Margin = new Thickness(here.Apps.Count == 0 ? -42 : 0, 0, 0, 0);
         FoundPart.Visibility = Visibility.Visible;
     }
 }
