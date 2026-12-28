@@ -33,6 +33,13 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Margin" Value="10,0,0,0"/>
         </Style>
+        <Style x:Key="StepCheck" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="8,1,0,0"/>
+        </Style>
         <Style x:Key="PageHeading" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{DynamicResource HeaderFont}"/>
             <Setter Property="FontWeight" Value="{DynamicResource HeaderFontWeight}"/>
@@ -224,7 +231,7 @@
             <RowDefinition Height="24"/>
         </Grid.RowDefinitions>
 
-        <!-- Title bar: the family's logo block. The wordmark is a PLACEHOLDER, set in the family's two faces. -->
+        <!-- Title bar: the family's logo block. "Setup" in mixed case, because the face's capital S is the dollar sign only beside small letters. -->
         <!-- Its background is a layer below the page, so the pane's shadow lies on it, and its logo and buttons are above. -->
         <Border Grid.Row="0" IsHitTestVisible="False" Background="{DynamicResource TitleBarBrush}"
                 kui:ThemeMotif.Part="Chrome" kui:ThemeMotif.BaseBrush="TitleBarBrush"/>
@@ -248,9 +255,9 @@
                         <Grid.RenderTransform><TranslateTransform Y="-5"/></Grid.RenderTransform>
                         <StackPanel Orientation="Horizontal" Margin="1,2,0,0" Opacity="{DynamicResource WordmarkShadowOpacity}">
                             <StackPanel.Effect><BlurEffect Radius="3"/></StackPanel.Effect>
-                            <TextBlock FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"><Run Text="Killer" Foreground="#D8000000"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="SETUP" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
+                            <TextBlock FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"><Run Text="Killer" Foreground="#D8000000"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Setup" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="#D8000000"/></TextBlock>
                         </StackPanel>
-                        <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"><Run Text="Killer" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="SETUP" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
+                        <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"><Run Text="Killer" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Setup" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
                     </Grid>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -301,10 +308,10 @@
                 </Grid>
                 <!-- Each step has a tab behind it that joins the page, out to the page's own edge. MainWindow.ShowPage shows the current one. -->
                 <StackPanel DockPanel.Dock="Top" Margin="-10,-8,-8,8">
-                    <Grid Height="33"><kui:SideTabFace x:Name="WelcomeTab"/><TextBlock x:Name="WelcomeStep" Style="{StaticResource StepName}" Text="{DynamicResource Str_Step_Welcome}"/></Grid>
-                    <Grid Height="33"><kui:SideTabFace x:Name="ChooseTab"/><TextBlock x:Name="ChooseStep" Style="{StaticResource StepName}" Text="{DynamicResource Str_Step_Choose}"/></Grid>
-                    <Grid Height="33"><kui:SideTabFace x:Name="WorkingTab"/><TextBlock x:Name="WorkingStep" Style="{StaticResource StepName}" Text="{DynamicResource Str_Step_Working}"/></Grid>
-                    <Grid Height="33"><kui:SideTabFace x:Name="DoneTab"/><TextBlock x:Name="DoneStep" Style="{StaticResource StepName}" Text="{DynamicResource Str_Step_Done}"/></Grid>
+                    <Grid Height="33"><kui:SideTabFace x:Name="WelcomeTab"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="WelcomeStep" Style="{StaticResource StepName}"/><TextBlock x:Name="WelcomeCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
+                    <Grid Height="33"><kui:SideTabFace x:Name="ChooseTab"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="ChooseStep" Style="{StaticResource StepName}"/><TextBlock x:Name="ChooseCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
+                    <Grid Height="33"><kui:SideTabFace x:Name="WorkingTab"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="WorkingStep" Style="{StaticResource StepName}"/><TextBlock x:Name="WorkingCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
+                    <Grid Height="33"><kui:SideTabFace x:Name="DoneTab"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="DoneStep" Style="{StaticResource StepName}"/><TextBlock x:Name="DoneCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
                 </StackPanel>
                 <kui:PackingBox x:Name="Box" Margin="0,0,0,14"/>
             </DockPanel>
@@ -548,7 +555,7 @@
                                 </Grid.ColumnDefinitions>
                                 <kui:AppPicture App="KillerSetup" Width="58" Height="58" Margin="0,0,15,0"/>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}"><Run Text="Killer" FontSize="17.21" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="SETUP" FontSize="25.85" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
+                                    <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}"><Run Text="Killer" FontSize="17.21" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Setup" FontSize="25.85" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
                                     <TextBlock FontSize="12" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap"><Run Text="{DynamicResource Str_About_DescA}"/><Hyperlink NavigateUri="https://killertools.net" RequestNavigate="AboutLink_Navigate" Foreground="{DynamicResource PrimaryBrush}" TextDecorations="{DynamicResource LinkLine}">Killer Tools</Hyperlink><Run Text="{DynamicResource Str_About_DescB}"/></TextBlock>
                                 </StackPanel>
                             </Grid>

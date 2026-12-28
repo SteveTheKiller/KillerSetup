@@ -125,20 +125,24 @@ public partial class MainWindow : Window
 
     private void ShowPage()
     {
-        (UIElement Page, FrameworkElement Step, Controls.SideTabFace Tab)[] pages =
-            [(WelcomePage, WelcomeStep, WelcomeTab), (ChoosePage, ChooseStep, ChooseTab), (RunPage, WorkingStep, WorkingTab), (RunPage, DoneStep, DoneTab)];
-        // The current step is marked with ink where the theme has it, and otherwise as the open tab of the page.
-        bool ink = TryFindResource("MarkerBrush") is not null, raised = TryFindResource("RetroTabJoinVisibility") is Visibility.Visible;
+        (UIElement Page, TextBlock Step, TextBlock Check, Controls.SideTabFace Tab, string Name)[] pages =
+            [(WelcomePage, WelcomeStep, WelcomeCheck, WelcomeTab, "Welcome"), (ChoosePage, ChooseStep, ChooseCheck, ChooseTab, "Choose"),
+             (RunPage, WorkingStep, WorkingCheck, WorkingTab, "Working"), (RunPage, DoneStep, DoneCheck, DoneTab, "Done")];
+        // The current step is the open tab of the page, in every theme. Where the theme has ink, its name is on the marker too.
+        bool raised = TryFindResource("RetroTabJoinVisibility") is Visibility.Visible;
         for (int i = 0; i < pages.Length; i++)
         {
-            bool here = i == (int)_flow.Page;
+            bool here = i == (int)_flow.Page, over = i < (int)_flow.Page;
+            pages[i].Step.Text = i + 1 + "\u2002" + LocaleManager.Loc("Str_Step_" + pages[i].Name);
+            // It keeps its place, so nothing moves when a step is over.
+            pages[i].Check.Visibility = over ? Visibility.Visible : Visibility.Hidden;
             pages[i].Page.Visibility = pages[i].Page == pages[(int)_flow.Page].Page ? Visibility.Visible : Visibility.Collapsed;
             KillerFamily.Theming.Marker.SetEnabled(pages[i].Step, here);
             Controls.SideTabFace.SetIsOpen(pages[i].Tab, here);
-            pages[i].Tab.Visibility = here && !ink ? Visibility.Visible : Visibility.Collapsed;
+            pages[i].Tab.Visibility = here ? Visibility.Visible : Visibility.Collapsed;
             // Over the page's left line, which is two pixels in 98SE.
             pages[i].Tab.Margin = new Thickness(0, 0, raised ? -2 : -1, 0);
-            pages[i].Step.SetResourceReference(TextBlock.ForegroundProperty, here ? "TextBrush" : "MutedTextBrush");
+            pages[i].Step.SetResourceReference(TextBlock.ForegroundProperty, here || over ? "TextBrush" : "MutedTextBrush");
         }
         ShowFound();
         // The updates that are ticked for the user drop into the box where they can see the ticks.
