@@ -108,6 +108,7 @@ With the AppImage, use its file name in place of `killersetup`.
 - `--quiet` never asks for permission and prints only the results. What would need permission fails and says so.
 - Without `--quiet`, Windows asks only when .NET 10 is missing, and Linux asks for a password as it does with the window.
 - An open app is never closed. One that can't be updated while it's open is skipped.
+- With `sudo`, a new KillerMCP isn't connected to your AI apps yet, because it only connects them from your own account. Run `killermcp-configure register` without `sudo` afterwards.
 
 Each app gets one line that says what became of it. The exit codes are:
 
