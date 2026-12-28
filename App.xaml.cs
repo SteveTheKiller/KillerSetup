@@ -9,6 +9,8 @@ public partial class App : Application
     internal const Theme DefaultTheme = Theme.Light;
     internal const Accent DefaultAccent = Accent.Green;
 
+    static App() => KillerFamily.Controls.SelectedWords.DrawOverSelection();
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
