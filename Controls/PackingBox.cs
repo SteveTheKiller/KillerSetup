@@ -30,7 +30,8 @@ public sealed class PackingBox : Panel
         internal readonly AppPicture Picture = new() { App = app.Name, Width = IconSize, Height = IconSize, RenderTransformOrigin = GradientPoint.At(.5, .5) };
     }
 
-    private readonly Canvas _art = new() { Width = BoxWidth, Height = BoxHeight, IsHitTestVisible = false };
+    // It shrinks towards its top left corner, where it is placed. Avalonia would take the middle.
+    private readonly Canvas _art = new() { Width = BoxWidth, Height = BoxHeight, IsHitTestVisible = false, RenderTransformOrigin = GradientPoint.At(0, 0) };
     private readonly Canvas _pile = new();
     private readonly StackPanel _lines = new();
     private readonly TranslateTransform _give = new();
