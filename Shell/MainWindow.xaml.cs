@@ -24,7 +24,7 @@ public partial class MainWindow : Window
 
     internal static Func<bool> IsElevated { get; set; } = HostComputer.IsElevated;
 
-    private static Computer ThisComputer() => new(DotNet.Has10(DotNetVersions()), CanElevate(), NeverAsks(), IsElevated());
+    private static Computer ThisComputer() => new(DotNet.Has10(DotNetVersions()), CanElevate(), NeverAsks(), IsElevated(), HostComputer.IsForSomeoneElse());
 
     /// <summary>The apps KillerSetup was started for, ticked when the window opens.</summary>
     internal static IReadOnlyList<KillerApp> Wanted { get; set; } = [];

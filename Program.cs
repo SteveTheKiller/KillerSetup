@@ -32,14 +32,14 @@ internal static class Program
         CliConsole.AttachToParent();
         using var stop = new CancellationTokenSource();
         Console.CancelKeyPress += (_, press) => { press.Cancel = true; stop.Cancel(); };
-        var here = new Computer(DotNet.Has10(HostComputer.DotNetVersions()), HostComputer.CanElevate(), HostComputer.NeverAsks(), HostComputer.IsElevated());
         return SetupCommands.RunAsync(args, new("KillerSetup.exe", AppInfo.Version ?? "", HostComputer.Apps, HostComputer.Installed,
-            HostComputer.Releases(null), here, HostComputer.HasRights(), HostComputer.Work), Console.Out, Console.Error, stop.Token).GetAwaiter().GetResult();
+            HostComputer.Releases(null), HostComputer.Here(), HostComputer.HasRights(), HostComputer.Work), Console.Out, Console.Error, stop.Token).GetAwaiter().GetResult();
     }
 
     /// <summary>Started as administrator, an installer would put everything there for everyone. So the window belongs to a
     /// copy with normal rights, and Windows asks when a run needs more. Where Windows has no such copy to give, this one
-    /// goes on, and work for one account is left alone.</summary>
+    /// goes on, and work for one account is left alone. So it is with another person's administrator password, and the apps
+    /// shown are still those of the person who is signed in.</summary>
     private static bool RestartedWithNormalRights(string arguments)
     {
         if (!InstallerExitCodes.IsElevated()) return false;

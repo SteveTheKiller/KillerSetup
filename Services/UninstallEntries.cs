@@ -9,6 +9,9 @@ internal static class UninstallEntries
 {
     internal static string? DisplayVersion(string app, bool allUsers) => Read(app, allUsers, "DisplayVersion");
 
+    /// <summary>The version another account has for itself. Its part of the registry is there while it is signed in.</summary>
+    internal static string? DisplayVersionOf(string app, string sid) => Read(RegistryHive.Users, sid + "\\", app, "DisplayVersion");
+
     /// <summary>The folder it is installed in.</summary>
     internal static string? Folder(string app, bool allUsers) => Read(app, allUsers, "InstallLocation") is { Length: > 3 } folder ? folder : null;
 
@@ -24,12 +27,14 @@ internal static class UninstallEntries
         return char.IsLetter(program[0]) && program.Substring(1, 2) == @":\" ? (program, command.Substring(end + 1).Trim()) : null;
     }
 
-    private static string? Read(string app, bool allUsers, string value)
+    private static string? Read(string app, bool allUsers, string value) => Read(allUsers ? RegistryHive.LocalMachine : RegistryHive.CurrentUser, "", app, value);
+
+    private static string? Read(RegistryHive root, string account, string app, string value)
     {
         try
         {
-            using var hive = RegistryKey.OpenBaseKey(allUsers ? RegistryHive.LocalMachine : RegistryHive.CurrentUser, RegistryView.Registry64);
-            using var entry = hive.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + app);
+            using var hive = RegistryKey.OpenBaseKey(root, RegistryView.Registry64);
+            using var entry = hive.OpenSubKey(account + @"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + app);
             return entry?.GetValue(value) as string;
         }
         catch (Exception error) when (error is IOException or SecurityException or UnauthorizedAccessException) { return null; }

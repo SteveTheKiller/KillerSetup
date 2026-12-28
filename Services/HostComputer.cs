@@ -9,8 +9,11 @@ internal static class HostComputer
     internal static IReadOnlyList<KillerApp> Apps => KillerApps.All;
     internal static IReleases Releases(System.Net.Http.HttpMessageHandler? network) => new GitHubReleases(network);
 
-    /// <summary>The version of an installed app, for everyone or for this account.</summary>
-    internal static string? Installed(string app, bool everyone) => UninstallEntries.DisplayVersion(app, everyone);
+    /// <summary>The version of an installed app, for everyone or for the person who is signed in.</summary>
+    internal static string? Installed(string app, bool everyone) =>
+        SignedInPerson.Here.DisplayVersion(app, everyone, UninstallEntries.DisplayVersion, UninstallEntries.DisplayVersionOf);
+    internal static bool IsForSomeoneElse() => SignedInPerson.Here.IsSomeoneElse;
+    internal static Computer Here() => new(DotNet.Has10(DotNetVersions()), CanElevate(), NeverAsks(), IsElevated(), IsForSomeoneElse());
     internal static IReadOnlyList<string> DotNetVersions() => InstalledDotNet.DesktopVersions();
     internal static bool CanElevate() => AccountRights.IsAdministratorAccount();
     internal static bool NeverAsks() => AccountRights.IsAlwaysAdministrator();

@@ -15,7 +15,7 @@ internal sealed class InstallWork : IInstallWork, IDisposable
     private readonly Downloads _downloads = new(Path.Combine(Path.GetTempPath(), "KillerSetup-" + Guid.NewGuid().ToString("N")));
 
     public bool HasNet10 => DotNet.Has10(InstalledDotNet.DesktopVersions());
-    public string? DisplayVersion(string app, bool everyone) => UninstallEntries.DisplayVersion(app, everyone);
+    public string? DisplayVersion(string app, bool everyone) => HostComputer.Installed(app, everyone);
 
     public Task<ReadyFile> DownloadAsync(AppJob? job, Action<long, long?> progress, CancellationToken cancel) =>
         job is null ? _downloads.Net10Async(progress, cancel) : _downloads.AppAsync(job, progress, cancel);
@@ -23,7 +23,7 @@ internal sealed class InstallWork : IInstallWork, IDisposable
     public Task<int> InstallAsync(AppJob job, ReadyFile file)
     {
         // As administrator the installer would put the app there for everyone, unless it never does that.
-        if (InstallerExitCodes.IsElevated() && !(job.App.OneAccountOnly && AccountRights.IsAlwaysAdministrator())) throw new InstallException(Problem.RunsAsAdministrator);
+        if (InstallerExitCodes.IsElevated() && !(job.App.OneAccountOnly && HostComputer.Here().CanWorkForAccount)) throw new InstallException(Problem.RunsAsAdministrator);
         return Task.Run(() =>
         {
             try { return InstallerProcess.Run(file.Path, net10: false); }
@@ -56,7 +56,7 @@ internal sealed class InstallWork : IInstallWork, IDisposable
     public Task<int> RemoveAccountCopyAsync(AppJob job)
     {
         // It is a program of the account's own, so it never gets rights the account doesn't always have.
-        if (InstallerExitCodes.IsElevated() && !AccountRights.IsAlwaysAdministrator()) throw new InstallException(Problem.RunsAsAdministrator);
+        if (!HostComputer.Here().CanWorkForAccount) throw new InstallException(Problem.RunsAsAdministrator);
         if (UninstallEntries.QuietUninstall(job.App.Name, allUsers: false) is not { } uninstall) throw new InstallException(Problem.Failed);
         return Task.Run(async () =>
         {

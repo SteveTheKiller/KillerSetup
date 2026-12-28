@@ -95,6 +95,24 @@ public class ForEveryoneTests
         Assert.True(twice.CanKeepOne);
     }
 
+    /// <summary>A standard account started it with an administrator's password. With the built-in Administrator's, Windows
+    /// never asks, and work for one account would go to that Administrator and not to the person at the screen.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Started_with_another_persons_password_it_leaves_every_single_account_alone(bool builtInAdministrator)
+    {
+        var someoneElses = Usual with { IsElevated = true, AlwaysAdministrator = builtInAdministrator, ForSomeoneElse = true };
+        AppChoice one = App("KillerMCP", someoneElses, oneAccountOnly: true), mcp = App("KillerMCP", someoneElses, oneAccountOnly: true, copies: Mine),
+            mine = App("Mine", someoneElses, copies: Mine), twice = App("Twice", someoneElses, copies: [Ours, Mine]), ours = App("Ours", someoneElses, copies: Ours);
+        Flow(someoneElses, one, mcp, mine, twice, ours);
+
+        Assert.All([one, mcp, mine], app => Assert.Equal(AppState.RunsAsAdministrator, app.State));
+        Assert.Equal(AppState.Twice, twice.State);
+        Assert.False(twice.CanKeepOne);
+        Assert.True(ours.IsChosen);
+    }
+
     [Theory]
     [InlineData(true, 1, true)]    // Windows never asks
     [InlineData(true, 2, false)]   // this window was started as administrator, and anyone may have said yes to that

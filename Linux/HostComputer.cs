@@ -28,6 +28,7 @@ internal static class HostComputer
     internal static bool CanElevate() => true;
     internal static bool NeverAsks() => false;
     internal static bool IsElevated() => false;
+    internal static bool IsForSomeoneElse() => false;
     /// <summary>This is root, so nothing has to be asked for.</summary>
     internal static bool HasRights() => Environment.IsPrivilegedProcess;
     internal static IInstallWork Work() => new PackageWork();
