@@ -37,7 +37,8 @@ public partial class App : Application
         FollowThemeVariant();
         ThemeManager.ThemeChanged += FollowThemeVariant;
         KillerFamily.Compat.TreeExtensions.TrackInput();
-        if (OnWayland) KillerFamily.Accessibility.ScreenReader.StartOnWayland();
+        KillerFamily.Compat.SelectedText.Track();   // a closed list shows its choice in the new language
+        if (OnWayland) { KillerFamily.Accessibility.ScreenReader.StartOnWayland(); KillerFamily.Compat.WaylandPointer.Start(); }
         TextInputMenu.Register();
         KillerFamily.Controls.WheelNotch.Register();   // the wheel moves every view as far as on Windows
         // A tooltip sits inside a margin that holds its shadow, so it moves back by that margin.
