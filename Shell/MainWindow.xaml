@@ -425,12 +425,7 @@
                     </DockPanel>
                 </Border>
                 <!-- 98SE's raised page, in the same lines as the tab that joins it and as the kit's SideTabs. -->
-                <Grid IsHitTestVisible="False" Visibility="{DynamicResource RetroTabJoinVisibility}">
-                    <Border BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="1,1,0,0"/>
-                    <Border BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="0,0,1,1"/>
-                    <Border BorderBrush="{DynamicResource BevelInnerLightBrush}" BorderThickness="1,1,0,0" Margin="1"/>
-                    <Border BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="0,0,1,1" Margin="1"/>
-                </Grid>
+                <kui:RaisedEdge/>
             </kl:UnclippedGrid>
         </kl:UnclippedGrid>
 

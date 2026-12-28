@@ -5,10 +5,11 @@ using Xunit;
 namespace KillerSetup.Tests;
 
 /// <summary>In 98SE the page is a tab control's page, raised by two lines a side, and the open step's tab joins it. The lines are
-/// KillerScan's: white and light gray at the top and left, black and dark gray at the right and foot.</summary>
+/// the kit's RaisedEdge, and the kit's own tests check how it draws them.</summary>
 public class RaisedPageTests
 {
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
+    private static readonly XNamespace Kit = "clr-namespace:KillerSetup.Controls";
 
     private static XElement Pane()
     {
@@ -18,24 +19,12 @@ public class RaisedPageTests
             .Descendants().Single(part => (string?)part.Attribute(X + "Name") == "ContentPane");
     }
 
-    [Theory]
-    [InlineData("BevelLightBrush", "1,1,0,0", null)]
-    [InlineData("BevelInnerLightBrush", "1,1,0,0", "1")]
-    [InlineData("BevelDarkBrush", "0,0,1,1", "1")]
-    [InlineData("BevelOuterDarkBrush", "0,0,1,1", null)]
-    public void The_page_has_both_raised_lines(string brush, string sides, string? inside)
-    {
-        var line = Assert.Single(Pane().Elements().Last().Elements(), part => (string?)part.Attribute("BorderBrush") == "{DynamicResource " + brush + "}");
-        Assert.Equal(sides, (string?)line.Attribute("BorderThickness"));
-        Assert.Equal(inside, (string?)line.Attribute("Margin"));
-    }
-
     [Fact]
-    public void Only_98SE_draws_them_over_everything_and_they_take_no_clicks()
+    public void The_kits_raised_edge_lies_over_everything_on_the_page()
     {
-        var edge = Pane().Elements().Last();
-        Assert.Equal("{DynamicResource RetroTabJoinVisibility}", (string?)edge.Attribute("Visibility"));
-        Assert.Equal("False", (string?)edge.Attribute("IsHitTestVisible"));
+        var edge = Assert.Single(Pane().Descendants(Kit + "RaisedEdge"));
+        Assert.Same(Pane().Elements().Last().Name, edge.Name);
+        Assert.Empty(edge.Attributes());
     }
 
     [Fact]
