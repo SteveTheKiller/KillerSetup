@@ -25,8 +25,6 @@ def main_window():
     load=w.load
     def named(p):
         e=load(p)
-        for b in e.getElementsByTagName('Border'):   # the Linux frame drags the window by it
-            if b.getAttribute('Height')=='{DynamicResource TitleBarHeight}': b.setAttribute('x:Name','TitleBarGrid'); break
         # Avalonia won't make the wordmark's line shorter than its margins, so its letters already start higher than in WPF.
         lifts=[t for t in e.getElementsByTagName('TranslateTransform') if t.getAttribute('Y')=='-5']
         if len(lifts)!=1: raise SystemExit("translate: expected one wordmark lift, the title bar's, found %d"%len(lifts))

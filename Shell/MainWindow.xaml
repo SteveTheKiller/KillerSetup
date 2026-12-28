@@ -240,8 +240,9 @@
                 <ImageBrush x:Name="TitleGrainBrush" TileMode="Tile" ViewportUnits="Absolute" Viewport="0,0,256,256" Stretch="None"/>
             </Border.Background>
         </Border>
-        <Border Grid.Row="0" Background="Transparent" Panel.ZIndex="1" Height="{DynamicResource TitleBarHeight}">
-            <Grid>
+        <Border x:Name="TitleBarGrid" Grid.Row="0" Background="Transparent" Panel.ZIndex="1" Height="{DynamicResource TitleBarHeight}">
+            <!-- Everything that takes the app size, as one piece (TitleBar.cs). -->
+            <Grid x:Name="TitleBarParts">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="{DynamicResource TitleLogoMargin}"
                             RenderTransform="{DynamicResource TitleLogoTransform}">
                     <kui:AppPicture App="KillerSetup" Width="{DynamicResource MainTitleIconSize}" Height="{DynamicResource MainTitleIconSize}"

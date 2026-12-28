@@ -34,7 +34,9 @@ public partial class MainWindow
 
     partial void BeforeWorkAreaFit()
     {
-        SizeFooter();   // the display's scale is known by now
+        // The display's scale is known by now.
+        SizeTitleBar();
+        SizeFooter();
         FindRoom();
     }
 
@@ -43,6 +45,7 @@ public partial class MainWindow
 
     private void MakeRoom()
     {
+        SizeTitleBar();
         SizeFooter();
         if (!IsLoaded) return;
         // After the new theme, words or size have reached the page.

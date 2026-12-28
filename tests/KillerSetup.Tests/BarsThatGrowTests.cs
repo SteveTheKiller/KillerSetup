@@ -4,11 +4,11 @@ using Xunit;
 
 namespace KillerSetup.Tests;
 
-/// <summary>The footer grows with the app size as one piece. What stands outside the two grids that grow would keep its size.</summary>
-public class FooterTests
+/// <summary>The title bar and the footer grow with the app size, each as one piece. What stands outside the grids that grow
+/// would keep its size.</summary>
+public class BarsThatGrowTests
 {
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
-    private static readonly string[] Ground = ["Border.Background", "ImageBrush"];
 
     private static string Source(params string[] path)
     {
@@ -22,14 +22,20 @@ public class FooterTests
     private static XElement Named(string name) => Window.Descendants().Single(part => (string?)part.Attribute(X + "Name") == name);
 
     [Theory]
+    [InlineData("LogoBar", "TitleBarParts")]
+    [InlineData("MinimizeBtn", "TitleBarParts")]
+    [InlineData("MaximizeBtn", "TitleBarParts")]
+    [InlineData("CloseBtn", "TitleBarParts")]
     [InlineData("StatusText", "FooterParts")]
     [InlineData("TotalBar", "FooterParts")]
     [InlineData("FooterCell", "FooterParts")]
     [InlineData("ResizeGripDots", "FooterGrip")]
-    public void Everything_in_the_footer_is_in_a_grid_that_grows(string part, string grid) => Assert.Contains(Named(grid), Named(part).Ancestors());
+    public void Everything_in_a_bar_is_in_a_grid_that_grows(string part, string grid) => Assert.Contains(Named(grid), Named(part).Ancestors());
 
-    [Fact]
-    public void The_footers_grain_keeps_its_size() => Assert.DoesNotContain(Named("StatusGrainBrush"), Named("FooterParts").Descendants());
+    [Theory]
+    [InlineData("TitleGrainBrush", "TitleBarParts")]
+    [InlineData("StatusGrainBrush", "FooterParts")]
+    public void A_bars_grain_keeps_its_size(string grain, string grid) => Assert.DoesNotContain(Named(grain), Named(grid).Descendants());
 
     [Fact]
     public void The_sunken_cell_is_drawn_on_whole_pixels()
@@ -39,6 +45,7 @@ public class FooterTests
     }
 
     [Theory]
+    [InlineData("TitleBarParts")]
     [InlineData("FooterParts")]
     [InlineData("FooterGrip")]
     public void The_grids_that_grow_have_no_size_of_their_own(string name)
