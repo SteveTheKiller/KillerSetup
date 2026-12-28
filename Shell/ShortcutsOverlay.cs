@@ -625,7 +625,13 @@ namespace KillerSetup.Shell
             // so the two stay balanced without splitting a group at an arbitrary row. An action
             // with several keys (a compatibility alias) is one row, its keys joined.
             int leftRows = 0, rightRows = 0;
-            foreach (KsCat cat in Enum.GetValues(typeof(KsCat)))
+#if NET5_0_OR_GREATER
+            // A native build can't look an enum's values up by its type, and warns about it.
+            var cats = Enum.GetValues<KsCat>();
+#else
+            var cats = (KsCat[])Enum.GetValues(typeof(KsCat));
+#endif
+            foreach (var cat in cats)
             {
                 var rows = new List<(string Keys, string LabelKey)>();
                 foreach (var b in KsAll)
