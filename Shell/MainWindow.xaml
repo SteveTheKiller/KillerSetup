@@ -323,8 +323,6 @@
                 <Border Background="{DynamicResource ContentPaneBrush}" CornerRadius="{DynamicResource PanelCornerRadius}" IsHitTestVisible="False"
                         kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="ContentPaneBrush"/>
                 <Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
-                <Border IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelDarkBrush}" BorderThickness="{DynamicResource PaneBevelLightThickness}"/>
-                <Border IsHitTestVisible="False" BorderBrush="{DynamicResource PaneBevelLightBrush}" BorderThickness="{DynamicResource PaneBevelDarkThickness}"/>
                 <Border BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}">
                     <!-- 8 at the sides for the tiles; the words stand 16 further in. -->
                     <DockPanel x:Name="PageArea" Margin="8,20,8,8">
@@ -426,6 +424,13 @@
                         </Grid>
                     </DockPanel>
                 </Border>
+                <!-- 98SE's raised page, in the same lines as the tab that joins it and as the kit's SideTabs. -->
+                <Grid IsHitTestVisible="False" Visibility="{DynamicResource RetroTabJoinVisibility}">
+                    <Border BorderBrush="{DynamicResource BevelLightBrush}" BorderThickness="1,1,0,0"/>
+                    <Border BorderBrush="{DynamicResource BevelOuterDarkBrush}" BorderThickness="0,0,1,1"/>
+                    <Border BorderBrush="{DynamicResource BevelInnerLightBrush}" BorderThickness="1,1,0,0" Margin="1"/>
+                    <Border BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="0,0,1,1" Margin="1"/>
+                </Grid>
             </kl:UnclippedGrid>
         </kl:UnclippedGrid>
 
