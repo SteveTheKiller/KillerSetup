@@ -13,7 +13,7 @@ public partial class MainWindow
     private void SizeTitleBar()
     {
         double tall = TryFindResource("TitleBarHeight") is double set && set > 0 ? set : 29;
-        bool classic = ThemeManager.Current == Theme.SE98;
+        bool classic = ThemeManager.Current == Services.Theme.SE98;
         double height = TitleBarSize.Grow(TitleBarParts, tall, _appScale, classic);
         // The buttons end where the bar does, also where whole pixels made it another height than the size alone. In 98SE
         // their size is TitleBarSize's.
