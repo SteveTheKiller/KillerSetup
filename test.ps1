@@ -8,7 +8,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-# These files never need the tests again. Anything a test reads must stay out of this list.
+# These files never need the tests again. Anything a test reads must stay out of this list. PersonalPathTests.cs is the one
+# exception: it reads every tracked file, so after editing one of these, run that test alone.
 $docs = '^(README|CONTRIBUTING|CHANGELOG)\.md$'
 . (Join-Path $PSScriptRoot 'build\docs-only-tests.ps1')
 $pass = Start-TestPass $PSScriptRoot $docs -Full:$PSBoundParameters.ContainsKey('ResultsDirectory')
