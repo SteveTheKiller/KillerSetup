@@ -84,7 +84,13 @@ On Windows, in the folder with `KillerSetup.exe`:
 .\KillerSetup.exe list | Out-Host
 ```
 
-`| Out-Host` makes PowerShell wait until it's done and sets `$LASTEXITCODE`. A batch file waits without it.
+`| Out-Host` makes PowerShell wait until it's done and sets `$LASTEXITCODE`. This waits too, and gives the exit code itself:
+
+```powershell
+(Start-Process .\KillerSetup.exe 'install all --quiet' -Wait -PassThru).ExitCode
+```
+
+A batch file waits without either.
 
 On Linux:
 
