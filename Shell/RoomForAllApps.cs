@@ -32,13 +32,18 @@ public partial class MainWindow
         };
     }
 
-    partial void BeforeWorkAreaFit() => FindRoom();
+    partial void BeforeWorkAreaFit()
+    {
+        SizeFooter();   // the display's scale is known by now
+        FindRoom();
+    }
 
     /// <summary>The app size is about to change, and the room is looked for once it has.</summary>
     partial void ApplyAppScaleTo(double scale, ref bool handled) => MakeRoom();
 
     private void MakeRoom()
     {
+        SizeFooter();
         if (!IsLoaded) return;
         // After the new theme, words or size have reached the page.
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(() =>

@@ -432,31 +432,35 @@
         <Border Grid.Row="2" Panel.ZIndex="-1" Background="{DynamicResource FooterBackgroundBrush}"
                 kui:ThemeMotif.Part="Chrome" kui:ThemeMotif.BaseBrush="FooterBackgroundBrush">
             <Grid Margin="{DynamicResource FooterPadding}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <Border Grid.ColumnSpan="2" IsHitTestVisible="False" Opacity="{DynamicResource GrainOpacity}" Margin="-16,0">
+                <Border IsHitTestVisible="False" Opacity="{DynamicResource GrainOpacity}" Margin="-16,0">
                     <Border.Background>
                         <ImageBrush x:Name="StatusGrainBrush" TileMode="Tile" ViewportUnits="Absolute" Viewport="0,0,256,256" Stretch="None"/>
                     </Border.Background>
                 </Border>
-                <Grid Grid.Column="0" Margin="{DynamicResource FooterCellMargin}">
-                    <DockPanel LastChildFill="False">
-                        <TextBlock x:Name="StatusText" TextTrimming="CharacterEllipsis" Margin="{DynamicResource FooterStatusInset}"
-                                   Foreground="{DynamicResource MutedTextBrush}" FontFamily="{DynamicResource BrandSansFont}"
-                                   FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center"/>
-                        <!-- The whole run. The words before it count the apps. -->
-                        <kui:ProgressLine x:Name="TotalBar" Width="180" Margin="12,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
-                    </DockPanel>
-                    <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FooterBevelDarkBrush}" BorderThickness="{DynamicResource FooterCellLightThickness}"/>
-                    <Border IsHitTestVisible="False" BorderBrush="{DynamicResource FooterBevelLightBrush}" BorderThickness="{DynamicResource FooterCellDarkThickness}"/>
+                <!-- Everything that takes the app size, as one piece (Footer.cs). -->
+                <Grid x:Name="FooterParts">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0" Margin="{DynamicResource FooterCellMargin}">
+                        <DockPanel LastChildFill="False">
+                            <TextBlock x:Name="StatusText" TextTrimming="CharacterEllipsis" Margin="{DynamicResource FooterStatusInset}"
+                                       Foreground="{DynamicResource MutedTextBrush}" FontFamily="{DynamicResource BrandSansFont}"
+                                       FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center"/>
+                            <!-- The whole run. The words before it count the apps. -->
+                            <kui:ProgressLine x:Name="TotalBar" Width="180" Margin="12,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                        </DockPanel>
+                        <kfc:FooterSunken/>
+                    </Grid>
+                    <kfc:FooterCorner x:Name="FooterCell" Grid.Column="1"/>
                 </Grid>
-                <kfc:FooterCorner x:Name="FooterCell" Grid.Column="1"/>
             </Grid>
         </Border>
 
-        <Canvas x:Name="ResizeGripDots" Grid.Row="2" Width="13" Height="13" Panel.ZIndex="50"
+        <!-- The resize grip grows with the footer. -->
+        <Grid x:Name="FooterGrip" Grid.Row="2" Panel.ZIndex="50">
+        <Canvas x:Name="ResizeGripDots" Width="13" Height="13"
                 HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,4"
                 Background="Transparent" MouseLeftButtonDown="ResizeGrip_MouseDown">
             <Canvas Visibility="{DynamicResource GripDotsVisibility}">
@@ -476,6 +480,7 @@
                 <Line X1="12.5" Y1="10.5" X2="10.5" Y2="12.5" Stroke="{DynamicResource BevelLightBrush}" StrokeThickness="1" SnapsToDevicePixels="True"/>
             </Canvas>
         </Canvas>
+        </Grid>
 
         <!-- The F1 card (Shell/ShortcutsOverlay.cs), the kit's. Before About, so About wins when both could show. -->
         <Grid x:Name="ShortcutsOverlay" Grid.RowSpan="3" Panel.ZIndex="8900" Visibility="Collapsed"
