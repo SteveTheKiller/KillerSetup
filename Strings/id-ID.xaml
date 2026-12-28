@@ -97,10 +97,10 @@
     <sys:String x:Key="Str_Problem_AppOpen">Dilewati karena aplikasinya sedang terbuka.</sys:String>
     <sys:String x:Key="Str_Problem_Busy">Aplikasi masih terbuka, atau instalasi lain sedang berjalan.</sys:String>
     <sys:String x:Key="Str_Problem_NoNet10">Ini memerlukan .NET 10, yang tidak terinstal.</sys:String>
-    <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup berjalan sebagai administrator dan tidak bisa menginstal hanya untuk akun Anda.</sys:String>
+    <sys:String x:Key="Str_Problem_RunsAsAdministrator">KillerSetup sedang berjalan sebagai administrator dan tidak bisa menginstal hanya untuk akun Anda.</sys:String>
     <sys:String x:Key="Str_Problem_SettingsSaved">Pengaturan aplikasi ini tidak bisa dikembalikan. Pengaturannya disimpan di {0}</sys:String>
-    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup berjalan sebagai administrator</sys:String>
-    <sys:String x:Key="Str_Working_AsAdministrator">Diinstal untuk semua pengguna komputer ini, karena KillerSetup berjalan sebagai administrator: {0}.</sys:String>
+    <sys:String x:Key="Str_State_RunsAsAdministrator">KillerSetup sedang berjalan sebagai administrator</sys:String>
+    <sys:String x:Key="Str_Working_AsAdministrator">Diinstal untuk semua pengguna komputer ini, karena KillerSetup sedang berjalan sebagai administrator: {0}.</sys:String>
     <sys:String x:Key="Str_Problem_NotNeeded">Tidak diinstal karena sekarang tidak ada aplikasi yang membutuhkannya.</sys:String>
     <sys:String x:Key="Str_Problem_StoppedUpdated">Salinan untuk semua sudah yang terbaru. Anda menghentikannya sebelum salinan lainnya dihapus.</sys:String>
     <sys:String x:Key="Str_Problem_Stopped">Tidak diinstal karena Anda menghentikannya.</sys:String>
