@@ -105,6 +105,9 @@ public sealed class AppChoice(KillerApp app) : INotifyPropertyChanged
         IsChosen = true;
     }
 
+    /// <summary>It is a KillerMCP that can say which AI apps it is in, for the account this program runs as.</summary>
+    public bool CanConnectAiApps => Name == "KillerMCP" && _installed >= AiApps.KillerMcpApps.First && _computer.CanWorkForAccount;
+
     /// <summary>There is something to do: a known release that is not here yet, or two copies of which one goes.</summary>
     public bool CanChoose => State is AppState.New or AppState.Update or AppState.KeepOne;
 

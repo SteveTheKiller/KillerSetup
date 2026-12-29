@@ -32,6 +32,8 @@ internal static class HostComputer
     /// <summary>This is root, so nothing has to be asked for.</summary>
     internal static bool HasRights() => Environment.IsPrivilegedProcess;
     internal static IInstallWork Work() => new PackageWork();
+    /// <summary>The package puts it here. There is no KillerMCP AppImage.</summary>
+    internal static Features.AiApps.IAiApps AiApps() => Features.AiApps.KillerMcpApps.At("/usr/bin/killermcp-configure");
 
     /// <summary>What an AppImage needs first on a system with a package manager. A package of ours has its helper with it.</summary>
     internal static IOwnPackage? OwnPackage()

@@ -35,6 +35,19 @@
     <sys:String x:Key="Str_Package_Downloading">Downloading the KillerSetup package.</sys:String>
     <sys:String x:Key="Str_Package_Installing">Installing the KillerSetup package. Your system asks for permission first.</sys:String>
     <sys:String x:Key="Str_Package_Kept">Your system didn't install the KillerSetup package. It was checked and is saved as {0}. Try again, or open the file with your system's own installer.</sys:String>
+    <!-- The page from the button on KillerMCP's tile. The button has room for about twelve letters, so where the title is longer it says only AI. -->
+    <sys:String x:Key="Str_Ai_Button">AI apps</sys:String>
+    <sys:String x:Key="Str_Ai_Title">AI apps</sys:String>
+    <sys:String x:Key="Str_Ai_Intro">KillerMCP works in the AI apps that are connected. Restart an app after you change it.</sys:String>
+    <sys:String x:Key="Str_Ai_Looking">Looking for your AI apps...</sys:String>
+    <sys:String x:Key="Str_Ai_NoAnswer">KillerMCP didn't answer.</sys:String>
+    <sys:String x:Key="Str_Ai_State_Connected">Connected</sys:String>
+    <sys:String x:Key="Str_Ai_State_NotConnected">Not connected</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsAttention">Needs attention</sys:String>
+    <sys:String x:Key="Str_Ai_State_NotInstalled">Not on this computer</sys:String>
+    <sys:String x:Key="Str_Ai_Connect">Connect</sys:String>
+    <sys:String x:Key="Str_Ai_Disconnect">Disconnect</sys:String>
+    <sys:String x:Key="Str_Ai_Details">Details</sys:String>
     <sys:String x:Key="Str_Choose_Title">Choose apps</sys:String>
     <sys:String x:Key="Str_Choose_Text">Tick the apps you want. The ones with an update are ticked for you.</sys:String>
     <!-- One button above the apps. It says Clear once every app that can be ticked is. -->

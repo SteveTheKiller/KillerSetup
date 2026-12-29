@@ -65,11 +65,11 @@ public partial class MainWindow
     {
         var screen = ScreenForTests ?? WorkArea();
         var tiles = AppTiles();
-        // The rows of a run and of what is on this computer scroll, so they have no say.
-        var pages = new UIElement[] { WelcomePage, ChoosePage, RunPage, FoundPart };
+        // The rows of a run, of the AI apps and of what is on this computer scroll, so they have no say.
+        var pages = new UIElement[] { WelcomePage, ChoosePage, AiAppsPage, RunPage, FoundPart };
         var shown = pages.Select(page => page.Visibility).ToArray();
         var note = CheckNote.Visibility;
-        foreach (var page in pages) page.Visibility = page == RunPage || page == FoundPart ? Visibility.Collapsed : Visibility.Visible;
+        foreach (var page in pages) page.Visibility = page == RunPage || page == FoundPart || page == AiAppsPage ?Visibility.Collapsed : Visibility.Visible;
 
         (double Width, double Height)? room = null;
         foreach (bool tight in new[] { false, true })
@@ -157,6 +157,7 @@ public partial class MainWindow
     private List<AppTile> AppTiles()
     {
         // The rows are made when the list is measured for the first time.
+        var shown = ChoosePage.Visibility;
         ChoosePage.Visibility = Visibility.Visible;
         RootGrid.Measure(new Size(NarrowestWindow, double.PositiveInfinity));
         var tiles = new List<AppTile>();
@@ -169,7 +170,7 @@ public partial class MainWindow
             }
         }
         Look(AppList);
-        ChoosePage.Visibility = _flow.Page == Features.Wizard.SetupPage.ChooseApps ? Visibility.Visible : Visibility.Collapsed;
+        ChoosePage.Visibility = shown;
         return tiles;
     }
 }

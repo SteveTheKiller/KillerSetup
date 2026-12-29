@@ -13,6 +13,7 @@
   <!-- The page flow and the version check have no window in them, so they are tested on their own. -->
   <ItemGroup>
     <Compile Include="..\..\Features\Wizard\*.cs" Link="Wizard\%(Filename)%(Extension)" />
+    <Compile Include="..\..\Features\AiApps\*.cs" Link="AiApps\%(Filename)%(Extension)" />
     <Compile Include="..\..\Features\Catalog\*.cs" Link="Catalog\%(Filename)%(Extension)" />
     <Compile Include="..\..\Features\Install\*.cs" Link="Install\%(Filename)%(Extension)" />
     <Compile Include="..\..\Features\CommandLine\*.cs" Link="CommandLine\%(Filename)%(Extension)" />

@@ -6,6 +6,10 @@
 
 - A window that opens maximized shows the right mark on its button at once.
 
+### Added
+
+- With KillerMCP 2.0.3 or later, its tile has an AI apps button. The page behind it shows which AI apps have KillerMCP and connects or disconnects each one, on Windows and Linux.
+
 ## [2.0.0] - 2026-12-28
 
 A setup wizard that installs the Killer Tools you pick and updates the ones you have, on Windows and Linux.

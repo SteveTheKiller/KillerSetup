@@ -21,6 +21,9 @@ internal static class HostComputer
     /// <summary>Nothing has to be asked for here.</summary>
     internal static bool HasRights() => IsElevated();
     internal static IInstallWork Work() => new InstallWork();
+    /// <summary>The program beside the account's own KillerMCP, which is never installed for everyone.</summary>
+    internal static Features.AiApps.IAiApps AiApps() => Features.AiApps.KillerMcpApps.At(
+        UninstallEntries.Folder("KillerMCP", allUsers: false) is { } folder ? System.IO.Path.Combine(folder, "KillerMCP.Configure.exe") : null);
     internal static IOwnPackage? OwnPackage() => null;
 
     /// <summary>The program's own file, for its checksum on the About card.</summary>

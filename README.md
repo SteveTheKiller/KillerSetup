@@ -21,6 +21,7 @@ KillerSetup is the free, open-source installer for the [Killer Tools](https://ki
 - Adds the signed Killer Tools repository on Linux, so apps update with your system
 - Installs AppImages on other Linux systems and adds them to your menu
 - Connects KillerMCP to your AI apps on Linux
+- Shows which AI apps have KillerMCP, and connects or disconnects each one
 - Installs, updates, and lists apps from the command line
 - Runs without questions for scripts, and reports whether everything worked
 - 14 themes, 28 languages, and keyboard shortcuts

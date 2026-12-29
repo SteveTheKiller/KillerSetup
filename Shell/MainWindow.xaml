@@ -120,6 +120,57 @@
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
+        <!-- One AI app: its name, whether KillerMCP is in it, and the button that changes it. Details opens the line below. -->
+        <DataTemplate x:Key="AiAppRowTemplate">
+            <Grid Margin="0,0,0,5">
+                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                        CornerRadius="{DynamicResource ControlCornerRadius}"
+                        kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="SurfaceBrush" kui:ThemeMotif.Screen="True"/>
+                <kui:FieldFace/>
+                <Grid Margin="16,6,12,6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="29"/><RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="161"/><ColumnDefinition/><ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="AiName" Text="{Binding Name}" FontSize="14" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+                    <DockPanel x:Name="AiState" Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="AiMark" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="11" Margin="0,1,5,0" VerticalAlignment="Center" Foreground="{DynamicResource OkBrush}" Visibility="Collapsed"/>
+                        <TextBlock Text="{Binding StateText, Mode=OneWay}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+                    </DockPanel>
+                    <Button x:Name="AiPlain" Grid.Column="2" Style="{StaticResource SurfaceButton}" MinWidth="96" Height="29" Content="{Binding ButtonText, Mode=OneWay}"
+                            AutomationProperties.Name="{Binding ButtonName, Mode=OneWay}" Visibility="Collapsed" Click="AiApp_Click"/>
+                    <Button x:Name="AiConnect" Grid.Column="2" Style="{StaticResource PrimaryButton}" MinWidth="96" Height="29" Content="{Binding ButtonText, Mode=OneWay}"
+                            AutomationProperties.Name="{Binding ButtonName, Mode=OneWay}" Visibility="Collapsed" Click="AiApp_Click"/>
+                    <TextBlock x:Name="AiMessage" Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Message, Mode=OneWay}" FontSize="12" TextWrapping="Wrap" Margin="0,4,12,4" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextBrush}" AutomationProperties.LiveSetting="Polite" Visibility="Collapsed"/>
+                    <Button x:Name="AiRetry" Grid.Row="1" Grid.Column="2" Style="{StaticResource PrimaryButton}" MinWidth="96" Height="29" Margin="0,5,0,0" VerticalAlignment="Bottom" Content="{DynamicResource Str_Ai_Connect}"
+                            AutomationProperties.Name="{Binding RetryName, Mode=OneWay}" Visibility="Collapsed" Click="RetryAiApp_Click"/>
+                </Grid>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                    <Setter TargetName="AiMark" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasPlainButton}" Value="True">
+                    <Setter TargetName="AiPlain" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding CanConnect}" Value="True">
+                    <Setter TargetName="AiConnect" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsOpen}" Value="True">
+                    <Setter TargetName="AiMessage" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding CanRetry}" Value="True">
+                    <Setter TargetName="AiRetry" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsMissing}" Value="True">
+                    <Setter TargetName="AiName" Property="Opacity" Value="0.5"/>
+                    <Setter TargetName="AiState" Property="Opacity" Value="0.5"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
         <!-- One line of what the Welcome page found: an app that is here, or .NET 10. Nothing to tick or press. -->
         <DataTemplate x:Key="FoundRowTemplate">
             <Grid Margin="0,0,0,6">
@@ -347,9 +398,9 @@
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <Button x:Name="CancelButton" Style="{StaticResource SurfaceButton}" MinWidth="84" Height="30" Margin="0,0,16,0"
                                     Content="{DynamicResource Str_Btn_Cancel}" Click="Cancel_Click"/>
-                            <Button x:Name="BackButton" Style="{StaticResource SurfaceButton}" MinWidth="84" Height="30" Margin="0,0,8,0"
+                            <Button x:Name="BackButton" Style="{StaticResource SurfaceButton}" MinWidth="84" Height="30"
                                     Content="{DynamicResource Str_Setup_Back}" Click="Back_Click"/>
-                            <Button x:Name="NextButton" Style="{StaticResource PrimaryButton}" MinWidth="84" Height="30" IsDefault="True" Click="Next_Click"/>
+                            <Button x:Name="NextButton" Style="{StaticResource PrimaryButton}" MinWidth="84" Height="30" Margin="8,0,0,0" IsDefault="True" Click="Next_Click"/>
                         </StackPanel>
                         <!-- The one option every installer has, beside the buttons so it takes no height from the tiles. It keeps
                              its place while it is hidden, and room for the longer of its two texts. -->
@@ -418,8 +469,18 @@
                                                     <Button x:Name="KeepOne" Style="{DynamicResource SurfaceButton}" Content="{DynamicResource Str_Choose_KeepOne}"
                                                             ToolTip="{DynamicResource Str_Choose_KeepOneTip}" AutomationProperties.HelpText="{Binding Name}" MinWidth="78" Height="26" Padding="10,0" Margin="8"
                                                             HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="Collapsed" Click="KeepOne_Click"/>
+                                                    <!-- KillerMCP's own page. In the corner, or beside the box where the tile has one. -->
+                                                    <Button x:Name="AiButton" Style="{DynamicResource SurfaceButton}" Content="{DynamicResource Str_Ai_Button}"
+                                                            ToolTip="{DynamicResource Str_Ai_Title}" AutomationProperties.Name="{DynamicResource Str_Ai_Title}" Height="22" Padding="8,0" Margin="6" FontSize="11.5"
+                                                            HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed" Click="AiApps_Click"/>
                                                 </Grid>
                                                 <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding CanConnectAiApps}" Value="True">
+                                                        <Setter TargetName="AiButton" Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding CanChoose}" Value="True">
+                                                        <Setter TargetName="AiButton" Property="Margin" Value="6,6,32,6"/>
+                                                    </DataTrigger>
                                                     <DataTrigger Binding="{Binding CanKeepOne}" Value="True">
                                                         <Setter TargetName="KeepOne" Property="Visibility" Value="Visible"/>
                                                     </DataTrigger>
@@ -427,6 +488,16 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
+                                </ScrollViewer>
+                            </DockPanel>
+                            <!-- From the button on KillerMCP's tile, in the same step. See MainWindow.AiApps.cs. -->
+                            <DockPanel x:Name="AiAppsPage" Visibility="Collapsed">
+                                <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageHeading}" Text="{DynamicResource Str_Ai_Title}"/>
+                                <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageText}" Text="{DynamicResource Str_Ai_Intro}"/>
+                                <TextBlock x:Name="AiAppsStatus" DockPanel.Dock="Top" Style="{StaticResource PageText}" Foreground="{DynamicResource MutedTextBrush}" AutomationProperties.LiveSetting="Polite"/>
+                                <ScrollViewer Margin="0,14,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                                              Style="{StaticResource ShadowScrollViewer}">
+                                    <ItemsControl x:Name="AiAppList" Focusable="False" ItemTemplate="{StaticResource AiAppRowTemplate}"/>
                                 </ScrollViewer>
                             </DockPanel>
                             <!-- Working and Done: the same rows, first with how far each app is and then with how it ended. -->

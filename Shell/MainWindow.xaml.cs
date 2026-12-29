@@ -166,6 +166,8 @@ public partial class MainWindow : Window
         AutomationProperties.SetName(EveryoneBox, not is null ? EveryoneText.Text : NotEveryoneText.Text);
         CancelButton.Visibility = _flow.CanCancel ? Visibility.Visible : Visibility.Collapsed;
         CancelButton.IsEnabled = !_stopping;
+        NextButton.Visibility = Visibility.Visible;
+        ShowAiApps();
         StatusText.Text = _flow.Page switch
         {
             SetupPage.ChooseApps => string.Format(LocaleManager.Loc("Str_Setup_ChosenCount"), _flow.Chosen.Count(), _flow.Apps.Count),
@@ -187,6 +189,7 @@ public partial class MainWindow : Window
 
     private void Back_Click(object sender, RoutedEventArgs e)
     {
+        if (ShowsAiApps) { LeaveAiApps(); return; }
         _flow.Back();
         ShowPage();
     }
@@ -204,7 +207,7 @@ public partial class MainWindow : Window
     {
         if (HandleFilmGrainKey(e) || HandleShortcutsKey(e)) return;
         if (AboutOverlay.IsVisible || ShortcutsOverlay.IsVisible) return;
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.A && _flow.Page == SetupPage.ChooseApps && _flow.CanTickAll)
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.A && _flow.Page == SetupPage.ChooseApps && !ShowsAiApps && _flow.CanTickAll)
         {
             TickAll_Click(this, e);
             e.Handled = true;
