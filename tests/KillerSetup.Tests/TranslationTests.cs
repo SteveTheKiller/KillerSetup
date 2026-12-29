@@ -22,7 +22,7 @@ public class TranslationTests
     {
         var english = Texts("en-US.xaml");
         var files = Directory.GetFiles(Folder, "*.xaml").Select(file => Path.GetFileName(file)!).ToList();
-        Assert.Equal(28, files.Count);
+        Assert.Equal(30, files.Count);
         foreach (string file in files)
         {
             var texts = Texts(file);

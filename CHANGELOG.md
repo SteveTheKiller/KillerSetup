@@ -2,7 +2,7 @@
 
 ## [2.1.0] - Unreleased
 
-2.1.0 connects KillerMCP to each of your AI apps, on Windows and Linux.
+2.1.0 connects KillerMCP to each of your AI apps, on Windows and Linux, and speaks Dutch and Thai.
 
 ### Fixed
 
@@ -15,6 +15,7 @@
 ### Added
 
 - With KillerMCP 2.1.0 or later, its tile has an AI apps button. The page behind it shows which AI apps have KillerMCP and connects or disconnects each one, on Windows and Linux.
+- Dutch and Thai, for 30 languages in all.
 
 ## [2.0.0] - 2026-12-28
 
