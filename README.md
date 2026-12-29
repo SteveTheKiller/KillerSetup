@@ -5,40 +5,32 @@
   </picture></a>
 </p>
 
-KillerSetup installs and updates the [Killer Tools](https://killertools.net) apps on Windows and Linux. Tick the ones you want, press Install, and it does the rest. It's free and open source, with no account and no telemetry.
+Free and open-source installer and updater for every Killer app, on Windows and Linux.
 
-- Shows every Killer app, which ones you have, and which have an update.
-- Checks every download before it runs, and deletes one that fails.
-- Never closes an open app without asking.
-- Gets .NET 10 from Microsoft when an app needs it.
+[Website](https://killertools.net/setup) · [Command line](https://killertools.net/setup#command-line) · [Changelog](CHANGELOG.md)
 
-## Windows
+## Features
 
-[Download KillerSetup.exe](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup.exe) and run it. It's one file that needs no install, for 64-bit Windows 11, or Windows 10 version 1903 and newer.
+- Installs and updates any or all of the Killer apps
+- Checks every download before it runs
+- Asks before it closes an open app
+- Gets .NET 10 from Microsoft when an app needs it
+- Works from the command line too
 
-## Linux
+## Install
 
-For 64-bit Ubuntu 22.04, Debian 12, Fedora, openSUSE Leap 16, and newer. Download the file for your system, then run its command in the folder you saved it in:
+**Windows 10 or 11, x64**
 
-| System | Download | Install |
-| --- | --- | --- |
-| Ubuntu, Debian | [.deb](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-linux-amd64.deb) | `sudo apt install ./KillerSetup-linux-amd64.deb` |
-| Fedora | [.rpm](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-linux-x86_64.rpm) | `sudo dnf install ./KillerSetup-linux-x86_64.rpm` |
-| openSUSE | [.rpm](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-linux-x86_64.rpm) | `sudo zypper install --allow-unsigned-rpm ./KillerSetup-linux-x86_64.rpm` |
-| Others | [AppImage](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-x86_64.AppImage) | `chmod +x KillerSetup-x86_64.AppImage`, then open it |
+Download [KillerSetup.exe](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup.exe) and run it. It needs no install.
 
-The `.deb` and `.rpm` also add the signed Killer Tools repository, so your apps update with the rest of your system. The package file itself isn't signed. Its checksum is in the release's signed `SHA256SUMS.txt`.
+**Linux, 64-bit**
 
-## Command line
+Download the [.deb](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-linux-amd64.deb), [.rpm](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-linux-x86_64.rpm), or [AppImage](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-x86_64.AppImage). The [setup page](https://killertools.net/setup#linux) has the command for your system.
 
-It works without its window too. On Linux, type `killersetup` in place of `.\KillerSetup.exe`.
-
-```powershell
-.\KillerSetup.exe install KillerPDF KillerScan
-.\KillerSetup.exe update
-.\KillerSetup.exe help
-```
+The `.deb` and `.rpm` also add the signed Killer Tools repository, so your apps update with the rest of your system.
 
 ## License
 
-[GNU General Public License Version 3](LICENSE). The .NET logo is copyright of the .NET authors, isn't covered by that license, and comes unchanged from [dotnet/brand](https://github.com/dotnet/brand).
+[GPLv3](LICENSE). The .NET logo is copyright of the .NET authors, isn't covered by that license, and comes unchanged from [dotnet/brand](https://github.com/dotnet/brand).
+
+Part of [killertools.net](https://killertools.net).
