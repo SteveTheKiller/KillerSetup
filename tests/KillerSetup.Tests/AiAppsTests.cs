@@ -9,7 +9,7 @@ namespace KillerSetup.Tests;
 public class AiAppsTests
 {
     private static string Answer(params (string Name, string State)[] apps) =>
-        "{\"formatVersion\":1,\"version\":\"2.0.3\",\"apps\":[" + string.Join(",", apps.Select(app => $$"""{"name":"{{app.Name}}","state":"{{app.State}}","offer":false,"note":{{(app.State == "needsAttention" ? "\"Look here.\"" : "null")}}}""")) + "]}";
+        "{\"formatVersion\":1,\"version\":\"2.1.0\",\"apps\":[" + string.Join(",", apps.Select(app => $$"""{"name":"{{app.Name}}","state":"{{app.State}}","offer":false,"note":{{(app.State == "needsAttention" ? "\"Look here.\"" : "null")}}}""")) + "]}";
 
     [Fact]
     public async Task The_apps_go_by_state_and_then_by_name()
@@ -49,11 +49,11 @@ public class AiAppsTests
     }
 
     [Theory]
-    [InlineData("KillerMCP", "2.0.3", true)]
     [InlineData("KillerMCP", "2.1.0", true)]
+    [InlineData("KillerMCP", "2.2.0", true)]
     [InlineData("KillerMCP", "2.0.2", false)]
     [InlineData("KillerMCP", null, false)]
-    [InlineData("KillerPDF", "2.0.3", false)]
+    [InlineData("KillerPDF", "2.1.0", false)]
     public void Only_a_KillerMCP_that_can_answer_has_the_button(string name, string? version, bool has)
     {
         var row = new AppChoice(new KillerApp(name, name + ".exe", "text"));

@@ -31,7 +31,7 @@ public interface IAiApps
 internal sealed class KillerMcpApps(Func<string, Task<(int Exit, string Answer, string Complaint)>> run) : IAiApps
 {
     /// <summary>The first KillerMCP whose program lists the apps and changes one at a time.</summary>
-    internal static readonly Version First = new(2, 0, 3);
+    internal static readonly Version First = new(2, 1, 0);
 
     // It starts Codex and other programs of its own, each with a time limit.
     private const int Patience = 180_000;
