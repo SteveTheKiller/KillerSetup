@@ -57,8 +57,9 @@ public sealed class AppTile : CheckBox
         this.SetValue(IsRoomyKey, false);
         this.SetValue(IsTightKey, tight);
         const string version = "2.10.10";
-        string longest = Enum.GetValues(typeof(AppState)).Cast<AppState>().Select(state =>
-                string.Format(Services.LocaleManager.Loc("Str_State_" + state), version, version) + (state == AppState.Current ? "  " + version : ""))
+        // By name, because a native build can't make an array of an enum it only knows as a type.
+        string longest = Enum.GetNames(typeof(AppState)).Select(state =>
+                string.Format(Services.LocaleManager.Loc("Str_State_" + state), version, version) + (state == nameof(AppState.Current) ? "  " + version : ""))
             .OrderByDescending(words => words.Length).First();
         // A current app already has its version after these words.
         int shown = DataContext is AppChoice { State: AppState.Current } app ? app.InstalledText!.Length + 1 : 0;
