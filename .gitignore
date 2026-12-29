@@ -2,6 +2,8 @@ bin/
 obj/
 *.user
 .vs/
+# Publishing the Linux packages leaves this folder.
+.wrangler/
 
 # Private working artwork, including source files and exports.
 /brand/
