@@ -5,32 +5,34 @@
   </picture></a>
 </p>
 
-Free and open-source installer and updater for every Killer app, on Windows and Linux.
-
-[Website](https://killertools.net/setup) · [Command line](https://killertools.net/setup#command-line) · [Changelog](CHANGELOG.md)
+KillerSetup is the free, open-source installer for the [Killer Tools](https://killertools.net) apps on Windows and Linux. Tick the ones you want, press Install, and it does the rest.
 
 ## Features
 
-- Installs and updates any or all of the Killer apps
-- Checks every download before it runs
-- Asks before it closes an open app
+- Install one Killer app, several, or all of them at once
+- Update the apps you already have
+- See which apps you have and which have an update
+- Checks every download before it runs, and deletes one that fails
+- Never closes an open app without asking
 - Gets .NET 10 from Microsoft when an app needs it
-- Works from the command line too
+- Installs for your account or for everyone on the PC
+- Finds an app that's installed twice, and can keep just one
+- Shows the progress of each app, and why one wasn't installed
+- Adds the signed Killer Tools repository on Linux, so apps update with your system
+- Installs AppImages on other Linux systems and adds them to your menu
+- Connects KillerMCP to your AI apps on Linux
+- Installs, updates, and lists apps from the command line
+- Runs without questions for scripts, and reports whether everything worked
+- 14 themes, 28 languages, and keyboard shortcuts
 
 ## Install
 
-**Windows 10 or 11, x64**
+**Windows 10 or 11:** download [KillerSetup.exe](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup.exe) and run it. It's one file that needs no install.
 
-Download [KillerSetup.exe](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup.exe) and run it. It needs no install.
+**Linux:** download the [.deb](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-linux-amd64.deb), [.rpm](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-linux-x86_64.rpm), or [AppImage](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-x86_64.AppImage). The [setup page](https://killertools.net/setup#linux) has the command for your system.
 
-**Linux, 64-bit**
-
-Download the [.deb](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-linux-amd64.deb), [.rpm](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-linux-x86_64.rpm), or [AppImage](https://github.com/SteveTheKiller/KillerSetup/releases/latest/download/KillerSetup-x86_64.AppImage). The [setup page](https://killertools.net/setup#linux) has the command for your system.
-
-The `.deb` and `.rpm` also add the signed Killer Tools repository, so your apps update with the rest of your system.
+The setup page also covers the [command line](https://killertools.net/setup#command-line).
 
 ## License
 
-[GPLv3](LICENSE). The .NET logo is copyright of the .NET authors, isn't covered by that license, and comes unchanged from [dotnet/brand](https://github.com/dotnet/brand).
-
-Part of [killertools.net](https://killertools.net).
+KillerSetup is licensed under the [GPLv3](LICENSE). The .NET logo is copyright of the .NET authors, isn't covered by that license, and comes unchanged from [dotnet/brand](https://github.com/dotnet/brand).
