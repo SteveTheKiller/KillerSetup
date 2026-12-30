@@ -11,6 +11,7 @@
 ### Changed
 
 - Menus grow with the app size.
+- In Trash Polka, headings stand on a highlighter stroke in a bold color, which makes them easy to read over the artwork.
 
 ### Added
 

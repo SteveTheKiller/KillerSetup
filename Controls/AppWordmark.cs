@@ -36,17 +36,18 @@ public sealed class AppWordmark : Grid
     /// <summary>The size of the first word; a title bar has 15.</summary>
     public double Size { get => GetValue(SizeProperty) is double size ? size : 15; set => SetValue(SizeProperty, value); }
 
-    // Each app's own wordmark color, as in its README and on the sites, and the ink its marker has on Light.
-    private static readonly Dictionary<string, (string Word, string Ink)> Colors = new()
+    // Each app's own wordmark color, as in its README and on the sites, the ink its marker has on Light, and the brighter one
+    // on Trash Polka, which is that accent in Black.
+    private static readonly Dictionary<string, (string Word, string Ink, string Bright)> Colors = new()
     {
-        ["KillerPDF"] = ("#1EA54C", "#6BE45C"),
-        ["KillerNotes"] = ("#B829FF", "#BB80FF"),
-        ["KillerScan"] = ("#E8962C", "#FF9F33"),
-        ["KillerShell"] = ("#50AEE8", "#5CC4FF"),
-        ["Killendar"] = ("#DD504B", "#FF6F61"),
-        ["KillerBench"] = ("#EAD900", "#FFE81A"),
-        ["KillerShot"] = ("#0AFFE7", "#38DCCB"),
-        ["KillerMCP"] = ("#FF2BBD", "#FF7AD0"),
+        ["KillerPDF"] = ("#1EA54C", "#6BE45C", "#00FF66"),
+        ["KillerNotes"] = ("#B829FF", "#BB80FF", "#BD37FF"),
+        ["KillerScan"] = ("#E8962C", "#FF9F33", "#FF910A"),
+        ["KillerShell"] = ("#50AEE8", "#5CC4FF", "#298DFF"),
+        ["Killendar"] = ("#DD504B", "#FF6F61", "#FF2929"),
+        ["KillerBench"] = ("#EAD900", "#FFE81A", "#FFEB00"),
+        ["KillerShot"] = ("#0AFFE7", "#38DCCB", "#0AFFE7"),
+        ["KillerMCP"] = ("#FF2BBD", "#FF7AD0", "#FF2BBD"),
     };
 
     public AppWordmark()
@@ -68,16 +69,17 @@ public sealed class AppWordmark : Grid
     }
 
     /// <summary>Gives the lettering the app's color in place of the window's accent: on the word, or on the marker where the
-    /// theme writes in ink. High Contrast keeps the system's colors.</summary>
+    /// theme has headings on one. High Contrast keeps the system's colors.</summary>
     private void Tint()
     {
         Resources.Remove("AccentLogo");
-        Resources.Remove("MarkerBrush");
+        Resources.Remove("HeadingMarkerBrush");
         if (SystemParameters.HighContrast || !Colors.TryGetValue(App, out var color)) return;
         bool ink = _drawn.Marked || Marker.ThemeHasInk();
-        var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ink ? color.Ink : color.Word));
+        bool bright = !ink && Application.Current?.TryFindResource("HeadingMarkerBrush") is SolidColorBrush;
+        var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ink ? color.Ink : bright ? color.Bright : color.Word));
         brush.Freeze();
-        Resources[ink ? "MarkerBrush" : "AccentLogo"] = brush;
+        Resources[ink || bright ? "HeadingMarkerBrush" : "AccentLogo"] = brush;
     }
 
     /// <summary>The two words, spelled as in the app itself: the marker stroke is drawn from the spelling.</summary>

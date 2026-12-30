@@ -137,7 +137,7 @@ public partial class MainWindow : Window
             // It keeps its place, so nothing moves when a step is over.
             pages[i].Check.Visibility = over ? Visibility.Visible : Visibility.Hidden;
             pages[i].Page.Visibility = pages[i].Page == pages[(int)_flow.Page].Page ? Visibility.Visible : Visibility.Collapsed;
-            KillerFamily.Theming.Marker.SetEnabled(pages[i].Step, here);
+            KillerFamily.Theming.Marker.SetEnabled(pages[i].Step, here && KillerFamily.Theming.Marker.ThemeHasInk());
             Controls.SideTabFace.SetIsOpen(pages[i].Tab, here);
             pages[i].Tab.Visibility = here ? Visibility.Visible : Visibility.Collapsed;
             // Over the page's left line, which is two pixels in 98SE.
