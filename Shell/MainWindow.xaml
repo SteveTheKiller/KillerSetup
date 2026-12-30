@@ -535,7 +535,7 @@
                     <Grid Grid.Column="0" Margin="{DynamicResource FooterCellMargin}">
                         <DockPanel LastChildFill="False">
                             <TextBlock x:Name="StatusText" TextTrimming="CharacterEllipsis" Margin="{DynamicResource FooterStatusInset}"
-                                       Foreground="{DynamicResource MutedTextBrush}" FontFamily="{DynamicResource BrandSansFont}"
+                                       Foreground="{DynamicResource MutedTextBrush}" FontFamily="{DynamicResource FooterFont}"
                                        FontSize="16" TextOptions.TextFormattingMode="Ideal" VerticalAlignment="Center"/>
                             <!-- The whole run. The words before it count the apps. -->
                             <kui:ProgressLine x:Name="TotalBar" Width="180" Margin="12,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>

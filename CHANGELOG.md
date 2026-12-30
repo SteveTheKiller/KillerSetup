@@ -7,6 +7,7 @@
 ### Fixed
 
 - A window that opens maximized shows the right mark on its button at once.
+- On Windows, Chinese, Japanese, Korean, Arabic, Hebrew, Persian, Hindi, Bengali and Thai no longer look oversized in the footer, in every theme but 98SE.
 
 ### Changed
 
