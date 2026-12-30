@@ -35,10 +35,13 @@ namespace KillerSetup.Services
 
         /// <summary>Killer Sans UI (Killer Sans scaled to Segoe UI proportions) with the Segoe fallback stack.</summary>
         private static readonly string AssemblyName = typeof(ThemeManager).Assembly.GetName().Name!;
+        // The fonts are in this assembly, so their base names it instead of the program that was started: a test
+        // runner would otherwise miss Lacquer and Killer Sans and draw a system face.
+        private static readonly Uri FontBase = new($"pack://application:,,,/{AssemblyName};component/");
         /// <summary>The interface language the font stacks are built for, a culture name such as "zh-CN".</summary>
         internal static string UiLanguage { get; private set; } = "en-US";
         internal static FontFamily KillerSansUiStack { get; private set; } = UiStack(UiLanguage);
-        internal static readonly FontFamily KillerSansFont = UiFontStack.Family(new Uri("pack://application:,,,/"), "./Fonts/#Killer Sans");
+        internal static readonly FontFamily KillerSansFont = UiFontStack.Family(FontBase, "./Fonts/#Killer Sans");
         internal static FontFamily LacquerHeadingStack { get; private set; } = HeadingStack(UiLanguage);
         // The title bar's file name: Killer Sans over the language's fallbacks, so a CJK name is not left to the
         // system default face.
@@ -47,11 +50,11 @@ namespace KillerSetup.Services
         // The title and heading stacks draw CJK characters at UiFontStack.CjkScale against their Latin text (#490).
         // The UI stack keeps CJK at full size: menus, dialogs and buttons draw at 10 to 13, where 90% clogs the strokes.
         private static FontFamily UiStack(string language) =>
-            UiFontStack.Family(new Uri($"pack://application:,,,/{AssemblyName};component/"), UiFontStack.For(language));
+            UiFontStack.Family(FontBase, UiFontStack.For(language));
         private static FontFamily TitleStack(string language) =>
-            UiFontStack.Family(new Uri("pack://application:,,,/"), UiFontStack.ScaledTitle(language));
+            UiFontStack.Family(FontBase, UiFontStack.ScaledTitle(language));
         private static FontFamily HeadingStack(string language) =>
-            UiFontStack.Family(new Uri("pack://application:,,,/"), UiFontStack.ScaledHeading(language));
+            UiFontStack.Family(FontBase, UiFontStack.ScaledHeading(language));
 
         /// <summary>
         /// Builds the font stacks for an interface language and republishes the theme when they
@@ -181,9 +184,9 @@ namespace KillerSetup.Services
         /// own <paramref name="preferred"/> when that already clears WCAG AA (4.5:1), and
         /// otherwise falls back to whichever pole - near-black or white - scores higher.
         /// </summary>
-        private static SolidColorBrush ReadableOn(SolidColorBrush? fill, SolidColorBrush? preferred)
+        internal static SolidColorBrush ReadableOn(SolidColorBrush? fill, SolidColorBrush? preferred)
         {
-            var white = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
+            var white = Frozen(Color.FromRgb(0xFF, 0xFF, 0xFF));
             if (fill == null) return preferred ?? white;
             if (preferred != null && Contrast(fill.Color, preferred.Color) >= 4.5) return preferred;
 
@@ -542,7 +545,7 @@ namespace KillerSetup.Services
             // round every secondary button.
             Mirror("ChipEdgeBrush", "PaneBorderBrush");
             // A gray button is lighter than anything it can stand on, so it shows on a pane, a card, a
-            // dialog or a flyout alike. tests/ButtonFill holds every theme to that.
+            // dialog or a flyout alike. KillerUI's tests/ButtonFill holds every theme to that.
             if (!combined.Contains("ChipFaceBrush")) combined["ChipFaceBrush"] = ColorContrast.ButtonFace(combined);
             // One hover for it, whether it is built in code or in XAML (ChipHoverFaceBrush below).
             if (!combined.Contains("ChipHoverBrush"))
