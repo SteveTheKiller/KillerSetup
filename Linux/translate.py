@@ -17,7 +17,7 @@ def linux_wording():
         with open(p,'w',encoding='utf-8',newline='\n') as out: out.write(s)
 linux_wording()
 CONTROLS={'WordmarkFont','WordmarkAccentFont','BrandSansFont','PrimaryButton','OutlineButton','BareButton','TextBox','DarkTextBox',
- 'RailButton','ChromeButton','ChromeCloseButton','SurfaceButton','SurfaceToggle','MenuIcon','CardMenu','CardSlot','CardLabel','CardCaptionWidth','CardQuickButton','CardSwatch','CardSegment','CardToggle',
+ 'RailButton','SmallGlyphButton','ChromeButton','ChromeCloseButton','SurfaceButton','SurfaceToggle','MenuIcon','CardMenu','CardSlot','CardLabel','CardCaptionWidth','CardQuickButton','CardSwatch','CardSegment','CardToggle',
  'OverlayCloseButton','CheckBox','RadioButton','ThemeRadio','ThemeCheck','AccentDot','PanelMenuItem','DialogCard','Card','DangerRed','WarningAmber','InfoBlue','KsToggle','FlyoutCard','FlyoutGrain',
  'ScrollCueBase','ScrollTopCue','ScrollBottomCueBrush','ScrollBottomCue','ScrollLeftCueBrush','ScrollLeftCue','ScrollRightCue'}
 w.run('Controls.xaml (used part)',lambda:w.dictionary('Controls/Controls.xaml',CONTROLS))
