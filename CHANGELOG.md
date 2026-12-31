@@ -2,27 +2,24 @@
 
 ## [2.1.0] - Unreleased
 
-2.1.0 connects KillerMCP to each of your AI apps, on Windows and Linux, and speaks Dutch and Thai.
+2.1.0 connects KillerMCP to each of your AI apps, has a new look, and speaks Dutch and Thai.
 
 ### Fixed
 
-- On Windows, when the graphics driver hangs as KillerSetup starts, KillerSetup starts again without the graphics card instead of staying invisible and keeping the processor busy.
-- A window that opens maximized shows the right mark on its button at once.
-- On Windows, Chinese, Japanese, Korean, Arabic, Hebrew, Persian, Hindi, Bengali and Thai no longer look oversized in the footer, in every theme but 98SE.
+- On Windows, when the graphics driver hangs as KillerSetup starts, KillerSetup starts again without the graphics card instead of staying invisible.
+- On Windows, footer text in Chinese, Japanese, Korean, Arabic, Hindi, Thai and similar scripts is no longer oversized, in every theme but 98SE.
+- A window that opens maximized shows the Restore button right away.
 
 ### Changed
 
-- In every theme but 98SE, app tiles, buttons and fields look cut from paper by hand, corners are square, and headings and the current step stand on a highlighter stroke. In Trash Polka that makes them easy to read over the artwork.
-- A ticked app's whole tile has the color of what is selected, in every theme but 98SE.
-- The page with its open step, the tiles and the buttons stand out with a light edge at the top and left and a dark one at the bottom and right, and the four buttons at the foot of the sidebar have the Killer icons, in every theme but 98SE.
-- The shortcuts card shows its keys as cut paper and its groups on strokes in their colors, in every theme but 98SE.
+- KillerSetup has a new look in every theme but 98SE. App tiles, buttons and fields look cut from paper, corners are square, headings and the current step stand on a highlighter stroke, and the sidebar's buttons have new icons. A ticked app's whole tile has the selection's color.
+- In every theme but 98SE, each key on the F1 keyboard says in a word or two what it does.
 - Menus grow with the app size.
-- The theme menu has no check box for the Killer icons any more, because it changed nothing in KillerSetup.
 
 ### Added
 
-- With KillerMCP 2.1.0 or later, its tile has an AI apps button. The page behind it shows which AI apps have KillerMCP and connects or disconnects each one, on Windows and Linux.
-- Dutch and Thai, for 30 languages in all.
+- KillerMCP 2.1.0 or later has an AI apps button on its tile. The page behind it shows which AI apps have KillerMCP, and connects or disconnects each one, on Windows and Linux.
+- Dutch and Thai, which makes 30 languages.
 
 ## [2.0.0] - 2026-12-28
 
