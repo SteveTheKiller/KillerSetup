@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">Нет на этом компьютере</sys:String>
     <sys:String x:Key="Str_Ai_Connect">Подключить</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">Отключить</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">Нужен один шаг с вашей стороны</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">Файл параметров содержит комментарии, поэтому KillerMCP оставил его без изменений. Скопируйте эту запись и вставьте её внутрь "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">Файл параметров содержит комментарии, поэтому KillerMCP оставил его без изменений. Скопируйте эту запись и замените ею старую запись {0} внутри "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">Файл параметров содержит комментарии, поэтому KillerMCP оставил его без изменений. Удалите из него запись {0}.</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP не удалось запустить Codex. Скопируйте эту команду и выполните её в терминале:</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">Пока ничего не изменилось.</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">Скопировано</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">Буфер обмена занят. Попробуйте ещё раз.</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">Открыть файл параметров</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">Не удалось открыть файл параметров.</sys:String>
     <sys:String x:Key="Str_Ai_Details">Подробности</sys:String>
     <sys:String x:Key="Str_Choose_Title">Выбрать приложения</sys:String>
     <sys:String x:Key="Str_Choose_Text">Отметьте нужные приложения. Те, для которых есть обновление, уже отмечены.</sys:String>

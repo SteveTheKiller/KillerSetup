@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">Absente de cet ordinateur</sys:String>
     <sys:String x:Key="Str_Ai_Connect">Connecter</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">Déconnecter</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">Une étape de votre part est nécessaire</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">Son fichier de paramètres contient des commentaires, donc KillerMCP l'a laissé inchangé. Copiez cette entrée et collez-la dans "mcpServers" :</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">Son fichier de paramètres contient des commentaires, donc KillerMCP l'a laissé inchangé. Copiez cette entrée et mettez-la à la place de l'ancienne entrée {0} dans "mcpServers" :</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">Son fichier de paramètres contient des commentaires, donc KillerMCP l'a laissé inchangé. Supprimez-en l'entrée {0}.</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP n'a pas pu démarrer Codex. Copiez cette commande et exécutez-la dans un terminal :</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">Rien n'a encore changé.</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">Copié</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">Le presse-papiers est occupé. Réessayez.</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">Ouvrir le fichier de paramètres</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">Impossible d'ouvrir le fichier de paramètres.</sys:String>
     <sys:String x:Key="Str_Ai_Details">Détails</sys:String>
     <sys:String x:Key="Str_Choose_Title">Choisir les applications</sys:String>
     <sys:String x:Key="Str_Choose_Text">Cochez les applications que vous voulez. Celles qui ont une mise à jour sont déjà cochées.</sys:String>

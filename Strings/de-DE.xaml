@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">Nicht auf diesem Computer</sys:String>
     <sys:String x:Key="Str_Ai_Connect">Verbinden</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">Trennen</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">Ein Schritt von Ihnen fehlt noch</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">Die Einstellungsdatei enthält Kommentare, daher hat KillerMCP sie unverändert gelassen. Kopieren Sie diesen Eintrag und fügen Sie ihn in "mcpServers" ein:</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">Die Einstellungsdatei enthält Kommentare, daher hat KillerMCP sie unverändert gelassen. Kopieren Sie diesen Eintrag und ersetzen Sie damit den alten Eintrag {0} in "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">Die Einstellungsdatei enthält Kommentare, daher hat KillerMCP sie unverändert gelassen. Entfernen Sie den Eintrag {0} daraus.</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP konnte Codex nicht starten. Kopieren Sie diesen Befehl und führen Sie ihn in einem Terminal aus:</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">Es hat sich noch nichts geändert.</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">Kopiert</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">Die Zwischenablage ist belegt. Versuchen Sie es noch einmal.</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">Einstellungsdatei öffnen</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">Die Einstellungsdatei konnte nicht geöffnet werden.</sys:String>
     <sys:String x:Key="Str_Ai_Details">Details</sys:String>
     <sys:String x:Key="Str_Choose_Title">Apps auswählen</sys:String>
     <sys:String x:Key="Str_Choose_Text">Haken Sie die gewünschten Apps an. Apps mit einem Update sind bereits angehakt.</sys:String>

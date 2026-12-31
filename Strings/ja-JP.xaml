@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">このコンピューターにありません</sys:String>
     <sys:String x:Key="Str_Ai_Connect">接続</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">切断</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">あと 1 つ操作が必要です</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">設定ファイルにコメントが含まれているため、KillerMCP は変更しませんでした。次のエントリをコピーして、"mcpServers" の中に貼り付けてください：</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">設定ファイルにコメントが含まれているため、KillerMCP は変更しませんでした。次のエントリをコピーして、"mcpServers" の中にある古い {0} エントリと置き換えてください：</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">設定ファイルにコメントが含まれているため、KillerMCP は変更しませんでした。ファイルから {0} エントリを削除してください。</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP は Codex を起動できませんでした。次のコマンドをコピーして、ターミナルで実行してください：</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">まだ何も変わっていません。</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">コピーしました</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">クリップボードが使用中です。もう一度お試しください。</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">設定ファイルを開く</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">設定ファイルを開けませんでした。</sys:String>
     <sys:String x:Key="Str_Ai_Details">詳細</sys:String>
     <sys:String x:Key="Str_Choose_Title">アプリを選択</sys:String>
     <sys:String x:Key="Str_Choose_Text">使いたいアプリにチェックを入れてください。更新があるアプリには、あらかじめチェックが入っています。</sys:String>

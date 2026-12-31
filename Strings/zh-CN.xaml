@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">不在此电脑上</sys:String>
     <sys:String x:Key="Str_Ai_Connect">连接</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">断开连接</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">需要您完成一个步骤</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">其设置文件中含有注释，因此 KillerMCP 未做更改。请复制此条目并粘贴到 "mcpServers" 中：</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">其设置文件中含有注释，因此 KillerMCP 未做更改。请复制此条目，并用它替换 "mcpServers" 中旧的 {0} 条目：</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">其设置文件中含有注释，因此 KillerMCP 未做更改。请从中删除 {0} 条目。</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP 无法启动 Codex。请复制此命令并在终端中运行：</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">目前还没有任何变化。</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">已复制</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">剪贴板正忙。请重试。</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">打开设置文件</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">无法打开设置文件。</sys:String>
     <sys:String x:Key="Str_Ai_Details">详细信息</sys:String>
     <sys:String x:Key="Str_Choose_Title">选择应用</sys:String>
     <sys:String x:Key="Str_Choose_Text">勾选你想要的应用。有更新的应用已经为你勾选好了。</sys:String>

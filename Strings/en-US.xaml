@@ -47,6 +47,17 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">Not on this computer</sys:String>
     <sys:String x:Key="Str_Ai_Connect">Connect</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">Disconnect</sys:String>
+    <!-- What an AI app needs from the user. {0} in Replace and Remove is the entry's name. -->
+    <sys:String x:Key="Str_Ai_State_NeedsStep">Needs one step from you</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">Its settings file has comments in it, so KillerMCP left it alone. Copy this entry and paste it inside "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">Its settings file has comments in it, so KillerMCP left it alone. Copy this entry and replace the old {0} entry inside "mcpServers" with it:</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">Its settings file has comments in it, so KillerMCP left it alone. Remove the {0} entry from it.</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP could not start Codex. Copy this command and run it in a terminal:</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">Nothing has changed yet.</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">Copied</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">The clipboard is busy. Try again.</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">Open settings file</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">The settings file could not be opened.</sys:String>
     <sys:String x:Key="Str_Ai_Details">Details</sys:String>
     <sys:String x:Key="Str_Choose_Title">Choose apps</sys:String>
     <sys:String x:Key="Str_Choose_Text">Tick the apps you want. The ones with an update are ticked for you.</sys:String>

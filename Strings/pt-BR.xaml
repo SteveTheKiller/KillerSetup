@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">Não está neste computador</sys:String>
     <sys:String x:Key="Str_Ai_Connect">Conectar</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">Desconectar</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">Falta uma etapa sua</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">O arquivo de configurações dele contém comentários, por isso o KillerMCP o deixou sem alterações. Copie esta entrada e cole-a dentro de "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">O arquivo de configurações dele contém comentários, por isso o KillerMCP o deixou sem alterações. Copie esta entrada e substitua por ela a entrada {0} antiga dentro de "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">O arquivo de configurações dele contém comentários, por isso o KillerMCP o deixou sem alterações. Remova dele a entrada {0}.</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">O KillerMCP não conseguiu iniciar o Codex. Copie este comando e execute-o em um terminal:</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">Nada mudou ainda.</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">Copiado</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">A área de transferência está ocupada. Tente novamente.</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">Abrir arquivo de configurações</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">Não foi possível abrir o arquivo de configurações.</sys:String>
     <sys:String x:Key="Str_Ai_Details">Detalhes</sys:String>
     <sys:String x:Key="Str_Choose_Title">Escolher aplicativos</sys:String>
     <sys:String x:Key="Str_Choose_Text">Marque os aplicativos que você quer. Os que têm atualização já vêm marcados.</sys:String>

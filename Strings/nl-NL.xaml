@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">Niet op deze computer</sys:String>
     <sys:String x:Key="Str_Ai_Connect">Verbinden</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">Verbreken</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">Er is nog één stap van jou nodig</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">Het instellingenbestand bevat opmerkingen, dus KillerMCP heeft het niet gewijzigd. Kopieer deze vermelding en plak die binnen "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">Het instellingenbestand bevat opmerkingen, dus KillerMCP heeft het niet gewijzigd. Kopieer deze vermelding en vervang daarmee de oude vermelding {0} binnen "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">Het instellingenbestand bevat opmerkingen, dus KillerMCP heeft het niet gewijzigd. Verwijder de vermelding {0} eruit.</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP kon Codex niet starten. Kopieer deze opdracht en voer die uit in een terminal:</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">Er is nog niets veranderd.</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">Gekopieerd</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">Het klembord is bezet. Probeer het opnieuw.</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">Instellingenbestand openen</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">Het instellingenbestand kon niet worden geopend.</sys:String>
     <sys:String x:Key="Str_Ai_Details">Details</sys:String>
     <sys:String x:Key="Str_Choose_Title">Apps kiezen</sys:String>
     <sys:String x:Key="Str_Choose_Text">Vink de apps aan die je wilt. Apps met een update zijn al aangevinkt.</sys:String>

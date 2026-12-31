@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">غير موجود على هذا الكمبيوتر</sys:String>
     <sys:String x:Key="Str_Ai_Connect">توصيل</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">قطع الاتصال</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">يحتاج إلى خطوة واحدة منك</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">يحتوي ملف إعداداته على تعليقات، لذلك تركه KillerMCP دون تغيير. انسخ هذا الإدخال والصقه داخل "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">يحتوي ملف إعداداته على تعليقات، لذلك تركه KillerMCP دون تغيير. انسخ هذا الإدخال وضعه مكان إدخال {0} القديم داخل "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">يحتوي ملف إعداداته على تعليقات، لذلك تركه KillerMCP دون تغيير. أزل إدخال {0} منه.</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">تعذر على KillerMCP تشغيل Codex. انسخ هذا الأمر وشغّله في نافذة طرفية:</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">لم يتغير شيء بعد.</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">تم النسخ</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">الحافظة مشغولة. حاول مرة أخرى.</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">فتح ملف الإعدادات</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">تعذر فتح ملف الإعدادات.</sys:String>
     <sys:String x:Key="Str_Ai_Details">التفاصيل</sys:String>
     <sys:String x:Key="Str_Choose_Title">اختيار التطبيقات</sys:String>
     <sys:String x:Key="Str_Choose_Text">حدد التطبيقات التي تريدها. التطبيقات التي لها تحديث محددة مسبقًا.</sys:String>

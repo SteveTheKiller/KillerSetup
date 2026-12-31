@@ -35,6 +35,26 @@ internal static class HostComputer
     /// <summary>The package puts it here. There is no KillerMCP AppImage.</summary>
     internal static Features.AiApps.IAiApps AiApps() => Features.AiApps.KillerMcpApps.At("/usr/bin/killermcp-configure");
 
+    internal static void CopyText(string text) => KillerFamily.Compat.Clipboard.SetText(text);
+
+    /// <summary>Opens an AI app's settings file in the user's editor. False when that didn't work. Never through .NET, which would
+    /// start a file that is marked as a program.</summary>
+    internal static async Task<bool> OpenSettings(string file)
+    {
+        if (!File.Exists(file)) return false;
+        try
+        {
+            using var opener = Process.Start(new ProcessStartInfo("xdg-open", [file]));
+            if (opener is null) return false;
+            // It ends at once when the desktop has no editor for the file. On some desktops it stays as long as the editor.
+            using var patience = new CancellationTokenSource(3000);
+            try { await opener.WaitForExitAsync(patience.Token); }
+            catch (OperationCanceledException) { return true; }
+            return opener.ExitCode == 0;
+        }
+        catch (System.ComponentModel.Win32Exception) { return false; }
+    }
+
     /// <summary>What an AppImage needs first on a system with a package manager. A package of ours has its helper with it.</summary>
     internal static IOwnPackage? OwnPackage()
     {

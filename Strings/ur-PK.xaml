@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">اس کمپیوٹر پر نہیں ہے</sys:String>
     <sys:String x:Key="Str_Ai_Connect">منسلک کریں</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">منقطع کریں</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">آپ کو ایک مرحلہ مکمل کرنا ہے</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">اس کی ترتیبات کی فائل میں تبصرے ہیں، اس لیے KillerMCP نے اسے جوں کا توں چھوڑ دیا۔ یہ اندراج کاپی کریں اور "mcpServers" کے اندر پیسٹ کریں:</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">اس کی ترتیبات کی فائل میں تبصرے ہیں، اس لیے KillerMCP نے اسے جوں کا توں چھوڑ دیا۔ یہ اندراج کاپی کریں اور "mcpServers" کے اندر پرانے {0} اندراج کی جگہ رکھیں:</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">اس کی ترتیبات کی فائل میں تبصرے ہیں، اس لیے KillerMCP نے اسے جوں کا توں چھوڑ دیا۔ اس میں سے {0} اندراج ہٹا دیں۔</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP، Codex کو شروع نہیں کر سکا۔ یہ کمانڈ کاپی کریں اور ٹرمینل میں چلائیں:</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">ابھی تک کچھ نہیں بدلا۔</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">کاپی ہو گیا</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">کلپ بورڈ مصروف ہے۔ دوبارہ کوشش کریں۔</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">ترتیبات کی فائل کھولیں</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">ترتیبات کی فائل نہیں کھل سکی۔</sys:String>
     <sys:String x:Key="Str_Ai_Details">تفصیلات</sys:String>
     <sys:String x:Key="Str_Choose_Title">ایپس منتخب کریں</sys:String>
     <sys:String x:Key="Str_Choose_Text">جو ایپس چاہییں ان پر نشان لگائیں۔ جن کی اپ ڈیٹ موجود ہے ان پر پہلے ہی نشان لگا ہے۔</sys:String>

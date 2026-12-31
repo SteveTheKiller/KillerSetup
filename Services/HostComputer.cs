@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using KillerSetup.Features.Catalog;
 using KillerSetup.Features.Install;
 
@@ -24,6 +26,21 @@ internal static class HostComputer
     /// <summary>The program beside the account's own KillerMCP, which is never installed for everyone.</summary>
     internal static Features.AiApps.IAiApps AiApps() => Features.AiApps.KillerMcpApps.At(
         UninstallEntries.Folder("KillerMCP", allUsers: false) is { } folder ? System.IO.Path.Combine(folder, "KillerMCP.Configure.exe") : null);
+    internal static void CopyText(string text) => System.Windows.Clipboard.SetText(text);
+
+    /// <summary>Opens an AI app's settings file in the user's editor for such files, or in Notepad when there is none. False when that didn't work.</summary>
+    internal static Task<bool> OpenSettings(string file)
+    {
+        const int Closed = 1223;   // the user closed Windows' own question
+        if (!System.IO.File.Exists(file)) return Task.FromResult(false);
+        // Only a .json is left to Windows. Another ending could be a program.
+        if (string.Equals(System.IO.Path.GetExtension(file), ".json", StringComparison.OrdinalIgnoreCase))
+            try { using (Process.Start(new ProcessStartInfo(file) { UseShellExecute = true })) return Task.FromResult(true); }
+            catch (Win32Exception error) when (error.NativeErrorCode == Closed) { return Task.FromResult(true); }
+            catch (Win32Exception) { }
+        try { using (Process.Start(new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, "notepad.exe"), "\"" + file + "\"") { UseShellExecute = false })) return Task.FromResult(true); }
+        catch (Win32Exception) { return Task.FromResult(false); }
+    }
     internal static IOwnPackage? OwnPackage() => null;
 
     /// <summary>The program's own file, for its checksum on the About card.</summary>

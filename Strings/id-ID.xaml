@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">Tidak ada di komputer ini</sys:String>
     <sys:String x:Key="Str_Ai_Connect">Hubungkan</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">Putuskan</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">Perlu satu langkah dari Anda</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">File pengaturannya berisi komentar, sehingga KillerMCP membiarkannya tidak berubah. Salin entri ini dan tempelkan di dalam "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">File pengaturannya berisi komentar, sehingga KillerMCP membiarkannya tidak berubah. Salin entri ini dan ganti entri {0} yang lama di dalam "mcpServers" dengannya:</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">File pengaturannya berisi komentar, sehingga KillerMCP membiarkannya tidak berubah. Hapus entri {0} dari file itu.</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP tidak dapat memulai Codex. Salin perintah ini dan jalankan di terminal:</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">Belum ada yang berubah.</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">Tersalin</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">Papan klip sedang dipakai. Coba lagi.</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">Buka file pengaturan</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">File pengaturan tidak dapat dibuka.</sys:String>
     <sys:String x:Key="Str_Ai_Details">Detail</sys:String>
     <sys:String x:Key="Str_Choose_Title">Pilih aplikasi</sys:String>
     <sys:String x:Key="Str_Choose_Text">Centang aplikasi yang Anda inginkan. Yang memiliki pembaruan sudah dicentang untuk Anda.</sys:String>

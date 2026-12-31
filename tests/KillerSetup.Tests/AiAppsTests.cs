@@ -35,17 +35,93 @@ public class AiAppsTests
     public async Task An_answer_it_does_not_know_is_no_answer(string answer) =>
         Assert.Null((await Assert.ThrowsAsync<AiAppsException>(() => new KillerMcpApps(_ => Task.FromResult((0, answer, ""))).StatusAsync())).Reason);
 
+    /// <summary>A KillerMCP that can't tell in parts what the user has to do takes --json for a part of the app's name.</summary>
     [Fact]
     public async Task A_change_names_the_app_and_passes_on_why_it_failed()
     {
         var asked = new List<string>();
-        var apps = new KillerMcpApps(arguments => { asked.Add(arguments); return Task.FromResult(asked.Count < 3 ? (0, "Done.", "") : asked.Count == 3 ? (1, "", " Cursor's settings have comments.\r\n") : (1, "", "")); });
+        string? complaint = null;
+        var apps = new KillerMcpApps(arguments =>
+        {
+            asked.Add(arguments);
+            return Task.FromResult(arguments.EndsWith("--json") ? (1, "", "KillerMCP can connect Codex and Cursor.") : complaint is null ? (0, "Done.", "") : (1, "", complaint));
+        });
 
         await apps.ChangeAsync("Claude Code", connect: true);
         await apps.ChangeAsync("Cursor", connect: false);
-        Assert.Equal(["connect Claude Code", "disconnect Cursor"], asked);
-        Assert.Equal("Cursor's settings have comments.", (await Assert.ThrowsAsync<AiAppsException>(() => apps.ChangeAsync("Cursor", true))).Reason);
+        Assert.Equal(["connect Claude Code --json", "connect Claude Code", "disconnect Cursor --json", "disconnect Cursor"], asked);
+
+        complaint = " Cursor's settings have comments.\r\n";
+        var refusal = await Assert.ThrowsAsync<AiAppsException>(() => apps.ChangeAsync("Cursor", true));
+        Assert.Equal("Cursor's settings have comments.", refusal.Reason);
+        Assert.Null(refusal.Step);
+        complaint = "";
         Assert.Null((await Assert.ThrowsAsync<AiAppsException>(() => apps.ChangeAsync("Cursor", true))).Reason);
+    }
+
+    private static readonly string Settings = Path.DirectorySeparatorChar == '\\' ? "D:\\Profile \u00fc\\.cursor\\mcp.json" : "/profile \u00fc/.cursor/mcp.json";
+    private const string Entry = "\"killermcp\": {\n  \"command\": \"KillerMCP.exe\"\n}";
+
+    private static string Fields(params (string Name, string? Value)[] fields) => string.Concat(fields.Select(field => ",\"" + field.Name + "\":" + System.Text.Json.JsonSerializer.Serialize(field.Value)));
+
+    private static async Task<AiStep?> StepIn(string fields)
+    {
+        string answer = "{\"formatVersion\":1,\"apps\":[{\"name\":\"Cursor\",\"state\":\"notConnected\",\"offer\":false,\"note\":\"Look here.\"" + fields + "}]}";
+        var app = Assert.Single(await new KillerMcpApps(_ => Task.FromResult((0, answer, ""))).StatusAsync());
+        Assert.Equal("Look here.", app.Note);
+        return app.Step;
+    }
+
+    [Fact]
+    public async Task An_app_says_in_parts_what_the_user_has_to_do()
+    {
+        Assert.Equal(new AiStep(AiStepKind.Add, Settings, "killermcp", Entry), await StepIn(Fields(("reason", "comments"), ("action", "add"), ("settings", Settings), ("entryName", "killermcp"), ("entry", Entry))));
+        Assert.Equal(new AiStep(AiStepKind.Replace, Settings, "killertools", Entry), await StepIn(Fields(("reason", "comments"), ("action", "replace"), ("settings", Settings), ("entryName", "killertools"), ("entry", Entry))));
+        Assert.Equal(new AiStep(AiStepKind.Run, null, null, "codex mcp add killermcp"), await StepIn(Fields(("reason", "codexNotFound"), ("action", "run"), ("command", "codex mcp add killermcp"))));
+    }
+
+    [Fact]
+    public async Task What_it_does_not_know_or_lacks_a_part_leaves_only_the_note()
+    {
+        Assert.Null(await StepIn(""));
+        Assert.Null(await StepIn(Fields(("reason", "locked"), ("action", "add"), ("settings", Settings), ("entryName", "killermcp"), ("entry", Entry))));
+        Assert.Null(await StepIn(Fields(("reason", "comments"), ("action", "merge"), ("settings", Settings), ("entryName", "killermcp"), ("entry", Entry))));
+        Assert.Null(await StepIn(Fields(("reason", "comments"), ("action", "add"), ("settings", Settings), ("entryName", "killermcp"))));
+        Assert.Null(await StepIn(Fields(("reason", "comments"), ("action", "remove"), ("settings", Settings), ("entryName", null))));
+        Assert.Null(await StepIn(",\"reason\":\"codexNotFound\",\"action\":\"run\",\"command\":7"));
+    }
+
+    /// <summary>The path comes from another program, and nothing but a settings file is ever opened.</summary>
+    [Theory]
+    [InlineData("mcp.json")]
+    [InlineData("C:\\Tools\\run.exe")]
+    [InlineData("/usr/share/applications/run.desktop")]
+    [InlineData("https://example.com/mcp.json")]
+    [InlineData("C:\\a|b\\mcp.txt")]
+    public async Task Only_a_settings_file_can_be_opened(string settings) => Assert.Equal(new AiStep(AiStepKind.Add, null, "killermcp", Entry),
+        await StepIn(Fields(("reason", "comments"), ("action", "add"), ("settings", settings), ("entryName", "killermcp"), ("entry", Entry))));
+
+    [Fact]
+    public async Task A_refused_change_says_in_parts_what_the_user_has_to_do()
+    {
+        var asked = new List<string>();
+        string answer = "";
+        var apps = new KillerMcpApps(arguments => { asked.Add(arguments); return Task.FromResult((1, "{\"formatVersion\":1,\"done\":false" + answer + "}", "It was left alone.\n")); });
+
+        answer = Fields(("reason", "comments"), ("action", "remove"), ("settings", Settings), ("entryName", "killermcp"));
+        var refusal = await Assert.ThrowsAsync<AiAppsException>(() => apps.ChangeAsync("Cursor", connect: false));
+        Assert.Equal("It was left alone.", refusal.Reason);
+        Assert.Equal(new AiStep(AiStepKind.Remove, Settings, "killermcp", null), refusal.Step);
+
+        string toml = Path.ChangeExtension(Settings, ".toml");
+        answer = Fields(("reason", "customized"), ("action", "edit"), ("settings", toml), ("entryName", "killermcp"));
+        Assert.Equal(new AiStep(AiStepKind.Edit, toml, "killermcp", null), (await Assert.ThrowsAsync<AiAppsException>(() => apps.ChangeAsync("Codex", connect: true))).Step);
+
+        answer = Fields(("note", "Codex was not found on this computer."));
+        Assert.Null((await Assert.ThrowsAsync<AiAppsException>(() => apps.ChangeAsync("Codex", connect: true))).Step);
+
+        // An answer it can read is the last word, so it asks only once each time.
+        Assert.Equal(["disconnect Cursor --json", "connect Codex --json", "connect Codex --json"], asked);
     }
 
     [Fact]
@@ -122,12 +198,13 @@ public class AiAppsTests
         var (apps, changes) = (new HeldApps(), new AiAppChanges());
         var change = changes.ChangeAsync(apps, "Codex", connect: true, stays: () => false);
         var status = changes.StatusAsync(apps);
-        apps.Change.SetException(new AiAppsException("Codex didn't start."));
+        var failure = new AiAppsException("Codex didn't start.", new AiStep(AiStepKind.Run, null, null, "codex mcp add killermcp"));
+        apps.Change.SetException(failure);
 
         var found = await status;
-        Assert.Equal(("Codex", "Codex didn't start."), changes.Missed(found));
+        Assert.Equal(("Codex", true, failure), changes.Missed(found));
         Assert.Null(changes.Missed(found));
-        Assert.Equal("Codex didn't start.", (await change)!.Reason);
+        Assert.Same(failure, await change);
     }
 
     [Theory]

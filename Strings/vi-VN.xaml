@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">Không có trên máy tính này</sys:String>
     <sys:String x:Key="Str_Ai_Connect">Kết nối</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">Ngắt kết nối</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">Cần bạn thực hiện một bước</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">Tệp cài đặt của ứng dụng có chứa chú thích, nên KillerMCP đã giữ nguyên tệp. Hãy sao chép mục này và dán vào bên trong "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">Tệp cài đặt của ứng dụng có chứa chú thích, nên KillerMCP đã giữ nguyên tệp. Hãy sao chép mục này và thay cho mục {0} cũ bên trong "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">Tệp cài đặt của ứng dụng có chứa chú thích, nên KillerMCP đã giữ nguyên tệp. Hãy xóa mục {0} khỏi tệp.</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP không thể khởi động Codex. Hãy sao chép lệnh này và chạy trong cửa sổ dòng lệnh:</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">Chưa có gì thay đổi.</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">Đã sao chép</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">Bảng nhớ tạm đang bận. Hãy thử lại.</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">Mở tệp cài đặt</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">Không thể mở tệp cài đặt.</sys:String>
     <sys:String x:Key="Str_Ai_Details">Chi tiết</sys:String>
     <sys:String x:Key="Str_Choose_Title">Chọn ứng dụng</sys:String>
     <sys:String x:Key="Str_Choose_Text">Đánh dấu các ứng dụng bạn muốn. Những ứng dụng có bản cập nhật đã được đánh dấu sẵn.</sys:String>

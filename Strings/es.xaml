@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">No está en este equipo</sys:String>
     <sys:String x:Key="Str_Ai_Connect">Conectar</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">Desconectar</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">Falta un paso de tu parte</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">Su archivo de configuración contiene comentarios, así que KillerMCP lo dejó sin cambios. Copia esta entrada y pégala dentro de "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">Su archivo de configuración contiene comentarios, así que KillerMCP lo dejó sin cambios. Copia esta entrada y reemplaza con ella la entrada {0} anterior dentro de "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">Su archivo de configuración contiene comentarios, así que KillerMCP lo dejó sin cambios. Quita de él la entrada {0}.</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP no pudo iniciar Codex. Copia este comando y ejecútalo en una terminal:</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">Todavía no ha cambiado nada.</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">Copiado</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">El portapapeles está ocupado. Inténtalo de nuevo.</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">Abrir archivo de configuración</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">No se pudo abrir el archivo de configuración.</sys:String>
     <sys:String x:Key="Str_Ai_Details">Detalles</sys:String>
     <sys:String x:Key="Str_Choose_Title">Elegir aplicaciones</sys:String>
     <sys:String x:Key="Str_Choose_Text">Marca las aplicaciones que quieras. Las que tienen una actualización ya están marcadas.</sys:String>

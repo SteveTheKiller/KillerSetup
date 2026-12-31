@@ -8,15 +8,26 @@ namespace KillerSetup.Features.AiApps;
 /// <summary>Where an AI app stands with KillerMCP. All but NotInstalled are on this computer.</summary>
 public enum AiAppState { Connected, NotConnected, NeedsAttention, NotInstalled }
 
+/// <summary>What the user has to do, where KillerMCP can't: add, replace or remove its entry in a settings file with comments,
+/// run a command for Codex, or edit Codex's settings as KillerMCP's note says.</summary>
+public enum AiStepKind { Add, Replace, Remove, Run, Edit }
+
+/// <summary>What one AI app needs from the user, in parts.</summary>
+/// <param name="Settings">The settings file to change, or null when there is none that can be opened.</param>
+/// <param name="Entry">What the user copies: the entry, or the command.</param>
+public sealed record AiStep(AiStepKind Kind, string? Settings, string? EntryName, string? Entry);
+
 /// <summary>One AI app and where it stands with KillerMCP.</summary>
 /// <param name="Note">Why it needs a look, in KillerMCP's own words, which are English.</param>
-public sealed record AiApp(string Name, AiAppState State, string? Note);
+public sealed record AiApp(string Name, AiAppState State, string? Note, AiStep? Step = null);
 
 /// <summary>KillerMCP didn't do it.</summary>
 /// <param name="reason">What it said, or null when it said nothing that can be read.</param>
-public sealed class AiAppsException(string? reason = null) : Exception(reason)
+/// <param name="step">What the user can do instead, or null.</param>
+public sealed class AiAppsException(string? reason = null, AiStep? step = null) : Exception(reason)
 {
     public string? Reason { get; } = reason;
+    public AiStep? Step { get; } = step;
 }
 
 /// <summary>The AI apps on this computer. Every call that doesn't work throws an AiAppsException.</summary>
@@ -39,15 +50,55 @@ internal sealed class KillerMcpApps(Func<string, Task<(int Exit, string Answer, 
     /// <param name="program">A whole path, or null when KillerMCP can't be found.</param>
     internal static KillerMcpApps At(string? program) => new(arguments => Task.Run(() => Run(program, arguments)));
 
-    public async Task<IReadOnlyList<AiApp>> StatusAsync() => Read(await Ask("status --json"));
-
-    public Task ChangeAsync(string app, bool connect) => Ask((connect ? "connect " : "disconnect ") + app);
-
-    private async Task<string> Ask(string arguments)
+    public async Task<IReadOnlyList<AiApp>> StatusAsync()
     {
-        var (exit, answer, complaint) = await run(arguments);
-        return exit == 0 ? answer : throw new AiAppsException(complaint.Trim() is { Length: > 0 } reason ? reason : null);
+        var (exit, answer, complaint) = await run("status --json");
+        return exit == 0 ? Read(answer) : throw new AiAppsException(Reason(complaint));
     }
+
+    public async Task ChangeAsync(string app, bool connect)
+    {
+        string change = (connect ? "connect " : "disconnect ") + app;
+        var (exit, answer, complaint) = await run(change + " --json");
+        if (exit == 0) return;
+        var step = StepOf(answer, out bool understood);
+        // A KillerMCP that can't answer in parts knows no app of that name and has changed nothing. It gets the command it knows.
+        if (!understood) (exit, _, complaint) = await run(change);
+        if (exit != 0) throw new AiAppsException(Reason(complaint), step);
+    }
+
+    private static string? Reason(string complaint) => complaint.Trim() is { Length: > 0 } reason ? reason : null;
+
+    private static AiStep? StepOf(string answer, out bool understood)
+    {
+        understood = false;
+        try
+        {
+            using var document = JsonDocument.Parse(answer);
+            understood = document.RootElement.ValueKind == JsonValueKind.Object;
+            return understood ? StepIn(document.RootElement) : null;
+        }
+        catch (JsonException) { return null; }
+    }
+
+    /// <summary>Null for a reason or an action it doesn't know, and when a part is missing. The note says it all then.</summary>
+    private static AiStep? StepIn(JsonElement app)
+    {
+        string? settings = Text(app, "settings"), name = Text(app, "entryName"), entry = Text(app, "entry"), command = Text(app, "command");
+        // Only what can't be a program is ever opened.
+        if (settings is not null && (settings.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || !Path.IsPathRooted(settings) || Path.GetExtension(settings).ToLowerInvariant() is not (".json" or ".toml"))) settings = null;
+        return (Text(app, "reason"), Text(app, "action")) switch
+        {
+            ("comments", "add") when entry is not null => new(AiStepKind.Add, settings, name, entry),
+            ("comments", "replace") when entry is not null && name is not null => new(AiStepKind.Replace, settings, name, entry),
+            ("comments", "remove") when name is not null => new(AiStepKind.Remove, settings, name, null),
+            ("codexNotFound", "run") when command is not null => new(AiStepKind.Run, null, name, command),
+            ("customized", "edit") => new(AiStepKind.Edit, settings, name, null),
+            _ => null,
+        };
+    }
+
+    private static string? Text(JsonElement parts, string name) => parts.TryGetProperty(name, out var text) && text.ValueKind == JsonValueKind.String ? text.GetString() : null;
 
     private static IReadOnlyList<AiApp> Read(string json)
     {
@@ -75,7 +126,7 @@ internal sealed class KillerMcpApps(Func<string, Task<(int Exit, string Answer, 
             "notInstalled" => AiAppState.NotInstalled,
             _ => throw new AiAppsException(),
         };
-        return new(name, state, app.TryGetProperty("note", out var note) && note.ValueKind == JsonValueKind.String ? note.GetString() : null);
+        return new(name, state, Text(app, "note"), StepIn(app));
     }
 
     internal static (int Exit, string Answer, string Complaint) Run(string? program, string arguments)

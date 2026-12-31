@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">Brak na tym komputerze</sys:String>
     <sys:String x:Key="Str_Ai_Connect">Połącz</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">Rozłącz</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">Potrzebny jest jeden krok z Twojej strony</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">Plik ustawień tej aplikacji zawiera komentarze, więc KillerMCP go nie zmienił. Skopiuj ten wpis i wklej go wewnątrz "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">Plik ustawień tej aplikacji zawiera komentarze, więc KillerMCP go nie zmienił. Skopiuj ten wpis i zastąp nim stary wpis {0} wewnątrz "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">Plik ustawień tej aplikacji zawiera komentarze, więc KillerMCP go nie zmienił. Usuń z niego wpis {0}.</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP nie mógł uruchomić Codex. Skopiuj to polecenie i uruchom je w terminalu:</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">Nic się jeszcze nie zmieniło.</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">Skopiowano</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">Schowek jest zajęty. Spróbuj ponownie.</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">Otwórz plik ustawień</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">Nie udało się otworzyć pliku ustawień.</sys:String>
     <sys:String x:Key="Str_Ai_Details">Szczegóły</sys:String>
     <sys:String x:Key="Str_Choose_Title">Wybierz aplikacje</sys:String>
     <sys:String x:Key="Str_Choose_Text">Zaznacz aplikacje, które chcesz. Te z dostępną aktualizacją są już zaznaczone.</sys:String>

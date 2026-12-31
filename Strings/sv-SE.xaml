@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">Finns inte på den här datorn</sys:String>
     <sys:String x:Key="Str_Ai_Connect">Anslut</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">Koppla från</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">Behöver ett steg från dig</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">Inställningsfilen innehåller kommentarer, så KillerMCP lämnade den oförändrad. Kopiera den här posten och klistra in den i "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">Inställningsfilen innehåller kommentarer, så KillerMCP lämnade den oförändrad. Kopiera den här posten och ersätt den gamla posten {0} i "mcpServers" med den:</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">Inställningsfilen innehåller kommentarer, så KillerMCP lämnade den oförändrad. Ta bort posten {0} från den.</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP kunde inte starta Codex. Kopiera det här kommandot och kör det i en terminal:</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">Inget har ändrats än.</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">Kopierat</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">Urklipp är upptaget. Försök igen.</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">Öppna inställningsfilen</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">Det gick inte att öppna inställningsfilen.</sys:String>
     <sys:String x:Key="Str_Ai_Details">Information</sys:String>
     <sys:String x:Key="Str_Choose_Title">Välj appar</sys:String>
     <sys:String x:Key="Str_Choose_Text">Markera de appar du vill ha. De som har en uppdatering är redan markerade.</sys:String>

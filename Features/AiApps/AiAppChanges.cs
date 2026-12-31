@@ -5,7 +5,7 @@ internal sealed class AiAppChanges
 {
     // Never throws, and it is over only once a failure is written down below.
     private Task<AiAppsException?> _last = Task.FromResult<AiAppsException?>(null);
-    private (string App, AiAppState Wanted, string? Reason)? _missed;
+    private (string App, bool Connect, AiAppsException Failure)? _missed;
 
     /// <summary>Makes one change.</summary>
     /// <param name="stays">Whether the page it began on is still up when it ends. If not, the next visit says that it failed.</param>
@@ -17,7 +17,7 @@ internal sealed class AiAppChanges
         try { await apps.ChangeAsync(app, connect); return null; }
         catch (AiAppsException error)
         {
-            if (!stays()) _missed = (app, connect ? AiAppState.Connected : AiAppState.NotConnected, error.Reason);
+            if (!stays()) _missed = (app, connect, error);
             return error;
         }
     }
@@ -30,10 +30,10 @@ internal sealed class AiAppChanges
     }
 
     /// <summary>The change that failed after the user had left the page, told once, unless the app stands where it should after all.</summary>
-    public (string App, string? Reason)? Missed(IReadOnlyList<AiApp> found)
+    public (string App, bool Connect, AiAppsException Failure)? Missed(IReadOnlyList<AiApp> found)
     {
         var missed = _missed;
         _missed = null;
-        return missed is { } change && found.Any(app => app.Name == change.App && app.State != change.Wanted) ? (change.App, change.Reason) : null;
+        return missed is { } change && found.Any(app => app.Name == change.App && app.State != (change.Connect ? AiAppState.Connected : AiAppState.NotConnected)) ? missed : null;
     }
 }

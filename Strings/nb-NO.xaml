@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">Ikke på denne datamaskinen</sys:String>
     <sys:String x:Key="Str_Ai_Connect">Koble til</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">Koble fra</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">Trenger ett steg fra deg</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">Innstillingsfilen inneholder kommentarer, så KillerMCP lot den være uendret. Kopier denne oppføringen og lim den inn i "mcpServers":</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">Innstillingsfilen inneholder kommentarer, så KillerMCP lot den være uendret. Kopier denne oppføringen og erstatt den gamle {0}-oppføringen i "mcpServers" med den:</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">Innstillingsfilen inneholder kommentarer, så KillerMCP lot den være uendret. Fjern {0}-oppføringen fra den.</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP kunne ikke starte Codex. Kopier denne kommandoen og kjør den i en terminal:</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">Ingenting er endret ennå.</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">Kopiert</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">Utklippstavlen er opptatt. Prøv igjen.</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">Åpne innstillingsfilen</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">Innstillingsfilen kunne ikke åpnes.</sys:String>
     <sys:String x:Key="Str_Ai_Details">Detaljer</sys:String>
     <sys:String x:Key="Str_Choose_Title">Velg apper</sys:String>
     <sys:String x:Key="Str_Choose_Text">Kryss av appene du vil ha. De som har en oppdatering, er allerede krysset av.</sys:String>

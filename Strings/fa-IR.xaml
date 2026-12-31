@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">در این رایانه نیست</sys:String>
     <sys:String x:Key="Str_Ai_Connect">اتصال</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">قطع اتصال</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">یک مرحله را باید خودتان انجام دهید</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">فایل تنظیمات آن شامل توضیحات است، بنابراین KillerMCP آن را بدون تغییر گذاشت. این ورودی را کپی کنید و داخل "mcpServers" جای‌گذاری کنید:</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">فایل تنظیمات آن شامل توضیحات است، بنابراین KillerMCP آن را بدون تغییر گذاشت. این ورودی را کپی کنید و داخل "mcpServers" به‌جای ورودی قدیمی {0} بگذارید:</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">فایل تنظیمات آن شامل توضیحات است، بنابراین KillerMCP آن را بدون تغییر گذاشت. ورودی {0} را از آن حذف کنید.</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP نتوانست Codex را اجرا کند. این فرمان را کپی کنید و در ترمینال اجرا کنید:</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">هنوز چیزی تغییر نکرده است.</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">کپی شد</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">کلیپ‌بورد مشغول است. دوباره امتحان کنید.</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">باز کردن فایل تنظیمات</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">فایل تنظیمات باز نشد.</sys:String>
     <sys:String x:Key="Str_Ai_Details">جزئیات</sys:String>
     <sys:String x:Key="Str_Choose_Title">انتخاب برنامه‌ها</sys:String>
     <sys:String x:Key="Str_Choose_Text">برنامه‌هایی را که می‌خواهید تیک بزنید. آن‌هایی که به‌روزرسانی دارند از قبل تیک خورده‌اند.</sys:String>

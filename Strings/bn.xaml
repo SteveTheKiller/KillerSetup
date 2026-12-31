@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">এই কম্পিউটারে নেই</sys:String>
     <sys:String x:Key="Str_Ai_Connect">সংযুক্ত করুন</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">সংযোগ বিচ্ছিন্ন করুন</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">আপনাকে একটি ধাপ করতে হবে</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">এর সেটিংস ফাইলে মন্তব্য আছে, তাই KillerMCP ফাইলটি অপরিবর্তিত রেখেছে। এই এন্ট্রিটি কপি করে "mcpServers"-এর ভেতরে পেস্ট করুন:</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">এর সেটিংস ফাইলে মন্তব্য আছে, তাই KillerMCP ফাইলটি অপরিবর্তিত রেখেছে। এই এন্ট্রিটি কপি করে "mcpServers"-এর ভেতরে পুরোনো {0} এন্ট্রির জায়গায় বসান:</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">এর সেটিংস ফাইলে মন্তব্য আছে, তাই KillerMCP ফাইলটি অপরিবর্তিত রেখেছে। সেখান থেকে {0} এন্ট্রিটি সরান।</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP Codex চালু করতে পারেনি। এই কমান্ডটি কপি করে টার্মিনালে চালান:</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">এখনও কিছু পরিবর্তন হয়নি।</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">কপি হয়েছে</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">ক্লিপবোর্ড ব্যস্ত। আবার চেষ্টা করুন।</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">সেটিংস ফাইল খুলুন</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">সেটিংস ফাইল খোলা যায়নি।</sys:String>
     <sys:String x:Key="Str_Ai_Details">বিস্তারিত</sys:String>
     <sys:String x:Key="Str_Choose_Title">অ্যাপ বেছে নিন</sys:String>
     <sys:String x:Key="Str_Choose_Text">যে অ্যাপগুলো চান সেগুলোতে টিক দিন। যেগুলোর আপডেট আছে সেগুলোতে আগেই টিক দেওয়া আছে।</sys:String>

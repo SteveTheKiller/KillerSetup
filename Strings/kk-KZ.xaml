@@ -41,6 +41,16 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">Бұл компьютерде жоқ</sys:String>
     <sys:String x:Key="Str_Ai_Connect">Қосу</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">Ажырату</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">Сізден бір қадам қажет</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">Оның параметрлер файлында түсініктемелер бар, сондықтан KillerMCP оны өзгертпеді. Мына жазбаны көшіріп, "mcpServers" ішіне қойыңыз:</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">Оның параметрлер файлында түсініктемелер бар, сондықтан KillerMCP оны өзгертпеді. Мына жазбаны көшіріп, "mcpServers" ішіндегі ескі {0} жазбасының орнына қойыңыз:</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Remove">Оның параметрлер файлында түсініктемелер бар, сондықтан KillerMCP оны өзгертпеді. Файлдан {0} жазбасын жойыңыз.</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Run">KillerMCP Codex қолданбасын іске қоса алмады. Мына пәрменді көшіріп, терминалда орындаңыз:</sys:String>
+    <sys:String x:Key="Str_Ai_NotYet">Әзірге ештеңе өзгерген жоқ.</sys:String>
+    <sys:String x:Key="Str_Ai_Copied">Көшірілді</sys:String>
+    <sys:String x:Key="Str_Ai_NotCopied">Алмасу буфері бос емес. Қайталап көріңіз.</sys:String>
+    <sys:String x:Key="Str_Ai_OpenFile">Параметрлер файлын ашу</sys:String>
+    <sys:String x:Key="Str_Ai_NotOpened">Параметрлер файлын ашу мүмкін болмады.</sys:String>
     <sys:String x:Key="Str_Ai_Details">Толығырақ</sys:String>
     <sys:String x:Key="Str_Choose_Title">Қолданбаларды таңдау</sys:String>
     <sys:String x:Key="Str_Choose_Text">Керек қолданбаларды белгілеңіз. Жаңартуы барлары алдын ала белгіленген.</sys:String>

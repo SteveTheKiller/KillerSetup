@@ -12,6 +12,10 @@ public partial class MainWindow
     /// <summary>KillerMCP's own program. Tests put another one in its place, because the real one changes real settings.</summary>
     internal static Func<IAiApps> AiApps { get; set; } = HostComputer.AiApps;
 
+    /// <summary>The clipboard and the editor for a settings file. Tests put others in their place too.</summary>
+    internal static Action<string> CopyText { get; set; } = HostComputer.CopyText;
+    internal static Func<string, Task<bool>> OpenSettings { get; set; } = HostComputer.OpenSettings;
+
     private IAiApps? _aiApps;
     private IReadOnlyList<AiAppRow> _aiRows = [];
     private Button? _aiOpener;
@@ -33,7 +37,7 @@ public partial class MainWindow
             var found = await _aiChanges.StatusAsync(apps);
             if (_aiApps != apps) return;   // the user went back, and may have come here again
             AiAppList.ItemsSource = _aiRows = [.. found.Select(app => new AiAppRow(app))];
-            if (_aiChanges.Missed(found) is { } missed) _aiRows.First(row => row.Name == missed.App).Failed(missed.Reason);
+            if (_aiChanges.Missed(found) is { } missed) _aiRows.First(row => row.Name == missed.App).Failed(missed.Failure, missed.Connect);
         }
         catch (AiAppsException error) when (_aiApps == apps) { _aiFailure = error; }
         catch (AiAppsException) { return; }
@@ -63,8 +67,27 @@ public partial class MainWindow
     private void AiApp_Click(object sender, RoutedEventArgs e)
     {
         var row = (AiAppRow)((Button)sender).DataContext!;
-        if (row.State == AiAppState.NeedsAttention) row.ShowDetails();
-        else ChangeAiApp((Button)sender, row, connect: row.State == AiAppState.NotConnected);
+        if (row.OpensDetails) row.ShowDetails();
+        else ChangeAiApp((Button)sender, row, row.Connects);
+    }
+
+    private void CopyAiEntry_Click(object sender, RoutedEventArgs e)
+    {
+        var row = (AiAppRow)((Button)sender).DataContext!;
+        if (row.Entry is not { } entry) return;
+        try
+        {
+            CopyText(entry);
+            row.Tell("Str_Ai_Copied");
+        }
+        // Another program can hold the clipboard longer than Windows waits.
+        catch (System.Runtime.InteropServices.ExternalException) { row.Tell("Str_Ai_NotCopied"); }
+    }
+
+    private async void OpenAiSettings_Click(object sender, RoutedEventArgs e)
+    {
+        var row = (AiAppRow)((Button)sender).DataContext!;
+        if (row.Settings is { } settings) row.Tell(await OpenSettings(settings) ? null : "Str_Ai_NotOpened");
     }
 
     private void RetryAiApp_Click(object sender, RoutedEventArgs e) => ChangeAiApp((Button)sender, (AiAppRow)((Button)sender).DataContext!, connect: true);
@@ -79,7 +102,7 @@ public partial class MainWindow
         finally { AiAppList.IsEnabled = true; }
         if (_aiApps != apps) return;   // the user left, and the next visit asks again
         if (failure is null) row.Now(connect ? AiAppState.Connected : AiAppState.NotConnected);
-        else row.Failed(failure.Reason);
+        else row.Failed(failure, connect);
         // The pressed button lost the keyboard while it was off, and another one may stand there now.
         object? parts = pressed.Parent;
         while (parts is FrameworkElement and not Grid) parts = ((FrameworkElement)parts).Parent;
