@@ -188,6 +188,10 @@ namespace KillerSetup.Controls
             if (at.TryFindResource("UiFont") is FontFamily font) text.FontFamily = font;
             // Words in whole pixels, as a window shows them, are wider, and these are measured before they are in the window.
             TextOptions.SetTextFormattingMode(text, TextOptions.GetTextFormattingMode(at));
+#if NET48 || WINDOWS
+            // Whole pixels are another width at another scale, and a text outside a window has the main screen's.
+            VisualTreeHelper.SetRootDpi(text, VisualTreeHelper.GetDpi(at));
+#endif
             return text;
         }
 
