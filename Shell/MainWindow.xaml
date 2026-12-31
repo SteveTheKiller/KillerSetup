@@ -392,7 +392,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/>
                     </Grid.ColumnDefinitions>
-                    <Button x:Name="ShortcutsButton" Style="{StaticResource RailButton}" Content="?" FontFamily="Consolas" FontSize="22" Width="NaN" Height="28"
+                    <Button x:Name="ShortcutsButton" Style="{StaticResource RailButton}" Content="?" FontFamily="Consolas" FontSize="22" Width="NaN" Height="28" kfc:CutIcon.Named="help"
                             Click="ShortcutsButton_Click" ToolTip="{DynamicResource Str_KS_Title}"/>
                     <Button x:Name="LangButton" Grid.Column="1" Style="{StaticResource RailButton}" Content="&#xF2B7;" FontSize="20" Width="NaN" Height="28"
                             Click="LangButton_Click" ToolTip="{DynamicResource Str_TT_Language}">
@@ -421,7 +421,7 @@
                 <Border Background="{DynamicResource ContentPaneBrush}" CornerRadius="{DynamicResource PanelCornerRadius}" IsHitTestVisible="False"
                         kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="ContentPaneBrush"/>
                 <Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
-                <Border BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}">
+                <Border kui:PaneEdge.Line="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}">
                     <!-- 8 at the sides for the tiles; the words stand 16 further in. -->
                     <DockPanel x:Name="PageArea" Margin="8,20,8,8">
                         <DockPanel x:Name="PageButtons" DockPanel.Dock="Bottom" Margin="0,12,0,0">
@@ -690,7 +690,7 @@
                                     </Border.Effect>
                                 </Border>
                                 <Border IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
-                                <Border BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="14,12,14,4">
+                                <Border kui:PaneEdge.Line="{DynamicResource PaneBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="14,12,14,4">
                                     <StackPanel>
                                         <StackPanel Margin="0,0,0,10">
                                             <TextBlock Text="{DynamicResource Str_About_Version}" Foreground="{DynamicResource DimTextBrush}" FontSize="10"/>

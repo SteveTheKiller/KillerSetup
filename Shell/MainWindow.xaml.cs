@@ -50,6 +50,7 @@ public partial class MainWindow : Window
         Loaded += (_, _) => FadeInContent();
         InitAppScale();
         InitThemePicker();
+        _themePicker.HasFileIcons = false;
         _languageMenu = new Controls.LanguageMenu(LangMenu, LangButton, ContentPane, ShowPage);
         _about = new Features.About.AboutController(this);
         KillerFamily.Shell.QuitShortcut.Attach(this, Close);
