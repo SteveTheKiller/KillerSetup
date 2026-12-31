@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace KillerSetup.Features.AiApps;
 
-/// <summary>In the order the page shows them.</summary>
+/// <summary>Where an AI app stands with KillerMCP. All but NotInstalled are on this computer.</summary>
 public enum AiAppState { Connected, NotConnected, NeedsAttention, NotInstalled }
 
 /// <summary>One AI app and where it stands with KillerMCP.</summary>
@@ -56,7 +56,8 @@ internal sealed class KillerMcpApps(Func<string, Task<(int Exit, string Answer, 
             using var document = JsonDocument.Parse(json);
             var root = document.RootElement;
             if (root.GetProperty("formatVersion").GetInt32() != 1) throw new AiAppsException();
-            return [.. root.GetProperty("apps").EnumerateArray().Select(One).OrderBy(app => app.State).ThenBy(app => app.Name, StringComparer.Ordinal)];
+            // The installed ones first, whatever their state, and each group from A to Z.
+            return [.. root.GetProperty("apps").EnumerateArray().Select(One).OrderBy(app => app.State == AiAppState.NotInstalled).ThenBy(app => app.Name, StringComparer.OrdinalIgnoreCase)];
         }
         catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException or FormatException) { throw new AiAppsException(); }
     }

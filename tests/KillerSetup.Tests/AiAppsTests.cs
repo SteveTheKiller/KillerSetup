@@ -12,14 +12,14 @@ public class AiAppsTests
         "{\"formatVersion\":1,\"version\":\"2.1.0\",\"apps\":[" + string.Join(",", apps.Select(app => $$"""{"name":"{{app.Name}}","state":"{{app.State}}","offer":false,"note":{{(app.State == "needsAttention" ? "\"Look here.\"" : "null")}}}""")) + "]}";
 
     [Fact]
-    public async Task The_apps_go_by_state_and_then_by_name()
+    public async Task Installed_apps_come_first_and_both_groups_go_from_A_to_Z()
     {
         string? asked = null;
-        var apps = await new KillerMcpApps(arguments => { asked = arguments; return Task.FromResult((0, Answer(("Codex", "needsAttention"), ("Windsurf", "notInstalled"), ("Cursor", "notConnected"), ("Claude Desktop", "connected"), ("Antigravity", "notConnected"), ("Claude Code", "connected")), "")); }).StatusAsync();
+        var apps = await new KillerMcpApps(arguments => { asked = arguments; return Task.FromResult((0, Answer(("Windsurf", "connected"), ("GitHub Copilot", "notInstalled"), ("Codex", "needsAttention"), ("Cursor", "notConnected"), ("Claude Desktop", "connected"), ("Claude Code", "notInstalled"), ("Antigravity", "notConnected"), ("Gemini CLI", "connected")), "")); }).StatusAsync();
 
         Assert.Equal("status --json", asked);
-        Assert.Equal(["Claude Code", "Claude Desktop", "Antigravity", "Cursor", "Codex", "Windsurf"], apps.Select(app => app.Name));
-        Assert.Equal("Look here.", apps[4].Note);
+        Assert.Equal(["Antigravity", "Claude Desktop", "Codex", "Cursor", "Gemini CLI", "Windsurf", "Claude Code", "GitHub Copilot"], apps.Select(app => app.Name));
+        Assert.Equal("Look here.", apps[2].Note);
         Assert.Null(apps[0].Note);
     }
 
