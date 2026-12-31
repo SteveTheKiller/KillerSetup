@@ -11,8 +11,9 @@
 
 ### Changed
 
+- In every theme but 98SE, app tiles, buttons and fields look cut from paper by hand, corners are square, and headings and the current step stand on a highlighter stroke. In Trash Polka that makes them easy to read over the artwork.
+- A ticked app's whole tile has the color of what is selected, in every theme but 98SE.
 - Menus grow with the app size.
-- In Trash Polka, headings stand on a highlighter stroke in a bold color, which makes them easy to read over the artwork.
 
 ### Added
 
