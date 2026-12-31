@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">File pengaturannya berisi komentar, sehingga KillerMCP membiarkannya tidak berubah. Salin entri ini dan ganti entri {0} yang lama di dalam "mcpServers" dengannya:</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">File pengaturannya berisi komentar, sehingga KillerMCP membiarkannya tidak berubah. Hapus entri {0} dari file itu.</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">KillerMCP tidak dapat memulai Codex. Salin perintah ini dan jalankan di terminal:</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">Periksa lagi</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">Belum ada yang berubah.</sys:String>
     <sys:String x:Key="Str_Ai_Copied">Tersalin</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">Papan klip sedang dipakai. Coba lagi.</sys:String>

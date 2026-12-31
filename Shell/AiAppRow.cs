@@ -6,28 +6,33 @@ namespace KillerSetup.Shell;
 
 /// <summary>One line of the AI apps page: an app, whether KillerMCP is in it, the button that changes it, and what the user has to do
 /// where KillerMCP can't.</summary>
-public sealed class AiAppRow(AiApp app) : INotifyPropertyChanged
+public sealed class AiAppRow : INotifyPropertyChanged
 {
-    private string? _reason = app.Note, _told;
-    private AiStep? _step = app.Step;
-    private bool _open, _stepConnects = true;
+    private string? _reason;
+    private AiStep? _step;
+    private bool _open;
+    private Func<string>? _told;
 
-    internal AiAppState State { get; private set; } = app.State;
+    internal AiAppRow(AiApp app) => Known = Take(app);
 
-    public string Name => app.Name;
+    /// <summary>The app as KillerMCP last described it. A step from a change that was refused isn't part of it.</summary>
+    internal AiApp Known { get; private set; }
+    internal AiAppState State => Known.State;
+
+    public string Name => Known.Name;
     public bool IsConnected => State == AiAppState.Connected && !HasStep;
     public bool IsMissing => State == AiAppState.NotInstalled;
-    /// <summary>What the button does. With a step it tries again what the step stood in the way of.</summary>
-    internal bool Connects => HasStep ? _stepConnects : State == AiAppState.NotConnected;
     internal bool OpensDetails => State == AiAppState.NeedsAttention && !HasStep;
-    public bool CanConnect => Connects;
-    public bool HasPlainButton => !Connects && !IsMissing;
+    public bool CanConnect => State == AiAppState.NotConnected && !HasStep;
+    public bool HasPlainButton => HasStep || State is AiAppState.Connected or AiAppState.NeedsAttention;
     public bool CanRetry => OpensDetails && _open;
     public bool IsOpen => _open && !HasStep;
 
     public bool HasStep => _step is not null;
     public bool HasEntry => Entry is not null;
-    public bool HasSettings => Settings is not null;
+    /// <summary>The colored button is Copy, or this one when there is nothing to copy.</summary>
+    public bool OpensAfterCopy => Settings is not null && HasEntry;
+    public bool OpensFirst => Settings is not null && !HasEntry;
     /// <summary>As KillerMCP wrote it, because the user pastes it.</summary>
     public string? Entry => _step?.Entry;
     internal string? Settings => _step?.Settings;
@@ -46,10 +51,10 @@ public sealed class AiAppRow(AiApp app) : INotifyPropertyChanged
     }
 
     /// <summary>What the last button did, beside the step's buttons.</summary>
-    public string Told => _told is null ? "" : LocaleManager.Loc(_told);
+    public string Told => _told?.Invoke() ?? "";
 
     public string StateText => LocaleManager.Loc(HasStep ? "Str_Ai_State_NeedsStep" : "Str_Ai_State_" + State);
-    public string ButtonText => LocaleManager.Loc(Connects || IsMissing ? "Str_Ai_Connect" : OpensDetails ? "Str_Ai_Details" : "Str_Ai_Disconnect");
+    public string ButtonText => LocaleManager.Loc(HasStep ? "Str_Ai_CheckAgain" : State switch { AiAppState.Connected => "Str_Ai_Disconnect", AiAppState.NeedsAttention => "Str_Ai_Details", _ => "Str_Ai_Connect" });
     public string ButtonName => Name + ": " + ButtonText;
     public string RetryName => Name + ": " + LocaleManager.Loc("Str_Ai_Connect");
     public string EntryLabel => Name + ": " + StepText;
@@ -63,21 +68,26 @@ public sealed class AiAppRow(AiApp app) : INotifyPropertyChanged
     internal static string Said(string? reason) => BidiText.LeftToRight(reason) ?? LocaleManager.Loc("Str_Ai_NoAnswer");
 
     internal void ShowDetails() { _open = !_open; Say(); }
-    internal void Now(AiAppState state) { (State, _open, _step, _told) = (state, false, null, null); Say(); }
+    internal void Now(AiApp app) { Known = Take(app); Say(); }
+    internal void Failed(AiAppsException failure) { (_reason, _step, _told, _open) = (failure.Reason, failure.Step, null, failure.Step is null); Say(); }
 
-    /// <summary>A change didn't work. The same step as before says that the user hasn't done it yet. Whether a command was run can't be seen.</summary>
-    internal void Failed(AiAppsException failure, bool connect)
-    {
-        _told = failure.Step is { Kind: AiStepKind.Add or AiStepKind.Replace or AiStepKind.Remove } step && step == _step ? "Str_Ai_NotYet" : null;
-        (_reason, _step, _stepConnects, _open) = (failure.Reason, failure.Step, connect, failure.Step is null);
-        Say();
-    }
+    /// <summary>The user hasn't done the step yet. Whether a command was run can't be seen, so nothing is said about that.</summary>
+    internal void StillNeedsStep() => Tell(_step?.Kind == AiStepKind.Run ? null : "Str_Ai_NotYet");
 
     /// <param name="key">The text's key, or null to take the last one away.</param>
-    internal void Tell(string? key) { _told = key; Say(); }
+    internal void Tell(string? key) { _told = key is null ? null : () => LocaleManager.Loc(key); Say(); }
+
+    /// <summary>KillerMCP couldn't look. The step stays.</summary>
+    internal void TellReason(string? reason) { _told = () => Said(reason); Say(); }
 
     /// <summary>Says it again, for a new language too.</summary>
     internal void Say() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
+
+    private AiApp Take(AiApp app)
+    {
+        (_reason, _step, _told, _open) = (app.Note, app.Step, null, false);
+        return app;
+    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 }

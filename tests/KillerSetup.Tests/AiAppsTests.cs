@@ -202,7 +202,7 @@ public class AiAppsTests
         apps.Change.SetException(failure);
 
         var found = await status;
-        Assert.Equal(("Codex", true, failure), changes.Missed(found));
+        Assert.Equal(("Codex", failure), changes.Missed(found));
         Assert.Null(changes.Missed(found));
         Assert.Same(failure, await change);
     }
@@ -218,6 +218,19 @@ public class AiAppsTests
         await change;
 
         Assert.Null(changes.Missed(await changes.StatusAsync(apps)));
+    }
+
+    /// <summary>It only looks. A step the user hasn't done yet leaves the app where it was.</summary>
+    [Fact]
+    public async Task Checking_again_finds_what_the_user_has_changed_and_changes_nothing_itself()
+    {
+        var (apps, changes) = (new HeldApps(), new AiAppChanges());
+        var known = (await changes.StatusAsync(apps))[0];
+        Assert.Null(await changes.CheckAsync(apps, known));
+
+        apps.State = AiAppState.Connected;
+        Assert.Equal(new AiApp("Codex", AiAppState.Connected, null), await changes.CheckAsync(apps, known));
+        Assert.Equal(["status", "status", "status"], apps.Asked);
     }
 
     [Theory]

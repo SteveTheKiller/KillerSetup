@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">Son fichier de paramètres contient des commentaires, donc KillerMCP l'a laissé inchangé. Copiez cette entrée et mettez-la à la place de l'ancienne entrée {0} dans "mcpServers" :</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">Son fichier de paramètres contient des commentaires, donc KillerMCP l'a laissé inchangé. Supprimez-en l'entrée {0}.</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">KillerMCP n'a pas pu démarrer Codex. Copiez cette commande et exécutez-la dans un terminal :</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">Vérifier à nouveau</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">Rien n'a encore changé.</sys:String>
     <sys:String x:Key="Str_Ai_Copied">Copié</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">Le presse-papiers est occupé. Réessayez.</sys:String>

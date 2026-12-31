@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">Файл параметров содержит комментарии, поэтому KillerMCP оставил его без изменений. Скопируйте эту запись и замените ею старую запись {0} внутри "mcpServers":</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">Файл параметров содержит комментарии, поэтому KillerMCP оставил его без изменений. Удалите из него запись {0}.</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">KillerMCP не удалось запустить Codex. Скопируйте эту команду и выполните её в терминале:</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">Проверить снова</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">Пока ничего не изменилось.</sys:String>
     <sys:String x:Key="Str_Ai_Copied">Скопировано</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">Буфер обмена занят. Попробуйте ещё раз.</sys:String>

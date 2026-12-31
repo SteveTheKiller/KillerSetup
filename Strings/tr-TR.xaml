@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">Ayar dosyası yorum içeriyor, bu yüzden KillerMCP dosyayı değiştirmeden bıraktı. Bu girdiyi kopyalayıp "mcpServers" içindeki eski {0} girdisinin yerine koyun:</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">Ayar dosyası yorum içeriyor, bu yüzden KillerMCP dosyayı değiştirmeden bıraktı. {0} girdisini dosyadan kaldırın.</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">KillerMCP, Codex'i başlatamadı. Bu komutu kopyalayıp bir terminalde çalıştırın:</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">Yeniden denetle</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">Henüz bir şey değişmedi.</sys:String>
     <sys:String x:Key="Str_Ai_Copied">Kopyalandı</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">Pano meşgul. Yeniden deneyin.</sys:String>

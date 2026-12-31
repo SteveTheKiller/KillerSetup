@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">Оның параметрлер файлында түсініктемелер бар, сондықтан KillerMCP оны өзгертпеді. Мына жазбаны көшіріп, "mcpServers" ішіндегі ескі {0} жазбасының орнына қойыңыз:</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">Оның параметрлер файлында түсініктемелер бар, сондықтан KillerMCP оны өзгертпеді. Файлдан {0} жазбасын жойыңыз.</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">KillerMCP Codex қолданбасын іске қоса алмады. Мына пәрменді көшіріп, терминалда орындаңыз:</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">Қайта тексеру</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">Әзірге ештеңе өзгерген жоқ.</sys:String>
     <sys:String x:Key="Str_Ai_Copied">Көшірілді</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">Алмасу буфері бос емес. Қайталап көріңіз.</sys:String>

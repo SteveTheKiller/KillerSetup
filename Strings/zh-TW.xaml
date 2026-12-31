@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">其設定檔中含有註解，因此 KillerMCP 未做變更。請複製此項目，並用它取代 "mcpServers" 中舊的 {0} 項目：</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">其設定檔中含有註解，因此 KillerMCP 未做變更。請從中移除 {0} 項目。</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">KillerMCP 無法啟動 Codex。請複製此命令並在終端機中執行：</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">重新檢查</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">目前還沒有任何變更。</sys:String>
     <sys:String x:Key="Str_Ai_Copied">已複製</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">剪貼簿正忙碌中。請再試一次。</sys:String>

@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">يحتوي ملف إعداداته على تعليقات، لذلك تركه KillerMCP دون تغيير. انسخ هذا الإدخال وضعه مكان إدخال {0} القديم داخل "mcpServers":</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">يحتوي ملف إعداداته على تعليقات، لذلك تركه KillerMCP دون تغيير. أزل إدخال {0} منه.</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">تعذر على KillerMCP تشغيل Codex. انسخ هذا الأمر وشغّله في نافذة طرفية:</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">تحقق مرة أخرى</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">لم يتغير شيء بعد.</sys:String>
     <sys:String x:Key="Str_Ai_Copied">تم النسخ</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">الحافظة مشغولة. حاول مرة أخرى.</sys:String>

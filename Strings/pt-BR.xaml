@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">O arquivo de configurações dele contém comentários, por isso o KillerMCP o deixou sem alterações. Copie esta entrada e substitua por ela a entrada {0} antiga dentro de "mcpServers":</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">O arquivo de configurações dele contém comentários, por isso o KillerMCP o deixou sem alterações. Remova dele a entrada {0}.</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">O KillerMCP não conseguiu iniciar o Codex. Copie este comando e execute-o em um terminal:</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">Verificar novamente</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">Nada mudou ainda.</sys:String>
     <sys:String x:Key="Str_Ai_Copied">Copiado</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">A área de transferência está ocupada. Tente novamente.</sys:String>

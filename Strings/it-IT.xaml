@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">Il suo file delle impostazioni contiene commenti, quindi KillerMCP lo ha lasciato invariato. Copia questa voce e mettila al posto della vecchia voce {0} dentro "mcpServers":</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">Il suo file delle impostazioni contiene commenti, quindi KillerMCP lo ha lasciato invariato. Rimuovi la voce {0} dal file.</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">KillerMCP non è riuscito ad avviare Codex. Copia questo comando ed eseguilo in un terminale:</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">Controlla di nuovo</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">Non è ancora cambiato nulla.</sys:String>
     <sys:String x:Key="Str_Ai_Copied">Copiato</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">Gli Appunti sono occupati. Riprova.</sys:String>

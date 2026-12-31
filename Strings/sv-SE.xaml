@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">Inställningsfilen innehåller kommentarer, så KillerMCP lämnade den oförändrad. Kopiera den här posten och ersätt den gamla posten {0} i "mcpServers" med den:</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">Inställningsfilen innehåller kommentarer, så KillerMCP lämnade den oförändrad. Ta bort posten {0} från den.</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">KillerMCP kunde inte starta Codex. Kopiera det här kommandot och kör det i en terminal:</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">Kontrollera igen</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">Inget har ändrats än.</sys:String>
     <sys:String x:Key="Str_Ai_Copied">Kopierat</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">Urklipp är upptaget. Försök igen.</sys:String>

@@ -37,7 +37,7 @@ public partial class MainWindow
             var found = await _aiChanges.StatusAsync(apps);
             if (_aiApps != apps) return;   // the user went back, and may have come here again
             AiAppList.ItemsSource = _aiRows = [.. found.Select(app => new AiAppRow(app))];
-            if (_aiChanges.Missed(found) is { } missed) _aiRows.First(row => row.Name == missed.App).Failed(missed.Failure, missed.Connect);
+            if (_aiChanges.Missed(found) is { } missed) _aiRows.First(row => row.Name == missed.App).Failed(missed.Failure);
         }
         catch (AiAppsException error) when (_aiApps == apps) { _aiFailure = error; }
         catch (AiAppsException) { return; }
@@ -67,8 +67,9 @@ public partial class MainWindow
     private void AiApp_Click(object sender, RoutedEventArgs e)
     {
         var row = (AiAppRow)((Button)sender).DataContext!;
-        if (row.OpensDetails) row.ShowDetails();
-        else ChangeAiApp((Button)sender, row, row.Connects);
+        if (row.HasStep) CheckAiApp((Button)sender, row);
+        else if (row.OpensDetails) row.ShowDetails();
+        else ChangeAiApp((Button)sender, row, row.CanConnect);
     }
 
     private void CopyAiEntry_Click(object sender, RoutedEventArgs e)
@@ -92,17 +93,34 @@ public partial class MainWindow
 
     private void RetryAiApp_Click(object sender, RoutedEventArgs e) => ChangeAiApp((Button)sender, (AiAppRow)((Button)sender).DataContext!, connect: true);
 
-    /// <summary>One change at a time, because KillerMCP writes the apps' settings.</summary>
-    private async void ChangeAiApp(Button pressed, AiAppRow row, bool connect)
+    private void ChangeAiApp(Button pressed, AiAppRow row, bool connect) => OneAtATime(pressed, async apps =>
+    {
+        var failure = await _aiChanges.ChangeAsync(apps, row.Name, connect, stays: () => _aiApps == apps);
+        return () =>
+        {
+            if (failure is null) row.Now(new(row.Name, connect ? AiAppState.Connected : AiAppState.NotConnected, null));
+            else row.Failed(failure);
+        };
+    });
+
+    /// <summary>Whether the user has done what the row asks for.</summary>
+    private void CheckAiApp(Button pressed, AiAppRow row) => OneAtATime(pressed, async apps =>
+    {
+        try { return await _aiChanges.CheckAsync(apps, row.Known) is { } now ? () => row.Now(now) : row.StillNeedsStep; }
+        catch (AiAppsException error) { return () => row.TellReason(error.Reason); }
+    });
+
+    /// <summary>One at a time, because KillerMCP writes the apps' settings.</summary>
+    /// <param name="work">Asks KillerMCP, and gives back what the row shows then.</param>
+    private async void OneAtATime(Button pressed, Func<IAiApps, Task<Action>> work)
     {
         if (_aiApps is not { } apps || !AiAppList.IsEnabled) return;
         AiAppList.IsEnabled = false;
-        AiAppsException? failure;
-        try { failure = await _aiChanges.ChangeAsync(apps, row.Name, connect, stays: () => _aiApps == apps); }
+        Action show;
+        try { show = await work(apps); }
         finally { AiAppList.IsEnabled = true; }
         if (_aiApps != apps) return;   // the user left, and the next visit asks again
-        if (failure is null) row.Now(connect ? AiAppState.Connected : AiAppState.NotConnected);
-        else row.Failed(failure, connect);
+        show();
         // The pressed button lost the keyboard while it was off, and another one may stand there now.
         object? parts = pressed.Parent;
         while (parts is FrameworkElement and not Grid) parts = ((FrameworkElement)parts).Parent;

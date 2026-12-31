@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">Datoteka z nastavitvami vsebuje komentarje, zato je KillerMCP ni spremenil. Kopiraj ta vnos in z njim zamenjaj stari vnos {0} znotraj "mcpServers":</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">Datoteka z nastavitvami vsebuje komentarje, zato je KillerMCP ni spremenil. Odstrani vnos {0} iz nje.</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">KillerMCP ni mogel zagnati programa Codex. Kopiraj ta ukaz in ga zaženi v terminalu:</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">Preveri znova</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">Nič se še ni spremenilo.</sys:String>
     <sys:String x:Key="Str_Ai_Copied">Kopirano</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">Odložišče je zasedeno. Poskusi znova.</sys:String>

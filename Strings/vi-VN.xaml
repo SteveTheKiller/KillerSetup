@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">Tệp cài đặt của ứng dụng có chứa chú thích, nên KillerMCP đã giữ nguyên tệp. Hãy sao chép mục này và thay cho mục {0} cũ bên trong "mcpServers":</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">Tệp cài đặt của ứng dụng có chứa chú thích, nên KillerMCP đã giữ nguyên tệp. Hãy xóa mục {0} khỏi tệp.</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">KillerMCP không thể khởi động Codex. Hãy sao chép lệnh này và chạy trong cửa sổ dòng lệnh:</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">Kiểm tra lại</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">Chưa có gì thay đổi.</sys:String>
     <sys:String x:Key="Str_Ai_Copied">Đã sao chép</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">Bảng nhớ tạm đang bận. Hãy thử lại.</sys:String>

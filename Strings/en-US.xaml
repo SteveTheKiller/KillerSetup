@@ -53,6 +53,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">Its settings file has comments in it, so KillerMCP left it alone. Copy this entry and replace the old {0} entry inside "mcpServers" with it:</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">Its settings file has comments in it, so KillerMCP left it alone. Remove the {0} entry from it.</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">KillerMCP could not start Codex. Copy this command and run it in a terminal:</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">Check again</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">Nothing has changed yet.</sys:String>
     <sys:String x:Key="Str_Ai_Copied">Copied</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">The clipboard is busy. Try again.</sys:String>

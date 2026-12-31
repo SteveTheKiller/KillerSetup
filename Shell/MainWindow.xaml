@@ -160,9 +160,12 @@
                                      AutomationProperties.Name="{Binding EntryLabel, Mode=OneWay}"/>
                         </Grid>
                         <WrapPanel Margin="0,8,0,0">
-                            <Button x:Name="AiCopy" Style="{StaticResource SurfaceButton}" MinWidth="72" Height="29" Margin="0,0,8,0" Content="{DynamicResource Str_Ctx_Copy}"
+                            <Button x:Name="AiCopy" Style="{StaticResource PrimaryButton}" MinWidth="72" Height="29" Margin="0,0,8,0" Content="{DynamicResource Str_Ctx_Copy}"
                                     AutomationProperties.Name="{Binding CopyName, Mode=OneWay}" Visibility="Collapsed" Click="CopyAiEntry_Click"/>
                             <Button x:Name="AiOpen" Style="{StaticResource SurfaceButton}" MinWidth="72" Height="29" Margin="0,0,10,0" Content="{DynamicResource Str_Ai_OpenFile}"
+                                    AutomationProperties.Name="{Binding OpenName, Mode=OneWay}" Visibility="Collapsed" Click="OpenAiSettings_Click"/>
+                            <!-- The same button where there is nothing to copy, so it is the colored one. -->
+                            <Button x:Name="AiOpenFirst" Style="{StaticResource PrimaryButton}" MinWidth="72" Height="29" Margin="0,0,10,0" Content="{DynamicResource Str_Ai_OpenFile}"
                                     AutomationProperties.Name="{Binding OpenName, Mode=OneWay}" Visibility="Collapsed" Click="OpenAiSettings_Click"/>
                             <TextBlock Text="{Binding Told, Mode=OneWay}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}" AutomationProperties.LiveSetting="Polite"/>
                         </WrapPanel>
@@ -192,8 +195,11 @@
                     <Setter TargetName="AiEntry" Property="Visibility" Value="Visible"/>
                     <Setter TargetName="AiCopy" Property="Visibility" Value="Visible"/>
                 </DataTrigger>
-                <DataTrigger Binding="{Binding HasSettings}" Value="True">
+                <DataTrigger Binding="{Binding OpensAfterCopy}" Value="True">
                     <Setter TargetName="AiOpen" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding OpensFirst}" Value="True">
+                    <Setter TargetName="AiOpenFirst" Property="Visibility" Value="Visible"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsMissing}" Value="True">
                     <Setter TargetName="AiName" Property="Opacity" Value="{DynamicResource MissingAppOpacity}"/>

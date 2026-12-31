@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">Její soubor s nastavením obsahuje komentáře, proto ho KillerMCP nezměnil. Zkopírujte tuto položku a nahraďte jí starou položku {0} uvnitř "mcpServers":</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">Její soubor s nastavením obsahuje komentáře, proto ho KillerMCP nezměnil. Odeberte z něj položku {0}.</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">KillerMCP nemohl spustit Codex. Zkopírujte tento příkaz a spusťte ho v terminálu:</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">Zkontrolovat znovu</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">Zatím se nic nezměnilo.</sys:String>
     <sys:String x:Key="Str_Ai_Copied">Zkopírováno</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">Schránka je zaneprázdněná. Zkuste to znovu.</sys:String>

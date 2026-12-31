@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">קובץ ההגדרות מכיל הערות, ולכן KillerMCP השאיר אותו ללא שינוי. יש להעתיק את הרשומה הזו ולהחליף בה את הרשומה הישנה {0} בתוך "mcpServers":</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">קובץ ההגדרות מכיל הערות, ולכן KillerMCP השאיר אותו ללא שינוי. יש להסיר ממנו את הרשומה {0}.</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">KillerMCP לא הצליח להפעיל את Codex. יש להעתיק את הפקודה הזו ולהריץ אותה במסוף:</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">בדיקה חוזרת</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">עדיין לא השתנה דבר.</sys:String>
     <sys:String x:Key="Str_Ai_Copied">הועתק</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">הלוח תפוס. אפשר לנסות שוב.</sys:String>

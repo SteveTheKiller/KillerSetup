@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">Het instellingenbestand bevat opmerkingen, dus KillerMCP heeft het niet gewijzigd. Kopieer deze vermelding en vervang daarmee de oude vermelding {0} binnen "mcpServers":</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">Het instellingenbestand bevat opmerkingen, dus KillerMCP heeft het niet gewijzigd. Verwijder de vermelding {0} eruit.</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">KillerMCP kon Codex niet starten. Kopieer deze opdracht en voer die uit in een terminal:</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">Opnieuw controleren</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">Er is nog niets veranderd.</sys:String>
     <sys:String x:Key="Str_Ai_Copied">Gekopieerd</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">Het klembord is bezet. Probeer het opnieuw.</sys:String>

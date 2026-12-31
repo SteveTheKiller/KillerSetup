@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">इसकी सेटिंग फ़ाइल में टिप्पणियाँ हैं, इसलिए KillerMCP ने उसे नहीं बदला। यह प्रविष्टि कॉपी करें और "mcpServers" के अंदर पुरानी {0} प्रविष्टि की जगह रखें:</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">इसकी सेटिंग फ़ाइल में टिप्पणियाँ हैं, इसलिए KillerMCP ने उसे नहीं बदला। उसमें से {0} प्रविष्टि हटाएँ।</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">KillerMCP Codex शुरू नहीं कर सका। यह कमांड कॉपी करें और टर्मिनल में चलाएँ:</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">फिर से जाँचें</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">अभी तक कुछ नहीं बदला है।</sys:String>
     <sys:String x:Key="Str_Ai_Copied">कॉपी हो गया</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">क्लिपबोर्ड व्यस्त है। फिर से कोशिश करें।</sys:String>

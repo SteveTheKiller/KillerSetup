@@ -46,6 +46,7 @@
     <sys:String x:Key="Str_Ai_Step_Replace">設定ファイルにコメントが含まれているため、KillerMCP は変更しませんでした。次のエントリをコピーして、"mcpServers" の中にある古い {0} エントリと置き換えてください：</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">設定ファイルにコメントが含まれているため、KillerMCP は変更しませんでした。ファイルから {0} エントリを削除してください。</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">KillerMCP は Codex を起動できませんでした。次のコマンドをコピーして、ターミナルで実行してください：</sys:String>
+    <sys:String x:Key="Str_Ai_CheckAgain">もう一度確認</sys:String>
     <sys:String x:Key="Str_Ai_NotYet">まだ何も変わっていません。</sys:String>
     <sys:String x:Key="Str_Ai_Copied">コピーしました</sys:String>
     <sys:String x:Key="Str_Ai_NotCopied">クリップボードが使用中です。もう一度お試しください。</sys:String>
