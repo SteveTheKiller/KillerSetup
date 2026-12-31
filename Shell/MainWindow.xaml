@@ -31,7 +31,7 @@
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Margin" Value="10,0,0,0"/>
+            <Setter Property="Margin" Value="{DynamicResource StepInset}"/>
         </Style>
         <Style x:Key="StepCheck" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
@@ -41,9 +41,9 @@
             <Setter Property="Margin" Value="8,1,0,0"/>
         </Style>
         <Style x:Key="PageHeading" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="{DynamicResource HeaderFont}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource HeadingFont}"/>
             <Setter Property="FontWeight" Value="{DynamicResource HeaderFontWeight}"/>
-            <Setter Property="FontSize" Value="{DynamicResource HeaderFontSize}"/>
+            <Setter Property="FontSize" Value="18"/>
             <Setter Property="Foreground" Value="{DynamicResource AccentLogo}"/>
             <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
@@ -71,9 +71,11 @@
         <!-- One app on the Working and Done pages: its picture, its name, how far it is, and what to do when it is open. -->
         <DataTemplate x:Key="RunRowTemplate">
             <Grid Margin="0,0,0,4">
-                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
-                        CornerRadius="{DynamicResource ControlCornerRadius}"
-                        kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="SurfaceBrush" kui:ThemeMotif.Screen="True"/>
+                <kui:CutFace Apart="True" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                             CornerRadius="{DynamicResource ControlCornerRadius}"
+                             kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="SurfaceBrush" kui:ThemeMotif.Screen="True"/>
+                <!-- Nothing here can be clicked but its buttons, so the paper has its film grain. -->
+                <kui:CutFace Apart="True" IsHitTestVisible="False" Background="{DynamicResource GrainTileBrush}" BorderThickness="1" Opacity="{DynamicResource GrainOpacity}"/>
                 <kui:FieldFace/>
                 <Grid Margin="13,6">
                     <Grid.ColumnDefinitions>
@@ -123,9 +125,10 @@
         <!-- One AI app: its name, whether KillerMCP is in it, and the button that changes it. Details opens the line below. -->
         <DataTemplate x:Key="AiAppRowTemplate">
             <Grid Margin="0,0,0,5">
-                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
-                        CornerRadius="{DynamicResource ControlCornerRadius}"
-                        kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="SurfaceBrush" kui:ThemeMotif.Screen="True"/>
+                <kui:CutFace Apart="True" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                             CornerRadius="{DynamicResource ControlCornerRadius}"
+                             kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="SurfaceBrush" kui:ThemeMotif.Screen="True"/>
+                <kui:CutFace Apart="True" IsHitTestVisible="False" Background="{DynamicResource GrainTileBrush}" BorderThickness="1" Opacity="{DynamicResource GrainOpacity}"/>
                 <kui:FieldFace/>
                 <Grid Margin="16,6,12,6">
                     <Grid.RowDefinitions>
@@ -204,7 +207,7 @@
         </DataTemplate>
         <!-- Room for the longest wordmark beside the box. -->
         <sys:Double x:Key="AppTileMinWidth">264</sys:Double>
-        <!-- One app on the Choose apps page: its picture, its wordmark and its state in words. The box and the frame say it is ticked. -->
+        <!-- One app on the Choose apps page: its picture, its wordmark and its state in words, on one piece of cut paper. -->
         <Style x:Key="AppTileStyle" TargetType="kui:AppTile">
             <Setter Property="IsChecked" Value="{Binding IsChosen, Mode=TwoWay}"/>
             <Setter Property="IsEnabled" Value="{Binding CanChoose}"/>
@@ -213,13 +216,14 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="kui:AppTile">
                         <Grid>
-                            <Border x:Name="Face" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
-                                    CornerRadius="{DynamicResource ControlCornerRadius}"
-                                    kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="SurfaceBrush" kui:ThemeMotif.Screen="True"/>
-                            <Border IsHitTestVisible="False" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
+                            <kui:CutFace x:Name="Face" Grows="True" Apart="True" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                                         CornerRadius="{DynamicResource ControlCornerRadius}"
+                                         kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="SurfaceBrush" kui:ThemeMotif.Screen="True"/>
                             <kui:FieldFace/>
-                            <Border x:Name="Ring" IsHitTestVisible="False" Margin="{DynamicResource TileRingMargin}" BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="2"
-                                    CornerRadius="{DynamicResource ControlCornerRadius}" Visibility="Collapsed"/>
+                            <!-- Where nothing is cut from paper, a frame says that the tile is ticked. -->
+                            <Grid IsHitTestVisible="False" Margin="{DynamicResource TileRingMargin}" Visibility="{DynamicResource UncutVisibility}">
+                                <Border x:Name="Ring" BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="2" Visibility="Collapsed"/>
+                            </Grid>
                             <DockPanel x:Name="Inside" Margin="12,8">
                                 <kui:AppPicture x:Name="Picture" DockPanel.Dock="Left" App="{Binding Name}" Width="58" Height="58" Margin="0,0,12,0" VerticalAlignment="Center"/>
                                 <StackPanel VerticalAlignment="Center">
@@ -260,15 +264,41 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Face" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
                                 <Setter TargetName="Face" Property="kui:ThemeMotif.BaseBrush" Value="SurfaceHoverBrush"/>
+                                <Setter TargetName="Face" Property="CutFill" Value="{DynamicResource RowHoverBrush}"/>
+                                <Setter TargetName="Face" Property="Lifted" Value="True"/>
+                                <Setter TargetName="About" Property="Foreground" Value="{DynamicResource TileHoverMutedBrush}"/>
                                 <Setter TargetName="BoxFace" Property="BorderBrush" Value="{DynamicResource InputHoverBrush}"/>
                             </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Face" Property="CutFill" Value="{DynamicResource ToolPressedFaceBrush}"/>
+                            </Trigger>
+                            <!-- Ticked: the whole tile has the selection's color. -->
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
-                                <Setter TargetName="BoxFace" Property="Background" Value="{DynamicResource CheckBoxCheckedBackgroundBrush}"/>
-                                <Setter TargetName="BoxFace" Property="BorderBrush" Value="{DynamicResource CheckBoxCheckedBorderBrush}"/>
+                                <Setter TargetName="Face" Property="CutFill" Value="{DynamicResource SelectionBg}"/>
+                                <Setter TargetName="Face" Property="NoLine" Value="True"/>
+                                <Setter TargetName="Face" Property="Lifted" Value="True"/>
+                                <Setter TargetName="Wordmark" Property="IsOnSelection" Value="True"/>
+                                <Setter TargetName="About" Property="Foreground" Value="{DynamicResource TileTickedMutedBrush}"/>
+                                <Setter TargetName="StateLine" Property="Foreground" Value="{DynamicResource TileTickedTextBrush}"/>
+                                <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource TileTickedTextBrush}"/>
+                                <Setter TargetName="BoxFace" Property="Background" Value="{DynamicResource TileTickedBoxBrush}"/>
+                                <Setter TargetName="BoxFace" Property="BorderBrush" Value="{DynamicResource TileTickedBoxEdgeBrush}"/>
+                                <Setter TargetName="Check" Property="Foreground" Value="{DynamicResource TileTickedCheckBrush}"/>
                                 <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
                             </Trigger>
-                            <!-- Nothing to install: no box to tick, and everything else stays readable. -->
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions><Condition Property="IsChecked" Value="True"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions>
+                                <Setter TargetName="Face" Property="Tint" Value="{DynamicResource OnHoverTintBrush}"/>
+                            </MultiTrigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions><Condition Property="IsChecked" Value="True"/><Condition Property="IsPressed" Value="True"/></MultiTrigger.Conditions>
+                                <Setter TargetName="Face" Property="Tint" Value="{DynamicResource OnPressTintBrush}"/>
+                            </MultiTrigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Face" Property="Lifted" Value="False"/>
+                            </Trigger>
+                            <!-- Nothing to install: no box to tick, film grain over the paper, and everything else stays readable. -->
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Box" Property="Visibility" Value="Collapsed"/>
                             </Trigger>
@@ -375,12 +405,12 @@
                     <Button x:Name="AboutButton" Grid.Column="3" Style="{StaticResource RailButton}" Content="&#xE946;" FontSize="20" Width="NaN" Height="28"
                             Click="AboutButton_Click" ToolTip="{DynamicResource Str_TT_About}"/>
                 </Grid>
-                <!-- Each step has a tab behind it that joins the page, out to the page's own edge. MainWindow.ShowPage shows the current one. -->
+                <!-- Each step has a tab behind it that joins the page, out to the page's own edge, and a marker stroke that fills the tab. MainWindow.ShowPage shows the current ones. -->
                 <StackPanel DockPanel.Dock="Top" Margin="-10,-8,-8,8">
-                    <Grid Height="33"><kui:SideTabFace x:Name="WelcomeTab"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="WelcomeStep" Style="{StaticResource StepName}"/><TextBlock x:Name="WelcomeCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
-                    <Grid Height="33"><kui:SideTabFace x:Name="ChooseTab"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="ChooseStep" Style="{StaticResource StepName}"/><TextBlock x:Name="ChooseCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
-                    <Grid Height="33"><kui:SideTabFace x:Name="WorkingTab"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="WorkingStep" Style="{StaticResource StepName}"/><TextBlock x:Name="WorkingCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
-                    <Grid Height="33"><kui:SideTabFace x:Name="DoneTab"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="DoneStep" Style="{StaticResource StepName}"/><TextBlock x:Name="DoneCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
+                    <Grid Height="33"><kui:SideTabFace x:Name="WelcomeTab"/><theme:MarkerBack x:Name="WelcomeStroke" Fills="True" Visibility="Collapsed"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="WelcomeStep" Style="{StaticResource StepName}"/><TextBlock x:Name="WelcomeCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
+                    <Grid Height="33"><kui:SideTabFace x:Name="ChooseTab"/><theme:MarkerBack x:Name="ChooseStroke" Fills="True" Visibility="Collapsed"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="ChooseStep" Style="{StaticResource StepName}"/><TextBlock x:Name="ChooseCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
+                    <Grid Height="33"><kui:SideTabFace x:Name="WorkingTab"/><theme:MarkerBack x:Name="WorkingStroke" Fills="True" Visibility="Collapsed"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="WorkingStep" Style="{StaticResource StepName}"/><TextBlock x:Name="WorkingCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
+                    <Grid Height="33"><kui:SideTabFace x:Name="DoneTab"/><theme:MarkerBack x:Name="DoneStroke" Fills="True" Visibility="Collapsed"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="DoneStep" Style="{StaticResource StepName}"/><TextBlock x:Name="DoneCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
                 </StackPanel>
                 <kui:PackingBox x:Name="Box" Margin="0,0,0,14"/>
             </DockPanel>

@@ -40,12 +40,16 @@ public partial class App : Application
         System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
 
         // The check marks beside what is installed or done: words' color when Windows' high contrast is on.
-        KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.WindowText, "OkBrush");
+        KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.WindowText, "OkBrush",
+            "TileHoverMutedBrush", "TileTickedTextBrush", "TileTickedMutedBrush", "TileTickedBoxEdgeBrush");
+        KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.Highlight, "TileTickedBoxBrush");
+        KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.HighlightText, "TileTickedCheckBrush");
 
         ThemeManager.SetDefaults(DefaultTheme, DefaultAccent, DefaultAccent, DefaultAccent, DefaultAccent);
         ThemeManager.GetSetting = Settings.Get;
         ThemeManager.SetSetting = Settings.Set;
         ThemeManager.AppTokens = AppTokens.Add;
+        ThemeManager.AppDerivedTokens += AppTokens.Derive;
         ThemeManager.Initialize();
         LocaleManager.Initialize();
         LayoutDirection.Install();

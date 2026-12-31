@@ -33,6 +33,7 @@ public partial class App : Application
         ThemeManager.GetSetting = Settings.Get;
         ThemeManager.SetSetting = Settings.Set;
         ThemeManager.AppTokens = AppTokens.Add;
+        ThemeManager.AppDerivedTokens += AppTokens.Derive;
         ThemeManager.Initialize();
         FollowThemeVariant();
         ThemeManager.ThemeChanged += FollowThemeVariant;
