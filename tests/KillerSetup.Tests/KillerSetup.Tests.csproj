@@ -19,6 +19,8 @@
     <Compile Include="..\..\Features\CommandLine\*.cs" Link="CommandLine\%(Filename)%(Extension)" />
     <!-- The shared code that fetches files and checks signatures. Its files need each other. -->
     <Compile Include="..\..\Services\AppInfo.cs;..\..\Services\CodeSignature.cs;..\..\Services\DesktopLaunch.cs;..\..\Services\ExecutableDeployment.cs;..\..\Services\FinishUpdate.cs;..\..\Services\HttpDownload.cs;..\..\Services\ImmutablePowerShell.cs;..\..\Services\InstallationFiles.cs;..\..\Services\InstallerExitCodes.cs;..\..\Services\ReleaseIdentity.cs;..\..\Services\SavedSettings.cs;..\..\Services\StartEntries.cs;..\..\Services\AccountRights.cs;..\..\Services\OwnCopy.cs;..\..\Services\UninstallEntries.cs;..\..\Services\SelfUpdate.cs;..\..\Services\SignedInPerson.cs;..\..\Services\SingleFlight.cs;..\..\Services\TrustedUpdate.cs;..\..\Services\UpdateComputer.cs;..\..\Services\UpdateHandoff.cs;..\..\Services\UpdateImagePublication.cs;..\..\Services\UpdateService.cs;..\..\Services\UpdateStatus.cs" Link="Services\%(Filename)%(Extension)" />
+    <!-- The colors of the apps' names, and the contrast arithmetic they are chosen with. -->
+    <Compile Include="..\..\Controls\NameInk.cs;..\..\Services\ColorContrast.cs" Link="Look\%(Filename)%(Extension)" />
     <None Include="Recorded\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\Strings\*.xaml" Link="Strings\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
@@ -36,6 +38,7 @@
   <!-- What the program itself builds with. -->
   <ItemGroup>
     <Reference Include="System.Net.Http" />
+    <Reference Include="PresentationCore;PresentationFramework;WindowsBase;System.Xaml" />
     <Using Include="System.Net.Http" />
     <PackageReference Include="System.Text.Json" Version="10.0.16" />
     <PackageReference Include="PolySharp" Version="1.17.1" PrivateAssets="all" />

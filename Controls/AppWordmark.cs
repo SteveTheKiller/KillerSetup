@@ -36,19 +36,11 @@ public sealed class AppWordmark : Grid
     /// <summary>The size of the first word; a title bar has 15.</summary>
     public double Size { get => GetValue(SizeProperty) is double size ? size : 15; set => SetValue(SizeProperty, value); }
 
-    // Each app's own wordmark color, as in its README and on the sites, the ink its marker has on Light, and the brighter one
-    // on Trash Polka, which is that accent in Black.
-    private static readonly Dictionary<string, (string Word, string Ink, string Bright)> Colors = new()
-    {
-        ["KillerPDF"] = ("#1EA54C", "#6BE45C", "#00FF66"),
-        ["KillerNotes"] = ("#B829FF", "#BB80FF", "#BD37FF"),
-        ["KillerScan"] = ("#E8962C", "#FF9F33", "#FF910A"),
-        ["KillerShell"] = ("#50AEE8", "#5CC4FF", "#298DFF"),
-        ["Killendar"] = ("#DD504B", "#FF6F61", "#FF2929"),
-        ["KillerBench"] = ("#EAD900", "#FFE81A", "#FFEB00"),
-        ["KillerShot"] = ("#0AFFE7", "#38DCCB", "#0AFFE7"),
-        ["KillerMCP"] = ("#FF2BBD", "#FF7AD0", "#FF2BBD"),
-    };
+    public static readonly DependencyProperty IsOnSelectionProperty = DependencyProperty.Register(
+        nameof(IsOnSelection), typeof(bool), typeof(AppWordmark), new PropertyMetadata(false, (d, _) => ((AppWordmark)d).Follow()));
+
+    /// <summary>The name stands on a piece in the selection's color, such as a ticked tile. Only where pieces are cut from paper.</summary>
+    public bool IsOnSelection { get => GetValue(IsOnSelectionProperty) is true; set => SetValue(IsOnSelectionProperty, value); }
 
     public AppWordmark()
     {
@@ -57,10 +49,11 @@ public sealed class AppWordmark : Grid
         Unloaded += (_, _) => ThemeManager.ThemeChanged -= Follow;
     }
 
-    // What the lettering was drawn for: a marker of its own, or the plain name.
-    private (bool Marked, bool Plain) _drawn;
-    private static (bool Marked, bool Plain) Kind() =>
-        ThemeManager.Current != Services.Theme.SE98 ? (false, false) : (!SystemParameters.HighContrast, SystemParameters.HighContrast);
+    // What the lettering was drawn for: a marker of its own, the plain name, or the selection's color behind it.
+    private (bool Marked, bool Plain, bool Selected) _drawn;
+    private (bool Marked, bool Plain, bool Selected) Kind() =>
+        ThemeManager.Current == Services.Theme.SE98 ? (!SystemParameters.HighContrast, SystemParameters.HighContrast, false)
+            : (false, false, IsOnSelection && Application.Current?.TryFindResource("CutPaper") is true);
 
     private void Follow()
     {
@@ -68,18 +61,18 @@ public sealed class AppWordmark : Grid
         else Draw();
     }
 
-    /// <summary>Gives the lettering the app's color in place of the window's accent: on the word, or on the marker where the
-    /// theme has headings on one. High Contrast keeps the system's colors.</summary>
+    /// <summary>Gives the marker stroke the app's color in place of the window's accent. High Contrast keeps the system's colors.</summary>
     private void Tint()
     {
-        Resources.Remove("AccentLogo");
+        Resources.Remove("HeadingMarkerTextBrush");
         Resources.Remove("HeadingMarkerBrush");
-        if (SystemParameters.HighContrast || !Colors.TryGetValue(App, out var color)) return;
-        bool ink = _drawn.Marked || Marker.ThemeHasInk();
-        bool bright = !ink && Application.Current?.TryFindResource("HeadingMarkerBrush") is SolidColorBrush;
-        var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(ink ? color.Ink : bright ? color.Bright : color.Word));
-        brush.Freeze();
-        Resources[ink || bright ? "HeadingMarkerBrush" : "AccentLogo"] = brush;
+        if (SystemParameters.HighContrast) return;
+        var paper = _drawn.Marked || Marker.ThemeHasInk() ? NamePaper.Light : ThemeManager.Current == Services.Theme.TrashPolka ? NamePaper.Artwork : NamePaper.Dark;
+        if (NameInk.Of(App, paper, _drawn.Selected ? ColorContrast.Middle(Application.Current?.TryFindResource("SelectionBg")) : null) is not { } inks) return;
+        static SolidColorBrush Frozen(Color color) { var brush = new SolidColorBrush(color); brush.Freeze(); return brush; }
+        // The letters first, because the stroke is drawn again as soon as its color is there.
+        if (inks.Letters is { } letters) Resources["HeadingMarkerTextBrush"] = Frozen(letters);
+        Resources["HeadingMarkerBrush"] = Frozen(inks.Stroke);
     }
 
     /// <summary>The two words, spelled as in the app itself: the marker stroke is drawn from the spelling.</summary>
@@ -103,10 +96,14 @@ public sealed class AppWordmark : Grid
             return;
         }
         var mark = new Grid { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -Above * Size, 0, -Below * Size), RenderTransform = new TranslateTransform(0, -Lift * Size) };
-        mark.Children.Add(Shadow("WordmarkShadowOpacity", both: true));
-        mark.Children.Add(Shadow("WordmarkAccentShadowOpacity", both: false));
+        // The words on the selection's color are dark in some themes, and dark words have no shadow.
+        if (!_drawn.Selected)
+        {
+            mark.Children.Add(Shadow("WordmarkShadowOpacity", both: true));
+            mark.Children.Add(Shadow("WordmarkAccentShadowOpacity", both: false));
+        }
         var name = Lettering(out var first, out var second);
-        first.SetResourceReference(TextElement.ForegroundProperty, "TextBrush");
+        first.SetResourceReference(TextElement.ForegroundProperty, _drawn.Selected ? "SelectionFg" : "TextBrush");
         second.SetResourceReference(TextElement.ForegroundProperty, _drawn.Marked ? "TextBrush" : "AccentLogo");
         // The bevel finds the marker's word itself, and ink has no bevel.
         if (_drawn.Marked) Marker.FindWordmark(name);
