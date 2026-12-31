@@ -14,6 +14,7 @@
 - In every theme but 98SE, app tiles, buttons and fields look cut from paper by hand, corners are square, and headings and the current step stand on a highlighter stroke. In Trash Polka that makes them easy to read over the artwork.
 - A ticked app's whole tile has the color of what is selected, in every theme but 98SE.
 - The page with its open step, the tiles and the buttons stand out with a light edge at the top and left and a dark one at the bottom and right, and the four buttons at the foot of the sidebar have the Killer icons, in every theme but 98SE.
+- The shortcuts card shows its keys as cut paper and its groups on strokes in their colors, in every theme but 98SE.
 - Menus grow with the app size.
 - The theme menu has no check box for the Killer icons any more, because it changed nothing in KillerSetup.
 
