@@ -71,9 +71,9 @@
         <!-- One app on the Working and Done pages: its picture, its name, how far it is, and what to do when it is open. -->
         <DataTemplate x:Key="RunRowTemplate">
             <Grid Margin="0,0,0,4">
-                <kui:CutFace Apart="True" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                <kui:CutFace Apart="True" Background="{DynamicResource TextFieldBrush}" BorderBrush="{DynamicResource InputEdgeBrush}" BorderThickness="1"
                              CornerRadius="{DynamicResource ControlCornerRadius}"
-                             kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="SurfaceBrush" kui:ThemeMotif.Screen="True"/>
+                             kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="TextFieldBrush" kui:ThemeMotif.Screen="True"/>
                 <!-- Nothing here can be clicked but its buttons, so the paper has its film grain. -->
                 <kui:CutFace Apart="True" IsHitTestVisible="False" Background="{DynamicResource GrainTileBrush}" BorderThickness="1" Opacity="{DynamicResource GrainOpacity}"/>
                 <kui:FieldFace/>
@@ -125,9 +125,9 @@
         <!-- One AI app: its name, whether KillerMCP is in it, and the button that changes it. Details opens the line below. -->
         <DataTemplate x:Key="AiAppRowTemplate">
             <Grid Margin="0,0,0,5">
-                <kui:CutFace Apart="True" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                <kui:CutFace Apart="True" Background="{DynamicResource TextFieldBrush}" BorderBrush="{DynamicResource InputEdgeBrush}" BorderThickness="1"
                              CornerRadius="{DynamicResource ControlCornerRadius}"
-                             kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="SurfaceBrush" kui:ThemeMotif.Screen="True"/>
+                             kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="TextFieldBrush" kui:ThemeMotif.Screen="True"/>
                 <kui:CutFace Apart="True" IsHitTestVisible="False" Background="{DynamicResource GrainTileBrush}" BorderThickness="1" Opacity="{DynamicResource GrainOpacity}"/>
                 <kui:FieldFace/>
                 <Grid Margin="16,6,12,6">
@@ -169,8 +169,8 @@
                     <Setter TargetName="AiRetry" Property="Visibility" Value="Visible"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsMissing}" Value="True">
-                    <Setter TargetName="AiName" Property="Opacity" Value="0.5"/>
-                    <Setter TargetName="AiState" Property="Opacity" Value="0.5"/>
+                    <Setter TargetName="AiName" Property="Opacity" Value="{DynamicResource MissingAppOpacity}"/>
+                    <Setter TargetName="AiState" Property="Opacity" Value="{DynamicResource MissingAppOpacity}"/>
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -216,9 +216,9 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="kui:AppTile">
                         <Grid>
-                            <kui:CutFace x:Name="Face" Grows="True" Apart="True" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                            <kui:CutFace x:Name="Face" Grows="True" Apart="True" Background="{DynamicResource TextFieldBrush}" BorderBrush="{DynamicResource InputEdgeBrush}" BorderThickness="1"
                                          CornerRadius="{DynamicResource ControlCornerRadius}"
-                                         kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="SurfaceBrush" kui:ThemeMotif.Screen="True"/>
+                                         kui:ThemeMotif.Part="Window" kui:ThemeMotif.BaseBrush="TextFieldBrush" kui:ThemeMotif.Screen="True"/>
                             <kui:FieldFace/>
                             <!-- Where nothing is cut from paper, a frame says that the tile is ticked. -->
                             <Grid IsHitTestVisible="False" Margin="{DynamicResource TileRingMargin}" Visibility="{DynamicResource UncutVisibility}">
@@ -239,7 +239,7 @@
                             <!-- In the corner, over the name's line, so the words below it have the whole width. -->
                             <Grid x:Name="Box" Width="18" Height="18" Margin="8" VerticalAlignment="Top" HorizontalAlignment="Right">
                                 <Border x:Name="BoxFace" CornerRadius="{DynamicResource SmallCornerRadius}" Background="{DynamicResource CheckBoxBackgroundBrush}"
-                                        BorderBrush="{DynamicResource CheckBoxBorderBrush}" BorderThickness="1"/>
+                                        BorderBrush="{DynamicResource TileBoxEdgeBrush}" BorderThickness="1"/>
                                 <Border BorderBrush="{DynamicResource BevelDarkBrush}" BorderThickness="{DynamicResource CheckBoxSunkenDarkThickness}"/>
                                 <!-- No light edge: on 98SE's white tile it can't be seen, and the box looked open. -->
                                 <TextBlock x:Name="Check" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource CheckBoxCheckBrush}"
@@ -626,7 +626,7 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="{DynamicResource Str_KS_Title}" Foreground="{DynamicResource TextBrush}"
+                            <TextBlock Text="{DynamicResource Str_KS_Title}" theme:Marker.Enabled="True" Foreground="{DynamicResource TextBrush}"
                                        FontFamily="{DynamicResource UiFont}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0">
                                 <Button x:Name="KsViewList" Style="{StaticResource KsToggle}" Tag="on"

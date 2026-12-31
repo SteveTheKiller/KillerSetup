@@ -42,6 +42,18 @@ public class CutPaperTests
         Assert.Contains("GrainTileBrush", (string?)faces[1].Attribute("Background"));
     }
 
+    [Theory]
+    [InlineData("RunRowTemplate")]
+    [InlineData("AiAppRowTemplate")]
+    [InlineData("AppTileStyle")]
+    public void A_box_has_the_fields_color_and_edge_and_not_the_pages(string box)
+    {
+        var face = Resource(box).Descendants(Kit + "CutFace").First();
+        Assert.Equal("{DynamicResource TextFieldBrush}", (string?)face.Attribute("Background"));
+        Assert.Equal("{DynamicResource InputEdgeBrush}", (string?)face.Attribute("BorderBrush"));
+        Assert.Equal("TextFieldBrush", (string?)face.Attribute(Kit + "ThemeMotif.BaseBrush"));
+    }
+
     [Fact]
     public void Each_steps_stroke_fills_its_tab()
     {

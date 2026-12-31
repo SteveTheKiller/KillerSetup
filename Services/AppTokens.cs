@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Media;
 
 namespace KillerSetup.Services;
 
@@ -16,6 +17,16 @@ internal static class AppTokens
         d["TileTickedBoxBrush"] = d[cut ? "SelectionFg" : "CheckBoxCheckedBackgroundBrush"];
         d["TileTickedBoxEdgeBrush"] = d[cut ? "SelectionFg" : "CheckBoxCheckedBorderBrush"];
         d["TileTickedCheckBrush"] = d[cut ? "SelectionBg" : "CheckBoxCheckBrush"];
+        // A tile has the fields' color, where the usual edge of an empty box can hardly be seen.
+        d["TileBoxEdgeBrush"] = d["CheckBoxBorderBrush"];
+        if (cut && d["CheckBoxBorderBrush"] is SolidColorBrush edge && d["TextFieldBrush"] is SolidColorBrush field)
+        {
+            var seen = new SolidColorBrush(ColorContrast.ReadableOn(edge.Color, field.Color, 3));
+            seen.Freeze();
+            d["TileBoxEdgeBrush"] = seen;
+        }
+        // An AI app that isn't here: fainter, and still 4.5 to 1 on its row in every theme that is cut from paper.
+        d["MissingAppOpacity"] = cut ? 0.7 : 0.5;
     }
 
     internal static void Add(ResourceDictionary d, Theme theme, Accent accent)
