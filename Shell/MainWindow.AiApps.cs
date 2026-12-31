@@ -15,7 +15,8 @@ public partial class MainWindow
     private IAiApps? _aiApps;
     private IReadOnlyList<AiAppRow> _aiRows = [];
     private Button? _aiOpener;
-    private bool _aiNoAnswer;
+    private AiAppsException? _aiFailure;
+    private readonly AiAppChanges _aiChanges = new();
 
     /// <summary>The page is up in place of the tiles.</summary>
     private bool ShowsAiApps => _aiApps is not null && _flow.Page == SetupPage.ChooseApps;
@@ -23,17 +24,18 @@ public partial class MainWindow
     private async void AiApps_Click(object sender, RoutedEventArgs e)
     {
         var apps = _aiApps = AiApps();
-        (_aiOpener, _aiNoAnswer) = ((Button)sender, false);
+        (_aiOpener, _aiFailure) = ((Button)sender, null);
         AiAppList.ItemsSource = _aiRows = [];
         ShowPage();
         FocusLater(BackButton);
         try
         {
-            var found = await apps.StatusAsync();
+            var found = await _aiChanges.StatusAsync(apps);
             if (_aiApps != apps) return;   // the user went back, and may have come here again
             AiAppList.ItemsSource = _aiRows = [.. found.Select(app => new AiAppRow(app))];
+            if (_aiChanges.Missed(found) is { } missed) _aiRows.First(row => row.Name == missed.App).Failed(missed.Reason);
         }
-        catch (AiAppsException) when (_aiApps == apps) { _aiNoAnswer = true; }
+        catch (AiAppsException error) when (_aiApps == apps) { _aiFailure = error; }
         catch (AiAppsException) { return; }
         ShowPage();
     }
@@ -53,7 +55,7 @@ public partial class MainWindow
         ChoosePage.Visibility = NextButton.Visibility = CancelButton.Visibility = Visibility.Collapsed;
         NextButton.IsEnabled = false;
         EveryoneBox.Visibility = Visibility.Hidden;
-        AiAppsStatus.Text = LocaleManager.Loc(_aiNoAnswer ? "Str_Ai_NoAnswer" : "Str_Ai_Looking");
+        AiAppsStatus.Text = _aiFailure is null ? LocaleManager.Loc("Str_Ai_Looking") : AiAppRow.Said(_aiFailure.Reason);
         AiAppsStatus.Visibility = _aiRows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         foreach (var row in _aiRows) row.Say();
     }
@@ -72,13 +74,12 @@ public partial class MainWindow
     {
         if (_aiApps is not { } apps || !AiAppList.IsEnabled) return;
         AiAppList.IsEnabled = false;
-        try
-        {
-            await apps.ChangeAsync(row.Name, connect);
-            row.Now(connect ? AiAppState.Connected : AiAppState.NotConnected);
-        }
-        catch (AiAppsException error) { row.Failed(error.Reason); }
+        AiAppsException? failure;
+        try { failure = await _aiChanges.ChangeAsync(apps, row.Name, connect, stays: () => _aiApps == apps); }
         finally { AiAppList.IsEnabled = true; }
+        if (_aiApps != apps) return;   // the user left, and the next visit asks again
+        if (failure is null) row.Now(connect ? AiAppState.Connected : AiAppState.NotConnected);
+        else row.Failed(failure.Reason);
         // The pressed button lost the keyboard while it was off, and another one may stand there now.
         object? parts = pressed.Parent;
         while (parts is FrameworkElement and not Grid) parts = ((FrameworkElement)parts).Parent;

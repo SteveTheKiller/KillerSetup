@@ -25,7 +25,10 @@ public sealed class AiAppRow(AiApp app) : INotifyPropertyChanged
     public string RetryName => Name + ": " + LocaleManager.Loc("Str_Ai_Connect");
 
     /// <summary>Why the app needs a look, or why the last change didn't work.</summary>
-    public string Message => _reason ?? LocaleManager.Loc("Str_Ai_NoAnswer");
+    public string Message => Said(_reason);
+
+    /// <summary>KillerMCP's own words, which are English and read from the left in every language, or that it said none.</summary>
+    internal static string Said(string? reason) => BidiText.LeftToRight(reason) ?? LocaleManager.Loc("Str_Ai_NoAnswer");
 
     internal void ShowDetails() { IsOpen = !IsOpen; Say(); }
     internal void Now(AiAppState state) { (State, IsOpen) = (state, false); Say(); }

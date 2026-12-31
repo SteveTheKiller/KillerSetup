@@ -77,14 +77,14 @@ internal sealed class KillerMcpApps(Func<string, Task<(int Exit, string Answer, 
         return new(name, state, app.TryGetProperty("note", out var note) && note.ValueKind == JsonValueKind.String ? note.GetString() : null);
     }
 
-    private static (int, string, string) Run(string? program, string arguments)
+    internal static (int Exit, string Answer, string Complaint) Run(string? program, string arguments)
     {
         if (program is null) throw new AiAppsException();
         try
         {
             using var process = Process.Start(new ProcessStartInfo(program, arguments)
             {
-                UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8,
+                UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
             }) ?? throw new AiAppsException();
             Task<string> answer = process.StandardOutput.ReadToEndAsync(), complaint = process.StandardError.ReadToEndAsync();
             // It is never stopped halfway, because it may be writing an app's settings.
