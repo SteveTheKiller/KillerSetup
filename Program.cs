@@ -8,13 +8,17 @@ namespace KillerSetup;
 
 internal static class Program
 {
+    /// <summary>What can stand first behind the program when its window opens. Everything else is a command. Not in App, because
+    /// a command never touches that.</summary>
+    internal static readonly string[] WindowSwitches = [StartChoice.Switch, "--lang-file"];
+
     [STAThread]
     private static int Main(string[] args)
     {
         // Comes before the window, the settings and the theme: this copy has administrator rights and uses nothing of the user's.
         if (args.Length == 2 && args[0] == ElevatedCopy.Argument) return ElevatedCopy.Run(args[1]);
 
-        if (SetupCommands.IsCommand(args, StartChoice.Switch, "--lang-file", Controls.ThemeMotif.CacheBuilderArgument)) return Command(args);
+        if (SetupCommands.IsCommand(args, [.. WindowSwitches, Controls.ThemeMotif.CacheBuilderArgument])) return Command(args);
 
         var wanted = StartChoice.From(UpdateComputer.OwnPath(), args);
         bool plainStart = args.Length == 0 || args.Length == 2 && args[0] == StartChoice.Switch;

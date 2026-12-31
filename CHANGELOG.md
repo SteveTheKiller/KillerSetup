@@ -6,6 +6,7 @@
 
 ### Fixed
 
+- On Windows, when the graphics driver hangs as KillerSetup starts, KillerSetup starts again without the graphics card instead of staying invisible and keeping the processor busy.
 - A window that opens maximized shows the right mark on its button at once.
 - On Windows, Chinese, Japanese, Korean, Arabic, Hebrew, Persian, Hindi, Bengali and Thai no longer look oversized in the footer, in every theme but 98SE.
 

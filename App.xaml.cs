@@ -20,6 +20,8 @@ public partial class App : Application
         base.OnStartup(e);
 
         // The motif cache builder is a windowless child of this program, so it comes before everything else.
+        // Nobody would end one that a hung graphics driver keeps from drawing, so it tries that out first.
+        if (e.Args.Length > 0 && e.Args[0] == Controls.ThemeMotif.CacheBuilderArgument) KillerFamily.Shell.DrawingGuard.TryOut();
         if (Controls.ThemeMotif.TryRunCacheBuilder(e.Args, AppInfo.DisplayName) is int builderExit)
         {
             Shutdown(builderExit);
@@ -30,6 +32,10 @@ public partial class App : Application
         int langArg = Array.IndexOf(e.Args, "--lang-file");
         if (langArg >= 0 && langArg + 1 < e.Args.Length)
             LocaleManager.ExternalFile = System.IO.Path.GetFullPath(e.Args[langArg + 1]);
+
+        // The first drawing. A start that a hung graphics driver keeps from it ends and is tried once more without the graphics
+        // card (Shell/DrawingGuard.cs).
+        KillerFamily.Shell.DrawingGuard.Watch(e.Args, Program.WindowSwitches);
 
         InitializeLook();
         var main = new Shell.MainWindow();
