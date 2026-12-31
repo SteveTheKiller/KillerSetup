@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">このショートカット一覧</sys:String>
     <sys:String x:Key="Str_KS_About">バージョン情報カード</sys:String>
     <sys:String x:Key="Str_KS_Close">パネルまたはカードを閉じる</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">ショートカット</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">情報</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">閉じる</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">すべて選択</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">次へ</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">戻る</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">ファイル</sys:String>
     <sys:String x:Key="Str_KS_GrpView">表示</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">ナビゲーション</sys:String>

@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">এই শর্টকাট তালিকা</sys:String>
     <sys:String x:Key="Str_KS_About">সম্পর্কে কার্ড</sys:String>
     <sys:String x:Key="Str_KS_Close">প্যানেল বা কার্ড বন্ধ করুন</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">শর্টকাট</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">অ্যাবাউট</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">বন্ধ করুন</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">সব নির্বাচন করুন</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">পরবর্তী</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">পেছনে</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">ফাইল</sys:String>
     <sys:String x:Key="Str_KS_GrpView">দৃশ্য</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">নেভিগেশন</sys:String>

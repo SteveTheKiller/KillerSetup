@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">Ta seznam bližnjic</sys:String>
     <sys:String x:Key="Str_KS_About">Kartica o programu</sys:String>
     <sys:String x:Key="Str_KS_Close">Zapri podokno ali kartico</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Bližnjice</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">O programu</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">Zapri</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">Izberi vse</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">Naprej</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">Nazaj</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">DATOTEKA</sys:String>
     <sys:String x:Key="Str_KS_GrpView">POGLED</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">KRMARJENJE</sys:String>

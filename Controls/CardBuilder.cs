@@ -1279,6 +1279,7 @@ namespace KillerFamily.Controls
             var gridHost = new Border();
             root.Children.Add(gridHost);
             var pencil = SmallButton("", edit.EditTip);
+            CutIcon.SetNamed(pencil, "customize");   // a tile's own pencil is for editing what the card is about
             // Top right, on the side the drawer slides out from.
             pencil.HorizontalAlignment = HorizontalAlignment.Right;
             pencil.VerticalAlignment = VerticalAlignment.Top;
@@ -2063,6 +2064,7 @@ namespace KillerFamily.Controls
             var icon = new FrameworkElementFactory(typeof(CutIcon));
             icon.SetValue(CutIcon.SizeProperty, 20.0);
             icon.SetValue(CutIcon.SourceProperty, new TemplateBindingExtension(ContentControl.ContentProperty));
+            icon.SetValue(CutIcon.IconProperty, new TemplateBindingExtension(CutIcon.NamedProperty));
             icon.AppendChild(content);
             bd.AppendChild(icon);
             var b = new Button

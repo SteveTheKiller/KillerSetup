@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">Lista skrótów</sys:String>
     <sys:String x:Key="Str_KS_About">Okno O programie</sys:String>
     <sys:String x:Key="Str_KS_Close">Zamknij panel lub kartę</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Skróty</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">Informacje</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">Zamknij</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">Zaznacz wszystko</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">Dalej</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">Wstecz</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">PLIK</sys:String>
     <sys:String x:Key="Str_KS_GrpView">WIDOK</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">NAWIGACJA</sys:String>

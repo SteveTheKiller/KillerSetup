@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">此快速鍵清單</sys:String>
     <sys:String x:Key="Str_KS_About">關於卡片</sys:String>
     <sys:String x:Key="Str_KS_Close">關閉面板或卡片</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">快速鍵</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">關於</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">關閉</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">全選</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">下一步</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">上一步</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">檔案</sys:String>
     <sys:String x:Key="Str_KS_GrpView">檢視</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">導覽</sys:String>

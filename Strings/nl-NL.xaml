@@ -158,6 +158,12 @@
     <sys:String x:Key="Str_KS_ThisList">Deze lijst met sneltoetsen</sys:String>
     <sys:String x:Key="Str_KS_About">Infokaart</sys:String>
     <sys:String x:Key="Str_KS_Close">Paneel of kaart sluiten</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Sneltoetsen</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">Info</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">Sluiten</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">Alles selecteren</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">Volgende</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">Terug</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">BESTAND</sys:String>
     <sys:String x:Key="Str_KS_GrpView">BEELD</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">NAVIGATIE</sys:String>

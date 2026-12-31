@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">רשימת הקיצורים הזו</sys:String>
     <sys:String x:Key="Str_KS_About">כרטיס אודות</sys:String>
     <sys:String x:Key="Str_KS_Close">סגירת החלונית או כרטיס</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">קיצורי דרך</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">אודות</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">סגירה</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">בחירת הכול</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">הבא</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">הקודם</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">קובץ</sys:String>
     <sys:String x:Key="Str_KS_GrpView">תצוגה</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">ניווט</sys:String>

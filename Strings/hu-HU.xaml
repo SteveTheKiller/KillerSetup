@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">Ez a billentyűparancs-lista</sys:String>
     <sys:String x:Key="Str_KS_About">Névjegy</sys:String>
     <sys:String x:Key="Str_KS_Close">Zárja be a panelt vagy a kártyát</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Parancsikonok</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">Névjegy</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">Bezárás</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">Válassza ki az összeset</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">Tovább</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">Vissza</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">FÁJL</sys:String>
     <sys:String x:Key="Str_KS_GrpView">NÉZET</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">NAVIGÁCIÓ</sys:String>

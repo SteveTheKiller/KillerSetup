@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">Esta lista de atajos</sys:String>
     <sys:String x:Key="Str_KS_About">Tarjeta Acerca de</sys:String>
     <sys:String x:Key="Str_KS_Close">Cerrar el panel o una tarjeta</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Atajos</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">Acerca de</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">Cerrar</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">Seleccionar todo</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">Siguiente</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">Atrás</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">ARCHIVO</sys:String>
     <sys:String x:Key="Str_KS_GrpView">VISTA</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">NAVEGACIÓN</sys:String>

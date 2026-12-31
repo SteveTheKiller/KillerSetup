@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">شارٹ کٹس کی یہ فہرست</sys:String>
     <sys:String x:Key="Str_KS_About">تعارفی کارڈ</sys:String>
     <sys:String x:Key="Str_KS_Close">پینل یا کارڈ بند کریں</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">شارٹ کٹس</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">تعارف</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">بند کریں</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">سب منتخب کریں</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">آگے</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">پیچھے</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">فائل</sys:String>
     <sys:String x:Key="Str_KS_GrpView">منظر</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">نیویگیشن</sys:String>

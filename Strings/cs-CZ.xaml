@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">Tento seznam zkratek</sys:String>
     <sys:String x:Key="Str_KS_About">Karta O aplikaci</sys:String>
     <sys:String x:Key="Str_KS_Close">Zavřít panel nebo kartu</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Klávesové zkratky</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">O aplikaci</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">Zavřít</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">Vybrat vše</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">Další</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">Zpět</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">SOUBOR</sys:String>
     <sys:String x:Key="Str_KS_GrpView">ZOBRAZENÍ</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">NAVIGACE</sys:String>

@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">Diese Kürzelliste</sys:String>
     <sys:String x:Key="Str_KS_About">Info-Karte</sys:String>
     <sys:String x:Key="Str_KS_Close">Bereich oder Karte schließen</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Kurzbefehle</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">Info</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">Schließen</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">Alles auswählen</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">Weiter</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">Zurück</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">DATEI</sys:String>
     <sys:String x:Key="Str_KS_GrpView">ANSICHT</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">NAVIGATION</sys:String>

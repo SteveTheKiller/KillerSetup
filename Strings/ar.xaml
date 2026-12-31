@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">قائمة الاختصارات هذه</sys:String>
     <sys:String x:Key="Str_KS_About">بطاقة حول</sys:String>
     <sys:String x:Key="Str_KS_Close">إغلاق اللوحة أو البطاقة</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">الاختصارات</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">حول</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">إغلاق</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">تحديد الكل</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">التالي</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">السابق</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">ملف</sys:String>
     <sys:String x:Key="Str_KS_GrpView">العرض</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">التنقل</sys:String>

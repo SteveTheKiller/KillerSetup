@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">Danh sách phím tắt này</sys:String>
     <sys:String x:Key="Str_KS_About">Thẻ Giới thiệu</sys:String>
     <sys:String x:Key="Str_KS_Close">Đóng bảng điều khiển hoặc thẻ</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Phím tắt</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">Giới thiệu</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">Đóng</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">Chọn tất cả</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">Tiếp</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">Quay lại</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">TỆP</sys:String>
     <sys:String x:Key="Str_KS_GrpView">XEM</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">ĐIỀU HƯỚNG</sys:String>

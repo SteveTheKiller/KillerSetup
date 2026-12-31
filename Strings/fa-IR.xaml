@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">این فهرست میان‌برها</sys:String>
     <sys:String x:Key="Str_KS_About">کارت درباره</sys:String>
     <sys:String x:Key="Str_KS_Close">بستن پنل یا یک کارت</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">میان‌برها</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">درباره</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">بستن</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">انتخاب همه</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">بعدی</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">قبلی</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">فایل</sys:String>
     <sys:String x:Key="Str_KS_GrpView">نمایش</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">پیمایش</sys:String>

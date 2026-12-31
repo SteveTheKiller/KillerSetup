@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">Questo elenco di scorciatoie</sys:String>
     <sys:String x:Key="Str_KS_About">Scheda Informazioni</sys:String>
     <sys:String x:Key="Str_KS_Close">Chiudi il pannello o una scheda</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Scorciatoie</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">Info</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">Chiudi</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">Seleziona tutto</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">Avanti</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">Indietro</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">FILE</sys:String>
     <sys:String x:Key="Str_KS_GrpView">VISUALIZZA</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">NAVIGAZIONE</sys:String>

@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">Cette liste de raccourcis</sys:String>
     <sys:String x:Key="Str_KS_About">Carte À propos</sys:String>
     <sys:String x:Key="Str_KS_Close">Fermer le panneau ou une carte</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Raccourcis</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">À propos</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">Fermer</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">Tout sélectionner</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">Suivant</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">Retour</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">FICHIER</sys:String>
     <sys:String x:Key="Str_KS_GrpView">AFFICHAGE</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">NAVIGATION</sys:String>

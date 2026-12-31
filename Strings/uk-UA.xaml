@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">Цей список скорочень</sys:String>
     <sys:String x:Key="Str_KS_About">Картка «Про програму»</sys:String>
     <sys:String x:Key="Str_KS_Close">Закрити панель або картку</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Комбінації клавіш</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">Про програму</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">Закрити</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">Вибрати все</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">Далі</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">Назад</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">ФАЙЛ</sys:String>
     <sys:String x:Key="Str_KS_GrpView">ВИГЛЯД</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">НАВІГАЦІЯ</sys:String>

@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">Bu kısayol listesi</sys:String>
     <sys:String x:Key="Str_KS_About">Hakkında kartı</sys:String>
     <sys:String x:Key="Str_KS_Close">Paneli veya kartı kapat</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Kısayollar</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">Hakkında</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">Kapat</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">Tümünü seç</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">İleri</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">Geri</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">DOSYA</sys:String>
     <sys:String x:Key="Str_KS_GrpView">GÖRÜNÜM</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">GEZİNME</sys:String>

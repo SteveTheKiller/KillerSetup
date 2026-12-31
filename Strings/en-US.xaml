@@ -182,6 +182,13 @@
     <sys:String x:Key="Str_KS_ThisList">This shortcut list</sys:String>
     <sys:String x:Key="Str_KS_About">About card</sys:String>
     <sys:String x:Key="Str_KS_Close">Close the panel or a card</sys:String>
+    <!-- The short names on the keys of the keyboard map. Next and Back are the wizard's own buttons. -->
+    <sys:String x:Key="Str_KS_ThisList_Key">Shortcuts</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">About</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">Close</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">Select all</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">Next</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">Back</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">FILE</sys:String>
     <sys:String x:Key="Str_KS_GrpView">VIEW</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">NAVIGATION</sys:String>

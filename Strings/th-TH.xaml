@@ -158,6 +158,12 @@
     <sys:String x:Key="Str_KS_ThisList">รายการคีย์ลัดนี้</sys:String>
     <sys:String x:Key="Str_KS_About">การ์ดเกี่ยวกับ</sys:String>
     <sys:String x:Key="Str_KS_Close">ปิดแผงหรือการ์ด</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">คีย์ลัด</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">เกี่ยวกับ</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">ปิด</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">เลือก&#8203;ทั้งหมด</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">ถัดไป</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">ย้อนกลับ</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">ไฟล์</sys:String>
     <sys:String x:Key="Str_KS_GrpView">มุมมอง</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">การนำทาง</sys:String>

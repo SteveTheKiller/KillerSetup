@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">이 바로 가기 목록</sys:String>
     <sys:String x:Key="Str_KS_About">정보 카드</sys:String>
     <sys:String x:Key="Str_KS_Close">패널 또는 카드 닫기</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">바로 가기 키</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">정보</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">닫기</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">모두 선택</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">다음</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">이전</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">파일</sys:String>
     <sys:String x:Key="Str_KS_GrpView">보기</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">탐색</sys:String>

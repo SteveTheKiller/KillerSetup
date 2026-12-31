@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">Этот список сочетаний</sys:String>
     <sys:String x:Key="Str_KS_About">Карточка о программе</sys:String>
     <sys:String x:Key="Str_KS_Close">Закрыть панель или карточку</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Сочетания клавиш</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">О программе</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">Закрыть</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">Выделить всё</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">Далее</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">Назад</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">ФАЙЛ</sys:String>
     <sys:String x:Key="Str_KS_GrpView">ВИД</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">НАВИГАЦИЯ</sys:String>

@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">यह शॉर्टकट सूची</sys:String>
     <sys:String x:Key="Str_KS_About">परिचय कार्ड</sys:String>
     <sys:String x:Key="Str_KS_Close">पैनल या कार्ड बंद करें</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">शॉर्टकट</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">परिचय</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">बंद करें</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">सभी चुनें</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">आगे</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">पीछे</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">फ़ाइल</sys:String>
     <sys:String x:Key="Str_KS_GrpView">देखें</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">नेविगेशन</sys:String>

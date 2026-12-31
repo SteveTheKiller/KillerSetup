@@ -157,6 +157,12 @@
     <sys:String x:Key="Str_KS_ThisList">Daftar pintasan ini</sys:String>
     <sys:String x:Key="Str_KS_About">Kartu Tentang</sys:String>
     <sys:String x:Key="Str_KS_Close">Tutup panel atau kartu</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Pintasan</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">Tentang</sys:String>
+    <sys:String x:Key="Str_KS_Close_Key">Tutup</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">Pilih semua</sys:String>
+    <sys:String x:Key="Str_KS_Next_Key">Lanjut</sys:String>
+    <sys:String x:Key="Str_KS_Back_Key">Kembali</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">BERKAS</sys:String>
     <sys:String x:Key="Str_KS_GrpView">TAMPILAN</sys:String>
     <sys:String x:Key="Str_KS_GrpNav">NAVIGASI</sys:String>
