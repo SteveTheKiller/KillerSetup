@@ -40,6 +40,8 @@ public sealed class AppWordmark : Grid
     public AppWordmark()
     {
         FlowDirection = FlowDirection.LeftToRight;
+        // Exposure's white letters are for its own dark stroke. These strokes are bright, so here they stay black.
+        Resources["WordmarkNameBrush"] = false;
         Loaded += (_, _) => { Leave(); ThemeManager.ThemeChanged += Follow; SystemParameters.StaticPropertyChanged += ContrastChanged; Follow(); };
         Unloaded += (_, _) => Leave();
     }

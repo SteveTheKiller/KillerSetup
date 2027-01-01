@@ -21,7 +21,7 @@
 
 - KillerMCP 2.1.0 or later has an AI apps button on its tile. The page behind it shows which AI apps have KillerMCP, and connects or disconnects each one, on Windows and Linux. When an app's settings file has to be changed by hand, it shows the entry to copy and opens the file.
 - Dutch and Thai, which makes 30 languages.
-- Exposure, a theme that looks like a damaged strip of film.
+- Exposure, a theme that looks like a damaged strip of film, in eight dark colors.
 
 ## [2.0.0] - 2026-12-28
 
