@@ -73,7 +73,7 @@ public sealed class AppWordmark : Grid
     {
         Resources.Remove("HeadingMarkerBrush");
         if (SystemParameters.HighContrast) return;
-        var paper = _drawn.Marked || Marker.ThemeHasInk() ? NamePaper.Light : ThemeManager.Current == Services.Theme.TrashPolka ? NamePaper.Artwork : NamePaper.Dark;
+        var paper = _drawn.Marked || Marker.ThemeHasInk() ? NamePaper.Light : ThemeManager.Current is Services.Theme.TrashPolka or Services.Theme.Exposure ? NamePaper.Artwork : NamePaper.Dark;
         if (NameInk.Of(App, paper) is not { } color) return;
         var stroke = new SolidColorBrush(color);
         stroke.Freeze();

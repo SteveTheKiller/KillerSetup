@@ -206,6 +206,7 @@
     <sys:String x:Key="Str_Theme_Delirium">الهذيان</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">الحداد</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">بولكا القمامة</sys:String>
+    <sys:String x:Key="Str_Theme_Exposure">التعريض</sys:String>
 
     <sys:String x:Key="Str_Scroll_PageUp">صفحة لأعلى</sys:String>
     <sys:String x:Key="Str_Scroll_PageDown">صفحة لأسفل</sys:String>

@@ -206,6 +206,7 @@
     <sys:String x:Key="Str_Theme_Delirium">Delirium</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Trauer</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Müllpolka</sys:String>
+    <sys:String x:Key="Str_Theme_Exposure">Belichtung</sys:String>
 
     <sys:String x:Key="Str_Scroll_PageUp">Seite nach oben</sys:String>
     <sys:String x:Key="Str_Scroll_PageDown">Seite nach unten</sys:String>

@@ -207,6 +207,7 @@
     <sys:String x:Key="Str_Theme_Delirium">Delirium</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Rouw</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Trash Polka</sys:String>
+    <sys:String x:Key="Str_Theme_Exposure">Belichting</sys:String>
     <sys:String x:Key="Str_Scroll_PageUp">Pagina omhoog</sys:String>
     <sys:String x:Key="Str_Scroll_PageDown">Pagina omlaag</sys:String>
     <sys:String x:Key="Str_Scroll_PageLeft">Pagina naar links</sys:String>

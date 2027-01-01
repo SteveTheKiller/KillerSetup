@@ -206,6 +206,7 @@
     <sys:String x:Key="Str_Theme_Delirium">谵妄</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">哀悼</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">垃圾波尔卡</sys:String>
+    <sys:String x:Key="Str_Theme_Exposure">曝光</sys:String>
 
     <sys:String x:Key="Str_Scroll_PageUp">向上翻页</sys:String>
     <sys:String x:Key="Str_Scroll_PageDown">向下翻页</sys:String>

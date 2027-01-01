@@ -206,6 +206,7 @@
     <sys:String x:Key="Str_Theme_Delirium">Сандырақ</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Аза</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Треш-полька</sys:String>
+    <sys:String x:Key="Str_Theme_Exposure">Экспозиция</sys:String>
 
     <sys:String x:Key="Str_Scroll_PageUp">Бір бет жоғары</sys:String>
     <sys:String x:Key="Str_Scroll_PageDown">Бір бет төмен</sys:String>

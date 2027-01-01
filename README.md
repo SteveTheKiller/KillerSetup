@@ -24,7 +24,7 @@ KillerSetup is the free, open-source installer for the [Killer Tools](https://ki
 - Shows which AI apps have KillerMCP, and connects or disconnects each one
 - Installs, updates, and lists apps from the command line
 - Runs without questions for scripts, and reports whether everything worked
-- 14 themes, 30 languages, and keyboard shortcuts
+- 15 themes, 30 languages, and keyboard shortcuts
 
 ## Install
 

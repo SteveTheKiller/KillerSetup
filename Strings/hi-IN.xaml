@@ -206,6 +206,7 @@
     <sys:String x:Key="Str_Theme_Delirium">प्रलाप</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">शोक</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">कचरा पोल्का</sys:String>
+    <sys:String x:Key="Str_Theme_Exposure">एक्सपोज़र</sys:String>
 
     <sys:String x:Key="Str_Scroll_PageUp">पृष्ठ ऊपर</sys:String>
     <sys:String x:Key="Str_Scroll_PageDown">पृष्ठ नीचे</sys:String>

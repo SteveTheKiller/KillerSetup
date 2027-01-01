@@ -206,6 +206,7 @@
     <sys:String x:Key="Str_Theme_Delirium">Delirij</sys:String>
     <sys:String x:Key="Str_Theme_Mourning">Žalovanje</sys:String>
     <sys:String x:Key="Str_Theme_TrashPolka">Smetna polka</sys:String>
+    <sys:String x:Key="Str_Theme_Exposure">Osvetlitev</sys:String>
 
     <sys:String x:Key="Str_Scroll_PageUp">Stran navzgor</sys:String>
     <sys:String x:Key="Str_Scroll_PageDown">Stran navzdol</sys:String>
