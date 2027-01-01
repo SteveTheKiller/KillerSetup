@@ -1,6 +1,6 @@
 # Changelog
 
-## [2.1.0] - Unreleased
+## [2.1.0] - 2027-01-01
 
 2.1.0 connects KillerMCP to each of your AI apps, has a new look and the Exposure theme, and speaks Dutch and Thai.
 
