@@ -25,6 +25,11 @@
     <None Include="..\..\Strings\*.xaml" Link="Strings\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- The program itself, for what only its laid out page can show. It has a name of its own, because the files above are in it too. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\KillerSetup.csproj" Aliases="program" />
+  </ItemGroup>
+
   <!-- The same test packages and versions as KillerVibes.Engine.Tests. -->
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />

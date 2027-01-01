@@ -8,6 +8,7 @@
 
 - On Windows, KillerSetup no longer stays invisible when the graphics driver hangs at the start. It starts again without the graphics card.
 - On Windows, footer text in Chinese, Japanese, Korean, Arabic, Hindi, Thai and similar scripts is no longer oversized, in every theme but 98SE.
+- When an app is installed twice, the Keep one button no longer covers part of its description. The tile grows where it has to.
 - A window that opens maximized shows the Restore button right away.
 - The .NET logo is no longer mirrored in Arabic, Hebrew, Persian and Urdu.
 

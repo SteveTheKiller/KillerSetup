@@ -261,7 +261,7 @@
                             </Grid>
                             <DockPanel x:Name="Inside" Margin="12,8">
                                 <kui:AppPicture x:Name="Picture" DockPanel.Dock="Left" App="{Binding Name}" Width="58" Height="58" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <StackPanel VerticalAlignment="Center">
+                                <kui:TileWords VerticalAlignment="Center">
                                     <kui:AppWordmark x:Name="Wordmark" App="{Binding Name}" Size="17.21" HorizontalAlignment="Left" Margin="0,-3,0,3"/>
                                     <kui:KeyedText x:Name="About" Key="{Binding DescriptionKey}" FontFamily="{DynamicResource UiFont}" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}"
                                                    TextWrapping="Wrap" Margin="0,2,0,0"/>
@@ -269,7 +269,7 @@
                                         <TextBlock x:Name="Mark" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="{DynamicResource TextBrush}" Margin="0,2,5,0" Visibility="Collapsed"/>
                                         <TextBlock x:Name="StateLine" FontFamily="{DynamicResource UiFont}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}"><Run Text="{Binding StateText, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"/><Run x:Name="Version" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"/></TextBlock>
                                     </DockPanel>
-                                </StackPanel>
+                                </kui:TileWords>
                             </DockPanel>
                             <!-- In the corner, over the name's line, so the words below it have the whole width. -->
                             <Grid x:Name="Box" Width="18" Height="18" Margin="8" VerticalAlignment="Top" HorizontalAlignment="Right">

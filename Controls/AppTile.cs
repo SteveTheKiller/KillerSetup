@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
 using KillerSetup.Features.Wizard;
 
 namespace KillerSetup.Controls;
@@ -51,11 +52,40 @@ public sealed class AppTile : CheckBox
         };
     }
 
+    private TileWords? _texts;
+    private FrameworkElement? _keepOne;
+
+    /// <summary>How much higher the tile is so that its words keep clear of the Keep one button.</summary>
+    internal double Growth => _texts?.Growth ?? 0;
+
+    /// <summary>How much of the words' place the Keep one button takes, from its lower corner. The button stands beside the tile and
+    /// not in it, so that it works while the tile doesn't.</summary>
+    internal Size ButtonOver(TileWords texts)
+    {
+        _texts = texts;
+        if (DataContext is not AppChoice { CanKeepOne: true } || VisualTreeHelper.GetParent(this) is not Panel parts) return default;
+        if (_keepOne is null)
+        {
+            foreach (UIElement part in parts.Children)
+                if (part is Button { Name: "KeepOne" } found) _keepOne = found;
+            if (_keepOne is null) return default;
+            // It is shown, hidden and named after the tile was measured.
+            _keepOne.SizeChanged += (_, _) => _texts?.InvalidateMeasure();
+        }
+        _keepOne.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        if (_keepOne.DesiredSize.Width <= 0) return default;
+        // The edge around the words is inside the tile, and the button's own margin runs from the tile's edge.
+        var around = (VisualTreeHelper.GetParent(texts) as FrameworkElement)?.Margin ?? default;
+        return new Size(Math.Max(0, _keepOne.DesiredSize.Width - _keepOne.Margin.Left - around.Right), Math.Max(0, _keepOne.DesiredSize.Height - _keepOne.Margin.Top - around.Bottom));
+    }
+
     /// <summary>Takes on the longest words the tile can ever show, to be measured. ShowOwn ends it.</summary>
     internal void ShowLongest(bool tight)
     {
         this.SetValue(IsRoomyKey, false);
         this.SetValue(IsTightKey, tight);
+        // With the button on it, it can only say that the app is there twice.
+        if (DataContext is AppChoice { CanKeepOne: true }) { Say(); return; }
         const string version = "2.10.10";
         // By name, because a native build can't make an array of an enum it only knows as a type.
         string longest = Enum.GetNames(typeof(AppState)).Select(state =>
@@ -80,6 +110,7 @@ public sealed class AppTile : CheckBox
     {
         this.SetResourceReference(WordsProperty, "Str_State_" + _app!.StateWords);
         Say();
+        _texts?.InvalidateMeasure();   // the Keep one button may have come or gone
     }
 
     private void Say()

@@ -63,7 +63,7 @@ public partial class MainWindow : Window
         foreach (var tab in new[] { WelcomeTab, ChooseTab, WorkingTab, DoneTab }) FaintInk(tab);
 
         AppList.ItemsSource = _flow.Apps;
-        foreach (var app in _flow.Apps) app.PropertyChanged += (_, _) => { if (!_tickingAll) ShowPage(); };
+        foreach (var app in _flow.Apps) app.PropertyChanged += (_, _) => { if (!_tickingAll) ShowPage(); RoomForKeepOne(); };
         ThemeManager.ThemeChanged += ShowPage;   // the mark on the current step is the theme's
         Closed += (_, _) =>
         {
@@ -99,7 +99,11 @@ public partial class MainWindow : Window
             ShowNote(true);
         }
         catch (OperationCanceledException) { }   // the window closed
-        finally { _checking = false; }
+        finally
+        {
+            _checking = false;
+            RoomForKeepOne();
+        }
     }
 
     private void TryAgain_Click(object sender, RoutedEventArgs e) => CheckVersions();

@@ -58,6 +58,17 @@ public partial class MainWindow
         MakeRoom();
     }
 
+    private int _keepOnes;
+
+    /// <summary>A tile can be higher with the Keep one button on it, which comes once this computer and GitHub were asked.</summary>
+    private void RoomForKeepOne()
+    {
+        if (_checking) return;
+        int before = _keepOnes;
+        _keepOnes = _flow.Apps.Count(app => app.CanKeepOne);
+        if (_keepOnes > before) MakeRoom();
+    }
+
     private void MakeRoom()
     {
         SizeTitleBar();
