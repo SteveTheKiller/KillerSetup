@@ -43,6 +43,7 @@ public partial class MainWindow : Window
         // While it needs its own package, the Welcome page is where it starts and stays.
         _flow = new([.. HostComputer.Apps.Select(app => new AppChoice(app) { IsWanted = _ownPackage is null && Wanted.Any(wanted => wanted.Name == app.Name) })]);
         InitializeComponent();
+        Controls.DialogChrome.SetTitleIcon(PlainTitleIcon);
 
         RestoreWindowPlacement();
         SourceInitialized += MainWindow_SourceInitialized;

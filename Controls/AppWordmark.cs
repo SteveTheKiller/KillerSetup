@@ -11,9 +11,8 @@ namespace KillerSetup.Controls;
 
 /// <summary>
 /// An app's name as its own title bar draws it: black words on a stroke in the app's own color, with a light border and a shadow
-/// (AppMark). 98SE and a contrast theme have no such piece and show letters: "Killer" in the typewriter face and the second word in
-/// the brush face. 98SE's tiles are white, where half of the apps' colors can't be read, so there the word is black on the app's
-/// marker. 98SE in High Contrast gets the plain name.
+/// (AppMark). A contrast theme has no such piece and shows letters: "Killer" in the typewriter face and the second word in the brush
+/// face. 98SE in High Contrast gets the plain name.
 /// </summary>
 public sealed class AppWordmark : Grid
 {
@@ -57,27 +56,28 @@ public sealed class AppWordmark : Grid
         if (e.PropertyName == nameof(SystemParameters.HighContrast)) Follow();
     }
 
-    // What the letters were drawn for: a marker of their own, or the plain name.
-    private (bool Marked, bool Plain) _drawn;
-    private static (bool Marked, bool Plain) Kind() =>
-        ThemeManager.Current == Services.Theme.SE98 ? (!SystemParameters.HighContrast, SystemParameters.HighContrast) : (false, false);
+    // Whether the letters are the plain name.
+    private bool _plain;
+    private static bool IsPlain() => ThemeManager.Current == Services.Theme.SE98 && SystemParameters.HighContrast;
 
     private void Follow()
     {
-        if (_drawn == Kind()) Tint();
+        if (_plain == IsPlain()) Tint();
         else Draw();
     }
 
-    /// <summary>Gives the stroke the app's color in place of the window's accent. High Contrast keeps the system's colors.</summary>
+    /// <summary>Gives the stroke the app's color in place of the window's accent, which 98SE has under a name of its own. High Contrast
+    /// keeps the system's colors.</summary>
     private void Tint()
     {
         Resources.Remove("HeadingMarkerBrush");
+        Resources.Remove("CaptionLightBrush");
         if (SystemParameters.HighContrast) return;
-        var paper = _drawn.Marked || Marker.ThemeHasInk() ? NamePaper.Light : ThemeManager.Current is Services.Theme.TrashPolka or Services.Theme.Exposure ? NamePaper.Artwork : NamePaper.Dark;
+        var paper = ThemeManager.Current == Services.Theme.SE98 || Marker.ThemeHasInk() ? NamePaper.Light : ThemeManager.Current is Services.Theme.TrashPolka or Services.Theme.Exposure ? NamePaper.Artwork : NamePaper.Dark;
         if (NameInk.Of(App, paper) is not { } color) return;
         var stroke = new SolidColorBrush(color);
         stroke.Freeze();
-        Resources["HeadingMarkerBrush"] = stroke;
+        Resources["HeadingMarkerBrush"] = Resources["CaptionLightBrush"] = stroke;
     }
 
     /// <summary>The two words, spelled as in the app itself: the marker stroke is drawn from the spelling.</summary>
@@ -88,14 +88,14 @@ public sealed class AppWordmark : Grid
     {
         Children.Clear();
         if (string.IsNullOrEmpty(App)) return;
-        _drawn = Kind();
+        _plain = IsPlain();
         Tint();
         // The brush face's line is far taller than its letters, so the letters' own height counts here.
         Height = Math.Round(Size * 1.6);
         // The artwork's words are wider than the letters of a title bar. At 17 to 1 they are as wide.
         var mark = new AppMark { Shows = AppMarkPart.Words, Scale = Size / 17, Called = App };
         if (WordmarkArt.Apps.TryGetValue(App, out var art)) mark.Mark = art;
-        FrameworkElement letters = _drawn.Plain ? PlainName() : Letters();
+        FrameworkElement letters = _plain ? PlainName() : Letters();
         AppMark.SetPlain(letters, true);
         mark.Children.Add(letters);
         Children.Add(mark);
@@ -116,10 +116,8 @@ public sealed class AppWordmark : Grid
         mark.Children.Add(Shadow("WordmarkAccentShadowOpacity", both: false));
         var name = Lettering(out var first, out var second);
         first.SetResourceReference(TextElement.ForegroundProperty, "TextBrush");
-        second.SetResourceReference(TextElement.ForegroundProperty, _drawn.Marked ? "TextBrush" : "AccentLogo");
-        // The bevel finds the marker's word itself, and ink has no bevel.
-        if (_drawn.Marked) Marker.FindWordmark(name);
-        else Bevel.SetEnabled(name, true);
+        second.SetResourceReference(TextElement.ForegroundProperty, "AccentLogo");
+        Bevel.SetEnabled(name, true);
         mark.Children.Add(name);
         return mark;
     }

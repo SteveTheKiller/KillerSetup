@@ -260,7 +260,7 @@
                             <DockPanel x:Name="Inside" Margin="12,8">
                                 <kui:AppPicture x:Name="Picture" DockPanel.Dock="Left" App="{Binding Name}" Width="58" Height="58" Margin="0,0,12,0" VerticalAlignment="Center"/>
                                 <StackPanel VerticalAlignment="Center">
-                                    <kui:AppWordmark x:Name="Wordmark" App="{Binding Name}" Size="17.21" HorizontalAlignment="Left" Margin="{DynamicResource TileNameMargin}"/>
+                                    <kui:AppWordmark x:Name="Wordmark" App="{Binding Name}" Size="17.21" HorizontalAlignment="Left" Margin="0,-3,0,3"/>
                                     <kui:KeyedText x:Name="About" Key="{Binding DescriptionKey}" FontFamily="{DynamicResource UiFont}" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}"
                                                    TextWrapping="Wrap" Margin="0,2,0,0"/>
                                     <DockPanel Margin="0,4,0,0">
@@ -378,9 +378,9 @@
                              WindowChrome.IsHitTestVisibleInChrome="True" MouseWheel="LogoBar_MouseWheel" MouseLeftButtonDown="LogoBar_MouseLeftButtonDown">
                 <StackPanel kui:AppMark.Plain="True" Orientation="Horizontal" VerticalAlignment="Center"
                             RenderTransform="{DynamicResource TitleLogoTransform}">
-                    <kui:AppPicture App="KillerSetup" Width="{DynamicResource MainTitleIconSize}" Height="{DynamicResource MainTitleIconSize}"
-                                    VerticalAlignment="Center" Margin="{DynamicResource MainTitleIconMargin}"/>
-                    <TextBlock Text="KillerSetup" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Margin="{DynamicResource TitleTextMargin}"
+                    <kui:AppIcon x:Name="PlainTitleIcon" Width="{DynamicResource MainTitleIconSize}" Height="{DynamicResource MainTitleIconSize}"
+                                 VerticalAlignment="Center" Margin="{DynamicResource MainTitleIconMargin}"/>
+                    <TextBlock Text="KillerSetup" VerticalAlignment="Center" FontWeight="Bold" FontSize="{DynamicResource PlainTitleSize}" Margin="{DynamicResource TitleTextMargin}"
                                FontFamily="{DynamicResource ChromeFontFamily}" Foreground="{DynamicResource ChromeTextBrush}" Background="Transparent"
                                WindowChrome.IsHitTestVisibleInChrome="True" MouseWheel="LogoBar_MouseWheel" MouseLeftButtonDown="LogoBar_MouseLeftButtonDown"
                                Visibility="{DynamicResource PlainTitleVisibility}"/>

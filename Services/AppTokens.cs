@@ -38,15 +38,13 @@ internal static class AppTokens
         ThemeManager.SetIfAbsent(d, "StepInset", new Thickness(flat ? 10 : 15, 0, 0, 0));
         // A step's tab is as high as the family's side tabs (SideTabHeight), and 98SE keeps its own height.
         ThemeManager.SetIfAbsent(d, "StepTabHeight", flat ? 33.0 : 30.0);
-        // 98SE's caption is 22 tall, so its icon is the small one.
-        ThemeManager.SetIfAbsent(d, "MainTitleIconSize", flat ? 16.0 : 27.0);
-        ThemeManager.SetIfAbsent(d, "MainTitleIconMargin", flat ? new Thickness(0, 0, 4, 0) : new Thickness(8, 0, 7, 0));
+        // The title bar's icon in a contrast theme. 98SE's comes from TitleBarSize.
+        ThemeManager.SetIfAbsent(d, "MainTitleIconSize", 27.0);
+        ThemeManager.SetIfAbsent(d, "MainTitleIconMargin", new Thickness(8, 0, 7, 0));
         ThemeManager.SetIfAbsent(d, "FooterStatusInset", flat ? new Thickness(4, 0, 4, 0) : new Thickness(18, 0, 0, 0));
         ThemeManager.SetIfAbsent(d, "FooterVersionDividerVisibility", Visibility.Collapsed);
         // 98SE's tiles are white fields, and the frame of a ticked one lies inside their sunken edge.
         ThemeManager.SetIfAbsent(d, "FieldFaceVisibility", flat ? Visibility.Visible : Visibility.Collapsed);
         ThemeManager.SetIfAbsent(d, "TileRingMargin", new Thickness(flat ? 2 : 0));
-        // A drip hangs below some names, so they stand a little higher over the words below them.
-        ThemeManager.SetIfAbsent(d, "TileNameMargin", flat ? new Thickness(0) : new Thickness(0, -3, 0, 3));
     }
 }
