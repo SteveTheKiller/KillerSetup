@@ -11,9 +11,9 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using KillerFamily.Controls;
 #if NET48 || WINDOWS
-using DrawnElement = System.Windows.FrameworkElement;
+using PieceBase = System.Windows.FrameworkElement;
 #else
-using DrawnElement = KillerFamily.Compat.DrawnElement;
+using PieceBase = KillerFamily.Compat.DrawnElement;
 using System.Windows.Automation.Peers;
 #endif
 
@@ -278,8 +278,9 @@ namespace KillerSetup.Controls
             var border = Border(art, part);
             int wide = Room(border.Width) * Fine, high = Room(border.Height) * Fine;
             var visual = new DrawingVisual();
-            using (var dc = visual.RenderOpen())
+            using (var opened = visual.RenderOpen())
             {
+                DrawingContext dc = opened;   // an app's own Linux layer can give less than that here
                 dc.PushTransform(new MatrixTransform(new Matrix(Fine, 0, 0, Fine, (Reach - border.X) * Fine, (Reach - border.Y) * Fine)));
                 dc.DrawGeometry(Brushes.Black, null, Shape(border.Path));
                 dc.Pop();
@@ -335,7 +336,7 @@ namespace KillerSetup.Controls
             return fade;
         }
 
-        private sealed class Piece : DrawnElement
+        private sealed class Piece : PieceBase
         {
             private readonly AppMark _mark;
             internal Piece(AppMark mark) => _mark = mark;
