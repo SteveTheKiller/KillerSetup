@@ -1,7 +1,7 @@
 <p align="center">
   <a href="https://killertools.net/setup"><picture>
     <source media="(prefers-color-scheme: light)" srcset="docs/wordmark-light.png">
-    <img src="docs/wordmark.png" height="180" alt="KillerSetup: One Installer for Every Killer App">
+    <img src="docs/wordmark.png" height="180" alt="KillerSetup: One Installer for Every Killer App on Windows and Linux">
   </picture></a>
 </p>
 
