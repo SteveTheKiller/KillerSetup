@@ -14,7 +14,7 @@
 
 - KillerSetup has a new look in every theme but 98SE. App tiles, buttons and fields look cut from paper, corners are square, headings and the current step stand on a highlighter stroke, and the sidebar's buttons have new icons. A ticked app's whole tile has the selection's color.
 - In every theme but 98SE, each key on the F1 keyboard says in a word or two what it does.
-- Menus grow with the app size.
+- Menus grow with the app size, and the language menu shows its languages in up to three columns.
 
 ### Added
 

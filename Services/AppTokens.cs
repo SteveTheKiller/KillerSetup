@@ -36,6 +36,8 @@ internal static class AppTokens
         ThemeManager.SetIfAbsent(d, "HeaderFontWeight", flat ? FontWeights.Bold : FontWeights.SemiBold);
         // A step's number stands past the ragged start of the open tab's stroke. 98SE has no stroke.
         ThemeManager.SetIfAbsent(d, "StepInset", new Thickness(flat ? 10 : 15, 0, 0, 0));
+        // A step's tab is as high as the family's side tabs (SideTabHeight), and 98SE keeps its own height.
+        ThemeManager.SetIfAbsent(d, "StepTabHeight", flat ? 33.0 : 30.0);
         // 98SE's caption is 22 tall, so its icon is the small one.
         ThemeManager.SetIfAbsent(d, "MainTitleIconSize", flat ? 16.0 : 27.0);
         ThemeManager.SetIfAbsent(d, "MainTitleIconMargin", flat ? new Thickness(0, 0, 4, 0) : new Thickness(8, 0, 7, 0));

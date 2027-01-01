@@ -64,7 +64,27 @@ public class CutPaperTests
             var stroke = tab.ElementsAfterSelf().First();
             Assert.Equal("MarkerBack", stroke.Name.LocalName);
             Assert.Equal("True", (string?)stroke.Attribute("Fills"));
+            Assert.Equal("{DynamicResource StepTabHeight}", (string?)tab.Parent!.Attribute("Height"));
         });
+    }
+
+    [Theory]
+    [InlineData("ShortcutsOverlay")]
+    [InlineData("AboutOverlay")]
+    public void A_card_over_the_window_has_the_raised_edges_of_a_pane(string overlay)
+    {
+        var card = Window().Descendants().Single(part => (string?)part.Attribute(X + "Name") == overlay);
+        Assert.Single(card.Descendants(Wpf + "Border"), part => (string?)part.Attribute(Kit + "PaneEdge.Line") == "{DynamicResource OverlayEdgeBrush}");
+        Assert.DoesNotContain(card.Descendants(), part => ((string?)part.Attribute("BorderBrush"))?.Contains("AppBorderBrush") == true);
+    }
+
+    [Fact]
+    public void Everything_that_scrolls_fades_out_at_its_edges()
+    {
+        var viewers = Window().Descendants(Wpf + "ScrollViewer").ToList();
+        Assert.NotEmpty(viewers);
+        Assert.All(viewers, viewer => Assert.True((string?)viewer.Attribute("Style") == "{StaticResource ShadowScrollViewer}"
+            || (string?)viewer.Attribute(Kit + "ScrollFade.Edges") == "All", "No fade: " + (string?)viewer.Attribute(X + "Name")));
     }
 
     [Fact]

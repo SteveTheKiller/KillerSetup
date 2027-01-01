@@ -440,10 +440,10 @@
                 </Grid>
                 <!-- Each step has a tab behind it that joins the page, out to the page's own edge, and a marker stroke that fills the tab. MainWindow.ShowPage shows the current ones. -->
                 <StackPanel DockPanel.Dock="Top" Margin="-10,-8,-8,8">
-                    <Grid Height="33"><kui:SideTabFace x:Name="WelcomeTab"/><theme:MarkerBack x:Name="WelcomeStroke" Fills="True" Visibility="Collapsed"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="WelcomeStep" Style="{StaticResource StepName}"/><TextBlock x:Name="WelcomeCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
-                    <Grid Height="33"><kui:SideTabFace x:Name="ChooseTab"/><theme:MarkerBack x:Name="ChooseStroke" Fills="True" Visibility="Collapsed"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="ChooseStep" Style="{StaticResource StepName}"/><TextBlock x:Name="ChooseCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
-                    <Grid Height="33"><kui:SideTabFace x:Name="WorkingTab"/><theme:MarkerBack x:Name="WorkingStroke" Fills="True" Visibility="Collapsed"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="WorkingStep" Style="{StaticResource StepName}"/><TextBlock x:Name="WorkingCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
-                    <Grid Height="33"><kui:SideTabFace x:Name="DoneTab"/><theme:MarkerBack x:Name="DoneStroke" Fills="True" Visibility="Collapsed"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="DoneStep" Style="{StaticResource StepName}"/><TextBlock x:Name="DoneCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
+                    <Grid Height="{DynamicResource StepTabHeight}"><kui:SideTabFace x:Name="WelcomeTab"/><theme:MarkerBack x:Name="WelcomeStroke" Fills="True" Visibility="Collapsed"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="WelcomeStep" Style="{StaticResource StepName}"/><TextBlock x:Name="WelcomeCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
+                    <Grid Height="{DynamicResource StepTabHeight}"><kui:SideTabFace x:Name="ChooseTab"/><theme:MarkerBack x:Name="ChooseStroke" Fills="True" Visibility="Collapsed"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="ChooseStep" Style="{StaticResource StepName}"/><TextBlock x:Name="ChooseCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
+                    <Grid Height="{DynamicResource StepTabHeight}"><kui:SideTabFace x:Name="WorkingTab"/><theme:MarkerBack x:Name="WorkingStroke" Fills="True" Visibility="Collapsed"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="WorkingStep" Style="{StaticResource StepName}"/><TextBlock x:Name="WorkingCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
+                    <Grid Height="{DynamicResource StepTabHeight}"><kui:SideTabFace x:Name="DoneTab"/><theme:MarkerBack x:Name="DoneStroke" Fills="True" Visibility="Collapsed"/><StackPanel Orientation="Horizontal"><TextBlock x:Name="DoneStep" Style="{StaticResource StepName}"/><TextBlock x:Name="DoneCheck" Style="{StaticResource StepCheck}" Text="&#xE73E;"/></StackPanel></Grid>
                 </StackPanel>
                 <kui:PackingBox x:Name="Box" Margin="0,0,0,14"/>
             </DockPanel>
@@ -645,7 +645,7 @@
                                           Opacity="{DynamicResource ShortcutShadowOpacity}"/>
                     </Border.Effect>
                 </Border>
-                <Border Background="{DynamicResource OverlayWindowBrush}" BorderBrush="{DynamicResource AppBorderBrush}"
+                <Border Background="{DynamicResource OverlayWindowBrush}" kui:PaneEdge.Line="{DynamicResource OverlayEdgeBrush}"
                         BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}">
                     <Grid Margin="24,18,24,18">
                         <Grid.RowDefinitions>
@@ -675,7 +675,7 @@
                         <TextBlock Grid.Row="1" Text="{DynamicResource Str_KS_Hint}" Foreground="{DynamicResource DimTextBrush}"
                                    FontSize="11" Margin="8,0,0,12"/>
                         <ScrollViewer x:Name="KsListHostScroll" Grid.Row="2" VerticalScrollBarVisibility="Auto"
-                                      HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" Focusable="False">
+                                      HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" Focusable="False" kui:ScrollFade.Edges="All">
                             <StackPanel x:Name="KsListHost"/>
                         </ScrollViewer>
                         <StackPanel x:Name="KsMapHost" Grid.Row="2" Visibility="Collapsed">
@@ -697,7 +697,7 @@
                         <DropShadowEffect Color="Black" BlurRadius="26" ShadowDepth="5" Direction="270" Opacity="{DynamicResource FlyoutShadowOpacity}"/>
                     </Border.Effect>
                 </Border>
-                <Border Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1"
+                <Border Background="{DynamicResource BackgroundBrush}" kui:PaneEdge.Line="{DynamicResource OverlayEdgeBrush}" BorderThickness="1"
                         CornerRadius="{DynamicResource PanelCornerRadius}">
                     <Grid>
                         <Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
