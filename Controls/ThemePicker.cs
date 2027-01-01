@@ -391,8 +391,11 @@ namespace KillerSetup.Controls
                         };
                     // Delirium selects in a second color too, and its windows go from one color to another. A pill shows both, from top to bottom.
                     else if (family == Theme.Delirium && palette["BackgroundBrush"] is LinearGradientBrush window)
-                        brush = new LinearGradientBrush(new GradientStopCollection(window.GradientStops.Select(stop => new GradientStop(stop.Color, stop.Offset))),
-                            KillerSetup.Services.GradientPoint.At(0, 0), KillerSetup.Services.GradientPoint.At(0, 1));
+                    {
+                        var both = new LinearGradientBrush { StartPoint = KillerSetup.Services.GradientPoint.At(0, 0), EndPoint = KillerSetup.Services.GradientPoint.At(0, 1) };
+                        foreach (var stop in window.GradientStops) both.GradientStops.Add(new GradientStop(stop.Color, stop.Offset));
+                        brush = both;
+                    }
                     else if (palette["SelectionBg"] is Brush selection) brush = selection.CloneCurrentValue();
                 }
                 catch { /* accent file not present: the flat swatch color stands */ }
