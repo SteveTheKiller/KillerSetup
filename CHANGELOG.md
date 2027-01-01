@@ -2,24 +2,24 @@
 
 ## [2.1.0] - Unreleased
 
-2.1.0 connects KillerMCP to each of your AI apps, has a new look, and speaks Dutch and Thai.
+2.1.0 connects KillerMCP to each of your AI apps, has a new look and the Exposure theme, and speaks Dutch and Thai.
 
 ### Fixed
 
-- On Windows, when the graphics driver hangs as KillerSetup starts, KillerSetup starts again without the graphics card instead of staying invisible.
+- On Windows, KillerSetup no longer stays invisible when the graphics driver hangs at the start. It starts again without the graphics card.
 - On Windows, footer text in Chinese, Japanese, Korean, Arabic, Hindi, Thai and similar scripts is no longer oversized, in every theme but 98SE.
 - A window that opens maximized shows the Restore button right away.
 
 ### Changed
 
-- KillerSetup has a new look in every theme but 98SE. App tiles, buttons and fields look cut from paper, corners are square, headings and the current step stand on a highlighter stroke, and the sidebar's buttons have new icons. A ticked app's whole tile has the selection's color. The apps' icons and names are redrawn with a light border.
+- In every theme but 98SE, tiles, buttons and fields look cut from paper, and headings and the current step stand on a highlighter stroke.
+- The apps' icons and names are redrawn. In 98SE, the title bar's icon and name are larger too.
 - In every theme but 98SE, each key on the F1 keyboard says in a word or two what it does.
-- In 98SE, the title bar's icon and name are larger, and the apps' names are the redrawn ones.
-- Menus grow with the app size, and the language menu shows its languages in up to three columns.
+- Menus grow with the app size, and the language menu has up to three columns.
 
 ### Added
 
-- KillerMCP 2.1.0 or later has an AI apps button on its tile. The page behind it shows which AI apps have KillerMCP, and connects or disconnects each one, on Windows and Linux. When an app's settings file has to be changed by hand, it shows the entry to copy and opens the file.
+- KillerMCP 2.1.0 or later has an AI apps button on its tile, to connect or disconnect each of your AI apps. When a settings file has to be changed by hand, it shows the entry to copy and opens the file.
 - Dutch and Thai, which makes 30 languages.
 - Exposure, a theme that looks like a damaged strip of film, in eight dark colors.
 

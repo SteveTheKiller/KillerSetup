@@ -9,9 +9,9 @@ KillerSetup is the free, open-source installer for the [Killer Tools](https://ki
 
 ## Features
 
-- Install one Killer app, several, or all of them at once
-- Update the apps you already have
-- See which apps you have and which have an update
+- Installs one Killer app, several, or all of them at once
+- Updates the apps you already have
+- Shows which apps you have and which have an update
 - Checks every download before it runs, and deletes one that fails
 - Never closes an open app without asking
 - Gets .NET 10 from Microsoft when an app needs it
@@ -20,10 +20,12 @@ KillerSetup is the free, open-source installer for the [Killer Tools](https://ki
 - Shows the progress of each app, and why one wasn't installed
 - Adds the signed Killer Tools repository on Linux, so apps update with your system
 - Installs AppImages on other Linux systems and adds them to your menu
-- Connects KillerMCP to your AI apps on Linux
+- Connects KillerMCP to your AI apps on Linux as soon as it's installed
 - Shows which AI apps have KillerMCP, and connects or disconnects each one
+- Opens with an app already ticked on Windows when its file is named `KillerSetup-KillerPDF.exe`
 - Installs, updates, and lists apps from the command line
 - Runs without questions for scripts, and reports whether everything worked
+- Grows or shrinks when you scroll on its name, from 70% to 250%
 - 15 themes, 30 languages, and keyboard shortcuts
 
 ## Install
