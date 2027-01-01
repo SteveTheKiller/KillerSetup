@@ -18,6 +18,7 @@ namespace KillerSetup.Tests;
 
 /// <summary>The buttons that stand on a tile, "Keep one" and "AI apps", never cover its words. The program's own tiles are laid
 /// out for it in every language, without a window on the screen.</summary>
+[Collection("The program")]
 public class TileButtonsTests
 {
     // The tiles' room in the smallest window, and in wider ones with the usual and the large picture.
@@ -209,6 +210,9 @@ public class TileButtonsTests
     });
 
     private static void OnTiles(Action<Tiles> test) => Program.Value.Thread.Invoke(() => test(Program.Value.Tiles));
+
+    /// <summary>For tests of the program without its tiles, such as its themes. They have to be in the same collection.</summary>
+    internal static void InProgram(Action test) => OnTiles(_ => test());
 
     private sealed class NoNetwork : HttpMessageHandler
     {
