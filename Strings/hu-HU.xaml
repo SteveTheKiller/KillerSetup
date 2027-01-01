@@ -42,8 +42,8 @@
     <sys:String x:Key="Str_Ai_Connect">Csatlakoztatás</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">Leválasztás</sys:String>
     <sys:String x:Key="Str_Ai_State_NeedsStep">Egy lépést Önnek kell megtennie</sys:String>
-    <sys:String x:Key="Str_Ai_Step_Add">A beállításfájlja megjegyzéseket tartalmaz, ezért a KillerMCP nem módosította. Másolja ki ezt a bejegyzést, és illessze be a "mcpServers" belsejébe:</sys:String>
-    <sys:String x:Key="Str_Ai_Step_Replace">A beállításfájlja megjegyzéseket tartalmaz, ezért a KillerMCP nem módosította. Másolja ki ezt a bejegyzést, és cserélje le vele a régi {0} bejegyzést a "mcpServers" belsejében:</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Add">A beállításfájlja megjegyzéseket tartalmaz, ezért a KillerMCP nem módosította. Másolja ki ezt a bejegyzést, és illessze be az "mcpServers" belsejébe:</sys:String>
+    <sys:String x:Key="Str_Ai_Step_Replace">A beállításfájlja megjegyzéseket tartalmaz, ezért a KillerMCP nem módosította. Másolja ki ezt a bejegyzést, és cserélje le vele a régi {0} bejegyzést az "mcpServers" belsejében:</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">A beállításfájlja megjegyzéseket tartalmaz, ezért a KillerMCP nem módosította. Törölje belőle a(z) {0} bejegyzést.</sys:String>
     <sys:String x:Key="Str_Ai_Step_Run">A KillerMCP nem tudta elindítani a Codexet. Másolja ki ezt a parancsot, és futtassa egy terminálban:</sys:String>
     <sys:String x:Key="Str_Ai_CheckAgain">Újraellenőrzés</sys:String>
@@ -168,10 +168,10 @@
     <sys:String x:Key="Str_KS_ThisList">Ez a billentyűparancs-lista</sys:String>
     <sys:String x:Key="Str_KS_About">Névjegy</sys:String>
     <sys:String x:Key="Str_KS_Close">Zárja be a panelt vagy a kártyát</sys:String>
-    <sys:String x:Key="Str_KS_ThisList_Key">Parancsikonok</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Billentyűk</sys:String>
     <sys:String x:Key="Str_KS_About_Key">Névjegy</sys:String>
     <sys:String x:Key="Str_KS_Close_Key">Bezárás</sys:String>
-    <sys:String x:Key="Str_KS_TickAll_Key">Válassza ki az összeset</sys:String>
+    <sys:String x:Key="Str_KS_TickAll_Key">Összes kijelölése</sys:String>
     <sys:String x:Key="Str_KS_Next_Key">Tovább</sys:String>
     <sys:String x:Key="Str_KS_Back_Key">Vissza</sys:String>
     <sys:String x:Key="Str_KS_GrpFile">FÁJL</sys:String>

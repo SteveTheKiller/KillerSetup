@@ -168,7 +168,7 @@
     <sys:String x:Key="Str_KS_ThisList">Den här listan med kortkommandon</sys:String>
     <sys:String x:Key="Str_KS_About">Om-kortet</sys:String>
     <sys:String x:Key="Str_KS_Close">Stäng panelen eller ett kort</sys:String>
-    <sys:String x:Key="Str_KS_ThisList_Key">Kortkommandon</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Genvägar</sys:String>
     <sys:String x:Key="Str_KS_About_Key">Om</sys:String>
     <sys:String x:Key="Str_KS_Close_Key">Stäng</sys:String>
     <sys:String x:Key="Str_KS_TickAll_Key">Markera allt</sys:String>

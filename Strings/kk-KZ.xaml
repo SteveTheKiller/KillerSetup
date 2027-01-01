@@ -168,8 +168,8 @@
     <sys:String x:Key="Str_KS_ThisList">Осы тіркесімдер тізімі</sys:String>
     <sys:String x:Key="Str_KS_About">Бағдарлама туралы картасы</sys:String>
     <sys:String x:Key="Str_KS_Close">Тақтаны немесе картаны жабу</sys:String>
-    <sys:String x:Key="Str_KS_ThisList_Key">Пернелер тіркесімдері</sys:String>
-    <sys:String x:Key="Str_KS_About_Key">Бағдарлама туралы</sys:String>
+    <sys:String x:Key="Str_KS_ThisList_Key">Пернелер</sys:String>
+    <sys:String x:Key="Str_KS_About_Key">Туралы</sys:String>
     <sys:String x:Key="Str_KS_Close_Key">Жабу</sys:String>
     <sys:String x:Key="Str_KS_TickAll_Key">Бәрін таңдау</sys:String>
     <sys:String x:Key="Str_KS_Next_Key">Келесі</sys:String>

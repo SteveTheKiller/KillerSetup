@@ -41,7 +41,7 @@
     <sys:String x:Key="Str_Ai_State_NotInstalled">不在這部電腦上</sys:String>
     <sys:String x:Key="Str_Ai_Connect">連線</sys:String>
     <sys:String x:Key="Str_Ai_Disconnect">中斷連線</sys:String>
-    <sys:String x:Key="Str_Ai_State_NeedsStep">需要您完成一個步驟</sys:String>
+    <sys:String x:Key="Str_Ai_State_NeedsStep">需要你完成一個步驟</sys:String>
     <sys:String x:Key="Str_Ai_Step_Add">其設定檔中含有註解，因此 KillerMCP 未做變更。請複製此項目並貼到 "mcpServers" 中：</sys:String>
     <sys:String x:Key="Str_Ai_Step_Replace">其設定檔中含有註解，因此 KillerMCP 未做變更。請複製此項目，並用它取代 "mcpServers" 中舊的 {0} 項目：</sys:String>
     <sys:String x:Key="Str_Ai_Step_Remove">其設定檔中含有註解，因此 KillerMCP 未做變更。請從中移除 {0} 項目。</sys:String>
