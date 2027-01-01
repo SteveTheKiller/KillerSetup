@@ -14,12 +14,14 @@ public class CutPaperTests
     private static readonly XNamespace Wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
     private static readonly XNamespace Kit = "clr-namespace:KillerSetup.Controls";
 
-    private static XDocument Window()
+    private static string Source()
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "KillerSetup.csproj"))) folder = folder.Parent;
-        return XDocument.Load(Path.Combine(folder!.FullName, "Shell", "MainWindow.xaml"));
+        return folder!.FullName;
     }
+
+    private static XDocument Window() => XDocument.Load(Path.Combine(Source(), "Shell", "MainWindow.xaml"));
 
     private static XElement Resource(string key) => Window().Descendants().Single(part => (string?)part.Attribute(X + "Key") == key);
 
@@ -52,6 +54,17 @@ public class CutPaperTests
         Assert.Equal("{DynamicResource TextFieldBrush}", (string?)face.Attribute("Background"));
         Assert.Equal("{DynamicResource InputEdgeBrush}", (string?)face.Attribute("BorderBrush"));
         Assert.Equal("TextFieldBrush", (string?)face.Attribute(Kit + "ThemeMotif.BaseBrush"));
+    }
+
+    /// <summary>98SE and a Windows contrast theme have no such piece and show the letters.</summary>
+    [Fact]
+    public void KillerSetups_name_is_one_piece_and_the_letters_only_stand_in_for_it()
+    {
+        var names = Window().Descendants(Wpf + "TextBlock")
+            .Where(text => text.Elements(Wpf + "Run").Select(run => (string?)run.Attribute("Text")).SequenceEqual(new[] { "Killer", "Setup" })).ToList();
+        Assert.Equal(3, names.Count);   // the title bar's shadow and letters, and the About card's letters
+        Assert.All(names, name => Assert.Contains(name.AncestorsAndSelf(), part =>
+            (string?)part.Attribute(Kit + "AppMark.Plain") == "True" && part.Parent?.Name == Kit + "AppMark"));
     }
 
     [Fact]
@@ -104,30 +117,11 @@ public class CutPaperTests
 
     [Theory]
     [MemberData(nameof(EveryApp))]
-    public void A_name_can_be_told_apart_from_a_tile_in_its_own_color(string app)
+    public void Every_app_has_its_name_as_one_piece_with_black_words_that_can_be_read(string app)
     {
+        Assert.Contains($"[\"{app}\"] = ", File.ReadAllText(Path.Combine(Source(), "Resources", "WordmarkArt.cs")));
         foreach (NamePaper paper in Enum.GetValues(typeof(NamePaper)))
-        {
-            Color own = NameInk.Of(app, paper)!.Value.Stroke;
-            foreach (string other in Apps)
-            {
-                Color behind = NameInk.Of(other, paper)!.Value.Stroke;
-                Assert.True(ColorContrast.Apart(NameInk.Of(app, paper, behind)!.Value.Stroke, behind) >= 32, $"{app} on {other}'s color, {paper}");
-            }
-            // On anything else it keeps its color.
-            Assert.Equal(own, NameInk.Of(app, paper, Color.FromRgb(20, 20, 20))!.Value.Stroke);
-        }
-    }
-
-    [Theory]
-    [MemberData(nameof(EveryApp))]
-    public void A_names_letters_can_be_read_on_its_stroke(string app)
-    {
-        foreach (string other in Apps)
-        {
-            var ink = NameInk.Of(app, NamePaper.Dark, NameInk.Of(other, NamePaper.Dark)!.Value.Stroke)!.Value;
-            Assert.True(ColorContrast.Contrast(ink.Letters!.Value, ink.Stroke) >= 3, $"{app} on {other}'s color");
-        }
+            Assert.True(ColorContrast.Contrast(Color.FromRgb(8, 8, 8), NameInk.Of(app, paper)!.Value) >= 4.5, $"{app}, {paper}");
     }
 
     [Fact]

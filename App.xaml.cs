@@ -55,6 +55,7 @@ public partial class App : Application
         KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.Highlight, "TileTickedBoxBrush");
         KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.HighlightText, "TileTickedCheckBrush");
 
+        Controls.AppMark.Art = KillerFamily.Controls.WordmarkArt.Own;
         ThemeManager.SetDefaults(DefaultTheme, DefaultAccent, DefaultAccent, DefaultAccent, DefaultAccent);
         ThemeManager.GetSetting = Settings.Get;
         ThemeManager.SetSetting = Settings.Set;

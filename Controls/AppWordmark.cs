@@ -3,20 +3,22 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
+using KillerFamily.Controls;
 using KillerFamily.Theming;
 using KillerSetup.Services;
 
 namespace KillerSetup.Controls;
 
 /// <summary>
-/// An app's name as its own title bar draws it: "Killer" in the typewriter face and the second word in the brush face,
-/// with the theme's shadows, bevel and marker stroke, in the app's own color. 98SE's tiles are white, where half of those
-/// colors can't be read, so there the word is black on the app's marker, as in Light. High Contrast gets the plain name.
+/// An app's name as its own title bar draws it: black words on a stroke in the app's own color, with a light border and a shadow
+/// (AppMark). 98SE and a contrast theme have no such piece and show letters: "Killer" in the typewriter face and the second word in
+/// the brush face. 98SE's tiles are white, where half of the apps' colors can't be read, so there the word is black on the app's
+/// marker. 98SE in High Contrast gets the plain name.
 /// </summary>
 public sealed class AppWordmark : Grid
 {
     // The two sizes of every title bar, 15 and 22.52, and the room its margins take off a line around the brush face.
-    private const double Ratio = 22.52 / 15, Above = 18 / 15d, Below = 22 / 15d;
+    private const double TitleSize = 15, Ratio = 22.52 / 15, Above = 18 / 15d, Below = 22 / 15d;
 #if NET48 || WINDOWS
     private const double Lift = 5 / 15d;
 #else
@@ -31,16 +33,10 @@ public sealed class AppWordmark : Grid
     public string App { get => GetValue(AppProperty) as string ?? ""; set => SetValue(AppProperty, value); }
 
     public static readonly DependencyProperty SizeProperty = DependencyProperty.Register(
-        nameof(Size), typeof(double), typeof(AppWordmark), new PropertyMetadata(15d, (d, _) => ((AppWordmark)d).Draw()));
+        nameof(Size), typeof(double), typeof(AppWordmark), new PropertyMetadata(TitleSize, (d, _) => ((AppWordmark)d).Draw()));
 
     /// <summary>The size of the first word; a title bar has 15.</summary>
-    public double Size { get => GetValue(SizeProperty) is double size ? size : 15; set => SetValue(SizeProperty, value); }
-
-    public static readonly DependencyProperty IsOnSelectionProperty = DependencyProperty.Register(
-        nameof(IsOnSelection), typeof(bool), typeof(AppWordmark), new PropertyMetadata(false, (d, _) => ((AppWordmark)d).Follow()));
-
-    /// <summary>The name stands on a piece in the selection's color, such as a ticked tile. Only where pieces are cut from paper.</summary>
-    public bool IsOnSelection { get => GetValue(IsOnSelectionProperty) is true; set => SetValue(IsOnSelectionProperty, value); }
+    public double Size { get => GetValue(SizeProperty) is double size ? size : TitleSize; set => SetValue(SizeProperty, value); }
 
     public AppWordmark()
     {
@@ -49,11 +45,10 @@ public sealed class AppWordmark : Grid
         Unloaded += (_, _) => ThemeManager.ThemeChanged -= Follow;
     }
 
-    // What the lettering was drawn for: a marker of its own, the plain name, or the selection's color behind it.
-    private (bool Marked, bool Plain, bool Selected) _drawn;
-    private (bool Marked, bool Plain, bool Selected) Kind() =>
-        ThemeManager.Current == Services.Theme.SE98 ? (!SystemParameters.HighContrast, SystemParameters.HighContrast, false)
-            : (false, false, IsOnSelection && Application.Current?.TryFindResource("CutPaper") is true);
+    // What the letters were drawn for: a marker of their own, or the plain name.
+    private (bool Marked, bool Plain) _drawn;
+    private static (bool Marked, bool Plain) Kind() =>
+        ThemeManager.Current == Services.Theme.SE98 ? (!SystemParameters.HighContrast, SystemParameters.HighContrast) : (false, false);
 
     private void Follow()
     {
@@ -61,18 +56,16 @@ public sealed class AppWordmark : Grid
         else Draw();
     }
 
-    /// <summary>Gives the marker stroke the app's color in place of the window's accent. High Contrast keeps the system's colors.</summary>
+    /// <summary>Gives the stroke the app's color in place of the window's accent. High Contrast keeps the system's colors.</summary>
     private void Tint()
     {
-        Resources.Remove("HeadingMarkerTextBrush");
         Resources.Remove("HeadingMarkerBrush");
         if (SystemParameters.HighContrast) return;
         var paper = _drawn.Marked || Marker.ThemeHasInk() ? NamePaper.Light : ThemeManager.Current == Services.Theme.TrashPolka ? NamePaper.Artwork : NamePaper.Dark;
-        if (NameInk.Of(App, paper, _drawn.Selected ? ColorContrast.Middle(Application.Current?.TryFindResource("SelectionBg")) : null) is not { } inks) return;
-        static SolidColorBrush Frozen(Color color) { var brush = new SolidColorBrush(color); brush.Freeze(); return brush; }
-        // The letters first, because the stroke is drawn again as soon as its color is there.
-        if (inks.Letters is { } letters) Resources["HeadingMarkerTextBrush"] = Frozen(letters);
-        Resources["HeadingMarkerBrush"] = Frozen(inks.Stroke);
+        if (NameInk.Of(App, paper) is not { } color) return;
+        var stroke = new SolidColorBrush(color);
+        stroke.Freeze();
+        Resources["HeadingMarkerBrush"] = stroke;
     }
 
     /// <summary>The two words, spelled as in the app itself: the marker stroke is drawn from the spelling.</summary>
@@ -87,29 +80,35 @@ public sealed class AppWordmark : Grid
         Tint();
         // The brush face's line is far taller than its letters, so the letters' own height counts here.
         Height = Math.Round(Size * 1.6);
-        if (_drawn.Plain)
-        {
-            var plain = new TextBlock { Text = App, FontSize = Size, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center };
-            plain.SetResourceReference(TextBlock.FontFamilyProperty, "UiFont");
-            plain.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-            Children.Add(plain);
-            return;
-        }
+        var mark = new AppMark { Shows = AppMarkPart.Words, Scale = Size / TitleSize, Called = App };
+        if (WordmarkArt.Apps.TryGetValue(App, out var art)) mark.Mark = art;
+        FrameworkElement letters = _drawn.Plain ? PlainName() : Letters();
+        AppMark.SetPlain(letters, true);
+        mark.Children.Add(letters);
+        Children.Add(mark);
+    }
+
+    private TextBlock PlainName()
+    {
+        var plain = new TextBlock { Text = App, FontSize = Size, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center };
+        plain.SetResourceReference(TextBlock.FontFamilyProperty, "UiFont");
+        plain.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+        return plain;
+    }
+
+    private Grid Letters()
+    {
         var mark = new Grid { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -Above * Size, 0, -Below * Size), RenderTransform = new TranslateTransform(0, -Lift * Size) };
-        // The words on the selection's color are dark in some themes, and dark words have no shadow.
-        if (!_drawn.Selected)
-        {
-            mark.Children.Add(Shadow("WordmarkShadowOpacity", both: true));
-            mark.Children.Add(Shadow("WordmarkAccentShadowOpacity", both: false));
-        }
+        mark.Children.Add(Shadow("WordmarkShadowOpacity", both: true));
+        mark.Children.Add(Shadow("WordmarkAccentShadowOpacity", both: false));
         var name = Lettering(out var first, out var second);
-        first.SetResourceReference(TextElement.ForegroundProperty, _drawn.Selected ? "SelectionFg" : "TextBrush");
+        first.SetResourceReference(TextElement.ForegroundProperty, "TextBrush");
         second.SetResourceReference(TextElement.ForegroundProperty, _drawn.Marked ? "TextBrush" : "AccentLogo");
         // The bevel finds the marker's word itself, and ink has no bevel.
         if (_drawn.Marked) Marker.FindWordmark(name);
         else Bevel.SetEnabled(name, true);
         mark.Children.Add(name);
-        Children.Add(mark);
+        return mark;
     }
 
     private TextBlock Shadow(string opacity, bool both)
