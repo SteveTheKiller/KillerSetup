@@ -14,21 +14,23 @@ namespace KillerSetup.Tests;
 public class SavedThemeTests
 {
     [Theory]
-    [InlineData("Blood", "Red", "#FF240C0D")]
-    [InlineData("Greed", "Green", "#FF002115")]
-    [InlineData("Cyanotic", "Blue", "#FF001A28")]
-    public void A_theme_that_became_a_color_of_Bruised_keeps_that_color(string saved, string color, string window) => TileButtonsTests.InProgram(() =>
+    [InlineData("Blood", "Bruised", "Red", "#FF240C0D")]
+    [InlineData("Greed", "Bruised", "Green", "#FF002115")]
+    [InlineData("Cyanotic", "Bruised", "Blue", "#FF001A28")]
+    [InlineData("Malaise", "Delirium", "Teal", "#FF563343 #FF365B58")]
+    [InlineData("Ectoplasm", "Delirium", "Purple", "#FF5E1764 #FF004A4C")]
+    public void A_theme_that_became_a_color_of_another_keeps_that_color(string saved, string now, string color, string window) => TileButtonsTests.InProgram(() =>
     {
-        // The color saved for the other themes has no say in it, and an older one for Bruised neither.
-        Start(("Theme", saved), ("DarkAccent", "Purple"), ("BruisedAccent", "Magenta"));
-        Assert.Equal(("Bruised", color, window), Shown());
+        // The color saved for the other themes has no say in it, and an older one for the same theme neither.
+        Start(("Theme", saved), ("DarkAccent", "Purple"), (now + "Accent", "Magenta"));
+        Assert.Equal((now, color, window), Shown());
         Assert.Equal(saved, ThemeManager.GetSetting("Theme"));
 
         // Away to another theme, and back after a restart.
         ThemeManager.Apply(Theme.Dark);
         Start();
-        ThemeManager.Apply((Theme)Enum.Parse(typeof(Theme), "Bruised"));
-        Assert.Equal(("Bruised", color, window), Shown());
+        ThemeManager.Apply((Theme)Enum.Parse(typeof(Theme), now));
+        Assert.Equal((now, color, window), Shown());
     });
 
     [Fact]
