@@ -80,7 +80,8 @@ public sealed class AppWordmark : Grid
         Tint();
         // The brush face's line is far taller than its letters, so the letters' own height counts here.
         Height = Math.Round(Size * 1.6);
-        var mark = new AppMark { Shows = AppMarkPart.Words, Scale = Size / TitleSize, Called = App };
+        // The artwork's words are wider than the letters of a title bar. At 17 to 1 they are as wide.
+        var mark = new AppMark { Shows = AppMarkPart.Words, Scale = Size / 17, Called = App };
         if (WordmarkArt.Apps.TryGetValue(App, out var art)) mark.Mark = art;
         FrameworkElement letters = _drawn.Plain ? PlainName() : Letters();
         AppMark.SetPlain(letters, true);
