@@ -18,8 +18,7 @@ def linux_wording():
 linux_wording()
 CONTROLS={'WordmarkFont','WordmarkAccentFont','BrandSansFont','PrimaryButton','OutlineButton','BareButton','TextBox','DarkTextBox',
  'RailButton','SmallGlyphButton','ChromeButton','ChromeCloseButton','SurfaceButton','SurfaceToggle','MenuIcon','CardMenu','CardSlot','CardLabel','CardCaptionWidth','CardQuickButton','CardSwatch','CardSegment','CardToggle',
- 'OverlayCloseButton','CheckBox','RadioButton','ThemeRadio','ThemeCheck','AccentDot','PanelMenuItem','DialogCard','Card','DangerRed','WarningAmber','InfoBlue','KsToggle','FlyoutCard','FlyoutGrain',
- 'ScrollCueBase','ScrollTopCue','ScrollBottomCueBrush','ScrollBottomCue','ScrollLeftCueBrush','ScrollLeftCue','ScrollRightCue'}
+ 'OverlayCloseButton','CheckBox','RadioButton','ThemeRadio','LanguageRow','ThemeCheck','AccentDot','PanelMenuItem','DialogCard','Card','DangerRed','WarningAmber','InfoBlue','KsToggle','FlyoutCard','FlyoutGrain'}
 w.run('Controls.xaml (used part)',lambda:w.dictionary('Controls/Controls.xaml',CONTROLS))
 def main_window():
     load=w.load
