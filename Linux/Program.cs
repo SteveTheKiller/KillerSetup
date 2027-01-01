@@ -30,6 +30,7 @@ public partial class App : Application
         TileState.Follow();
         LayoutDirection.Install();
         AppMark.Art = KillerFamily.Controls.WordmarkArt.Own;
+        DialogChrome.IconUri = new Uri("pack://application:,,,/Assets/Apps/KillerSetup.ico");
         ThemeManager.SetDefaults(DefaultTheme, DefaultAccent, DefaultAccent, DefaultAccent, DefaultAccent);
         ThemeManager.GetSetting = Settings.Get;
         ThemeManager.SetSetting = Settings.Set;

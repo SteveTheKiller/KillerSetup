@@ -39,6 +39,7 @@
     <Resource Include="Fonts\*.ttf" />
     <Resource Include="Fonts\*.CompositeFont" />
     <Resource Include="Resources\*.cur" />
+    <Resource Include="Resources\*.png" />
     <Resource Include="Assets\Apps\*.ico" />
     <Resource Include="Assets\Box\*.png" />
     <Resource Include="Assets\DotNet\*.png" />
