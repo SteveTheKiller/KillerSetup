@@ -25,11 +25,21 @@ public partial class MainWindow
         ThemeManager.ThemeChanged += MakeRoom;
         LocaleManager.LocaleChanged += MakeRoom;
         DpiChanged += (_, _) => MakeRoom();
+        SystemParameters.StaticPropertyChanged += ContrastChanged;
         Closed += (_, _) =>
         {
             ThemeManager.ThemeChanged -= MakeRoom;
             LocaleManager.LocaleChanged -= MakeRoom;
+            SystemParameters.StaticPropertyChanged -= ContrastChanged;
         };
+    }
+
+    /// <summary>A contrast theme has a lower title bar. It changes no theme of ours, and its colors and letters reach the page
+    /// in the background, so the sizes are taken after that.</summary>
+    private void ContrastChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(SystemParameters.HighContrast)) return;
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(MakeRoom));
     }
 
     partial void BeforeWorkAreaFit()

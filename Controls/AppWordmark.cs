@@ -41,8 +41,20 @@ public sealed class AppWordmark : Grid
     public AppWordmark()
     {
         FlowDirection = FlowDirection.LeftToRight;
-        Loaded += (_, _) => { ThemeManager.ThemeChanged -= Follow; ThemeManager.ThemeChanged += Follow; Follow(); };
-        Unloaded += (_, _) => ThemeManager.ThemeChanged -= Follow;
+        Loaded += (_, _) => { Leave(); ThemeManager.ThemeChanged += Follow; SystemParameters.StaticPropertyChanged += ContrastChanged; Follow(); };
+        Unloaded += (_, _) => Leave();
+    }
+
+    private void Leave()
+    {
+        ThemeManager.ThemeChanged -= Follow;
+        SystemParameters.StaticPropertyChanged -= ContrastChanged;
+    }
+
+    // A contrast theme goes on and off without a change of our own theme.
+    private void ContrastChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SystemParameters.HighContrast)) Follow();
     }
 
     // What the letters were drawn for: a marker of their own, or the plain name.
