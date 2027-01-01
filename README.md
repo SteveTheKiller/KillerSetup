@@ -26,7 +26,7 @@ KillerSetup is the free, open-source installer for the [Killer Tools](https://ki
 - Installs, updates, and lists apps from the command line
 - Runs without questions for scripts, and reports whether everything worked
 - Grows or shrinks when you scroll on its name, from 70% to 250%
-- 13 themes, eight of them in eight colors, 30 languages, and keyboard shortcuts
+- 13 themes, nine of them in eight colors, 30 languages, and keyboard shortcuts
 
 ## Install
 

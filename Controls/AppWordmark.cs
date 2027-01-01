@@ -75,7 +75,9 @@ public sealed class AppWordmark : Grid
         Resources.Remove("HeadingMarkerBrush");
         Resources.Remove("CaptionLightBrush");
         if (SystemParameters.HighContrast) return;
-        var paper = ThemeManager.Current == Services.Theme.SE98 || Marker.ThemeHasInk() ? NamePaper.Light : ThemeManager.Current is Services.Theme.TrashPolka or Services.Theme.Exposure ? NamePaper.Artwork : NamePaper.Dark;
+        // The names stand on the page, which is dark in the light windows that have panes in colors of their own.
+        bool dark = Application.Current?.TryFindResource("PaneResources") is ResourceDictionary { Count: > 0 };
+        var paper = ThemeManager.Current == Services.Theme.SE98 || Marker.ThemeHasInk() && !dark ? NamePaper.Light : ThemeManager.Current is Services.Theme.TrashPolka or Services.Theme.Exposure ? NamePaper.Artwork : NamePaper.Dark;
         if (NameInk.Of(App, paper) is not { } color) return;
         var stroke = new SolidColorBrush(color);
         stroke.Freeze();

@@ -15,7 +15,8 @@
 ### Changed
 
 - In every theme but 98SE, tiles, buttons and fields look cut from paper, and headings and the current step stand on a highlighter stroke.
-- Bruised is one theme in eight colors and takes the place of Blood, Greed and Cyanotic. Sepulchre is one theme in eight colors now too. The color you use stays until you pick another.
+- Bruised, Sepulchre and Mourning are each one theme in eight colors. Bruised takes the place of Blood, Greed and Cyanotic, and keeps the one you use as its color.
+- Mourning's lavender is a little lighter, and its seven new colors have light windows with dark pages.
 - The apps' icons and names are redrawn. In 98SE, the title bar's icon and name are larger too.
 - In every theme but 98SE, each key on the F1 keyboard says in a word or two what it does.
 - Menus grow with the app size, and the language menu has up to three columns.
