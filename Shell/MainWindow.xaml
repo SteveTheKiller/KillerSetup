@@ -649,6 +649,7 @@
                     </Border.Effect>
                 </Border>
                 <Border Background="{DynamicResource OverlayWindowBrush}" kui:PaneEdge.Line="{DynamicResource OverlayEdgeBrush}"
+                        kui:ThemeMotif.Part="Split" kui:ThemeMotif.BaseBrush="OverlayWindowBrush"
                         BorderThickness="1" CornerRadius="{DynamicResource PanelCornerRadius}">
                     <Grid Margin="24,18,24,18">
                         <Grid.RowDefinitions>
@@ -656,6 +657,7 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
+                        <Border Grid.RowSpan="3" Margin="-24,-18" IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -700,7 +702,8 @@
                         <DropShadowEffect Color="Black" BlurRadius="26" ShadowDepth="5" Direction="270" Opacity="{DynamicResource FlyoutShadowOpacity}"/>
                     </Border.Effect>
                 </Border>
-                <Border Background="{DynamicResource BackgroundBrush}" kui:PaneEdge.Line="{DynamicResource OverlayEdgeBrush}" BorderThickness="1"
+                <Border Background="{DynamicResource OverlayWindowBrush}" kui:PaneEdge.Line="{DynamicResource OverlayEdgeBrush}" BorderThickness="1"
+                        kui:ThemeMotif.Part="Split" kui:ThemeMotif.BaseBrush="OverlayWindowBrush"
                         CornerRadius="{DynamicResource PanelCornerRadius}">
                     <Grid>
                         <Border IsHitTestVisible="False" CornerRadius="{DynamicResource PanelCornerRadius}" Background="{DynamicResource GrainTileBrush}" Opacity="{DynamicResource GrainOpacity}"/>
