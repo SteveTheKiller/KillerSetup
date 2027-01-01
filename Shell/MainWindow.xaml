@@ -65,6 +65,8 @@
             <Setter Property="Height" Value="{DynamicResource DotNetLogoSize}"/>
             <Setter Property="Margin" Value="0,7"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
+            <!-- Or it is mirrored in Arabic, Hebrew, Persian and Urdu. -->
+            <Setter Property="FlowDirection" Value="LeftToRight"/>
             <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
             <Setter Property="Visibility" Value="Collapsed"/>
         </Style>
