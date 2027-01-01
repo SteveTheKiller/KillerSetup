@@ -56,6 +56,7 @@ public partial class App : Application
         KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.HighlightText, "TileTickedCheckBrush");
 
         Controls.AppMark.Art = KillerFamily.Controls.WordmarkArt.Own;
+        Controls.DialogChrome.IconUri = new Uri("pack://application:,,,/Assets/Apps/KillerSetup.ico");
         ThemeManager.SetDefaults(DefaultTheme, DefaultAccent, DefaultAccent, DefaultAccent, DefaultAccent);
         ThemeManager.GetSetting = Settings.Get;
         ThemeManager.SetSetting = Settings.Set;
