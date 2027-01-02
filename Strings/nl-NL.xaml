@@ -152,6 +152,9 @@
     <sys:String x:Key="Str_Ctx_Copy">Kopiëren</sys:String>
     <sys:String x:Key="Str_Ctx_Cut">Knippen</sys:String>
     <sys:String x:Key="Str_Ctx_Paste">Plakken</sys:String>
+    <sys:String x:Key="Str_Card_Actions">Acties</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">Ongedaan maken</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">Opnieuw</sys:String>
     <sys:String x:Key="Str_Ctx_SelectAll">Alles selecteren</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">Minimaliseren</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maximaliseren</sys:String>

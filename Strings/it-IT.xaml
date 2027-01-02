@@ -151,6 +151,9 @@
     <sys:String x:Key="Str_Ctx_Copy">Copia</sys:String>
     <sys:String x:Key="Str_Ctx_Cut">Taglia</sys:String>
     <sys:String x:Key="Str_Ctx_Paste">Incolla</sys:String>
+    <sys:String x:Key="Str_Card_Actions">Azioni</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">Annulla</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">Ripeti</sys:String>
     <sys:String x:Key="Str_Ctx_SelectAll">Seleziona tutto</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">Riduci a icona</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Ingrandisci</sys:String>

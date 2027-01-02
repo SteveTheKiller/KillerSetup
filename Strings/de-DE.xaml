@@ -151,6 +151,9 @@
     <sys:String x:Key="Str_Ctx_Copy">Kopieren</sys:String>
     <sys:String x:Key="Str_Ctx_Cut">Ausschneiden</sys:String>
     <sys:String x:Key="Str_Ctx_Paste">Einfügen</sys:String>
+    <sys:String x:Key="Str_Card_Actions">Aktionen</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">Rückgängig</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">Wiederholen</sys:String>
     <sys:String x:Key="Str_Ctx_SelectAll">Alles auswählen</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">Minimieren</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maximieren</sys:String>

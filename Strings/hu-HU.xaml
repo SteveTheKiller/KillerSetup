@@ -151,6 +151,9 @@
     <sys:String x:Key="Str_Ctx_Copy">Másolás</sys:String>
     <sys:String x:Key="Str_Ctx_Cut">Kivágás</sys:String>
     <sys:String x:Key="Str_Ctx_Paste">Beillesztés</sys:String>
+    <sys:String x:Key="Str_Card_Actions">Műveletek</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">Visszavonás</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">Újra</sys:String>
     <sys:String x:Key="Str_Ctx_SelectAll">Összes kijelölése</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">Minimalizálás</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maximalizálás</sys:String>

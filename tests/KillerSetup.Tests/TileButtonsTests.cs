@@ -164,7 +164,7 @@ public class TileButtonsTests
         }
     }
 
-    private static IEnumerable<T> Under<T>(DependencyObject part) where T : DependencyObject
+    internal static IEnumerable<T> Under<T>(DependencyObject part) where T : DependencyObject
     {
         for (int i = 0; i < VisualTreeHelper.GetChildrenCount(part); i++)
         {

@@ -70,6 +70,7 @@ public partial class App : Application
         KillerFamily.Theming.AccentShadow.Initialize();
         ThemeManager.ThemeChanged += KillerFamily.Theming.AccentShadow.Refresh;
         Controls.ContextMenuFlip.Register();
+        Controls.TextInputMenu.Register();
         KillerFamily.Controls.WheelScroll.Register();
     }
 }

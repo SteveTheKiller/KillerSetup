@@ -151,6 +151,9 @@
     <sys:String x:Key="Str_Ctx_Copy">কপি</sys:String>
     <sys:String x:Key="Str_Ctx_Cut">কাট</sys:String>
     <sys:String x:Key="Str_Ctx_Paste">পেস্ট</sys:String>
+    <sys:String x:Key="Str_Card_Actions">কাজ</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">আনডু</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">রিডু</sys:String>
     <sys:String x:Key="Str_Ctx_SelectAll">সব নির্বাচন করুন</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">ছোট করুন</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">বড় করুন</sys:String>

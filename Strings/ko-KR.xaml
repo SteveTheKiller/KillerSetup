@@ -151,6 +151,9 @@
     <sys:String x:Key="Str_Ctx_Copy">복사</sys:String>
     <sys:String x:Key="Str_Ctx_Cut">잘라내기</sys:String>
     <sys:String x:Key="Str_Ctx_Paste">붙여넣기</sys:String>
+    <sys:String x:Key="Str_Card_Actions">작업</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">실행 취소</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">다시 실행</sys:String>
     <sys:String x:Key="Str_Ctx_SelectAll">모두 선택</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">최소화</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">최대화</sys:String>

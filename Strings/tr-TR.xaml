@@ -151,6 +151,9 @@
     <sys:String x:Key="Str_Ctx_Copy">Kopyala</sys:String>
     <sys:String x:Key="Str_Ctx_Cut">Kes</sys:String>
     <sys:String x:Key="Str_Ctx_Paste">Yapıştır</sys:String>
+    <sys:String x:Key="Str_Card_Actions">Eylemler</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">Geri al</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">Yinele</sys:String>
     <sys:String x:Key="Str_Ctx_SelectAll">Tümünü seç</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">Simge Durumuna Küçült</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Ekranı Kapla</sys:String>

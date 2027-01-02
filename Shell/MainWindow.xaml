@@ -438,7 +438,8 @@
                     </Button>
                     <Button x:Name="ThemeButton" Grid.Column="2" Style="{StaticResource RailButton}" Content="&#xE790;" FontSize="20" Width="NaN" Height="28"
                             Click="ThemeButton_Click" ToolTip="{DynamicResource Str_TT_Theme}">
-                        <Button.ContextMenu><ContextMenu x:Name="ThemeMenu"/></Button.ContextMenu>
+                        <!-- The picker puts a whole panel into the menu. In a row of the usual style it has an empty icon column and is filled under the pointer. -->
+                        <Button.ContextMenu><ContextMenu x:Name="ThemeMenu" ItemContainerStyle="{StaticResource PanelMenuItem}"/></Button.ContextMenu>
                     </Button>
                     <Button x:Name="AboutButton" Grid.Column="3" Style="{StaticResource RailButton}" Content="&#xE946;" FontSize="20" Width="NaN" Height="28"
                             Click="AboutButton_Click" ToolTip="{DynamicResource Str_TT_About}"/>

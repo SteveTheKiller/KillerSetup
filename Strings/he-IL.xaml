@@ -151,6 +151,9 @@
     <sys:String x:Key="Str_Ctx_Copy">העתקה</sys:String>
     <sys:String x:Key="Str_Ctx_Cut">גזירה</sys:String>
     <sys:String x:Key="Str_Ctx_Paste">הדבקה</sys:String>
+    <sys:String x:Key="Str_Card_Actions">פעולות</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">ביטול פעולה</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">ביצוע חוזר</sys:String>
     <sys:String x:Key="Str_Ctx_SelectAll">בחירת הכול</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">מזעור</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">הגדלה</sys:String>

@@ -151,6 +151,9 @@
     <sys:String x:Key="Str_Ctx_Copy">Kopiraj</sys:String>
     <sys:String x:Key="Str_Ctx_Cut">Izreži</sys:String>
     <sys:String x:Key="Str_Ctx_Paste">Prilepi</sys:String>
+    <sys:String x:Key="Str_Card_Actions">Dejanja</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">Razveljavi</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">Uveljavi</sys:String>
     <sys:String x:Key="Str_Ctx_SelectAll">Izberi vse</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">Pomanjšaj</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Povečaj</sys:String>

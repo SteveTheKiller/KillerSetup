@@ -151,6 +151,9 @@
     <sys:String x:Key="Str_Ctx_Copy">نسخ</sys:String>
     <sys:String x:Key="Str_Ctx_Cut">قص</sys:String>
     <sys:String x:Key="Str_Ctx_Paste">لصق</sys:String>
+    <sys:String x:Key="Str_Card_Actions">الإجراءات</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">تراجع</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">إعادة</sys:String>
     <sys:String x:Key="Str_Ctx_SelectAll">تحديد الكل</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">تصغير</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">تكبير</sys:String>

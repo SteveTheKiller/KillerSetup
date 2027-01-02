@@ -151,6 +151,9 @@
     <sys:String x:Key="Str_Ctx_Copy">Salin</sys:String>
     <sys:String x:Key="Str_Ctx_Cut">Potong</sys:String>
     <sys:String x:Key="Str_Ctx_Paste">Tempel</sys:String>
+    <sys:String x:Key="Str_Card_Actions">Tindakan</sys:String>
+    <sys:String x:Key="Str_Kb_Undo">Urungkan</sys:String>
+    <sys:String x:Key="Str_Kb_Redo">Ulangi</sys:String>
     <sys:String x:Key="Str_Ctx_SelectAll">Pilih semua</sys:String>
     <sys:String x:Key="Str_Sys_Minimize">Minimalkan</sys:String>
     <sys:String x:Key="Str_Sys_Maximize">Maksimalkan</sys:String>
