@@ -95,11 +95,24 @@ public partial class MainWindow
 
     private void ChangeAiApp(Button pressed, AiAppRow row, bool connect) => OneAtATime(pressed, async apps =>
     {
-        var failure = await _aiChanges.ChangeAsync(apps, row.Name, connect, stays: () => _aiApps == apps);
+        var (failure, found) = await _aiChanges.ChangeAsync(apps, row.Name, connect, stays: () => _aiApps == apps);
         return () =>
         {
-            if (failure is null) row.Now(new(row.Name, connect ? AiAppState.Connected : AiAppState.NotConnected, null));
-            else row.Failed(failure);
+            if (found is null)
+            {
+                // Nobody knows where the apps stand now, so none is listed.
+                (_aiFailure, AiAppList.ItemsSource) = (failure, _aiRows = []);
+                ShowPage();
+                FocusLater(BackButton);
+                return;
+            }
+            // The others too, because they can be changed in KillerMCP's own window meanwhile.
+            foreach (var each in _aiRows)
+            {
+                var now = found.FirstOrDefault(app => app.Name == each.Name) ?? new(each.Name, AiAppState.NotInstalled, null);
+                if (each == row) row.Ended(now, connect ? AiAppState.Connected : AiAppState.NotConnected, failure);
+                else if (now != each.Known) each.Now(now);
+            }
         };
     });
 

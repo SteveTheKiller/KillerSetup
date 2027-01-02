@@ -1,25 +1,34 @@
 namespace KillerSetup.Features.AiApps;
 
+/// <summary>How a change ended.</summary>
+/// <param name="Failure">Why it didn't work, or why nobody could look afterwards. Null when both went well.</param>
+/// <param name="Found">Where the apps stand now, as KillerMCP reads it from their settings. Null when it couldn't look, or when nobody
+/// is there to see it.</param>
+internal sealed record AiAppChange(AiAppsException? Failure, IReadOnlyList<AiApp>? Found);
+
 /// <summary>The changes to the AI apps, kept as long as the window, because the user can leave the page during one and come back.</summary>
 internal sealed class AiAppChanges
 {
     // Never throws, and it is over only once a failure is written down below.
-    private Task<AiAppsException?> _last = Task.FromResult<AiAppsException?>(null);
+    private Task<AiAppChange> _last = Task.FromResult(new AiAppChange(null, null));
     private (string App, AiAppState Wanted, AiAppsException Failure)? _missed;
 
-    /// <summary>Makes one change.</summary>
-    /// <param name="stays">Whether the page it began on is still up when it ends. If not, the next visit says that it failed.</param>
-    /// <returns>Why it didn't work, or null.</returns>
-    public Task<AiAppsException?> ChangeAsync(IAiApps apps, string app, bool connect, Func<bool> stays) => _last = Change(apps, app, connect, stays);
+    /// <summary>Makes one change, and then looks where the apps stand.</summary>
+    /// <param name="stays">Whether the page it began on is still up. If not, the next visit looks, and says that the change failed.</param>
+    public Task<AiAppChange> ChangeAsync(IAiApps apps, string app, bool connect, Func<bool> stays) => _last = Change(apps, app, connect, stays);
 
-    private async Task<AiAppsException?> Change(IAiApps apps, string app, bool connect, Func<bool> stays)
+    private async Task<AiAppChange> Change(IAiApps apps, string app, bool connect, Func<bool> stays)
     {
-        try { await apps.ChangeAsync(app, connect); return null; }
-        catch (AiAppsException error)
-        {
-            if (!stays()) _missed = (app, connect ? AiAppState.Connected : AiAppState.NotConnected, error);
-            return error;
-        }
+        AiAppsException? failure = null;
+        IReadOnlyList<AiApp>? found = null;
+        try { await apps.ChangeAsync(app, connect); }
+        catch (AiAppsException error) { failure = error; }
+        // That KillerMCP is done doesn't say what is in the app's settings now.
+        if (stays())
+            try { found = await apps.StatusAsync(); }
+            catch (AiAppsException error) { failure ??= error; }
+        if (failure is not null && !stays()) _missed = (app, connect ? AiAppState.Connected : AiAppState.NotConnected, failure);
+        return new(failure, found);
     }
 
     /// <summary>Asks where the apps stand, after a change that is still going on.</summary>

@@ -162,10 +162,12 @@ public class AiAppsTests
         public List<string> Asked { get; } = [];
         public TaskCompletionSource<bool> Change { get; private set; } = new();
         public AiAppState State { get; set; } = AiAppState.NotConnected;
+        public AiAppsException? Refusal { get; set; }
 
         public Task<IReadOnlyList<AiApp>> StatusAsync()
         {
             Asked.Add("status");
+            if (Refusal is not null) throw Refusal;
             return Task.FromResult<IReadOnlyList<AiApp>>([new("Codex", State, null), new("Cursor", AiAppState.Connected, null)]);
         }
 
@@ -188,8 +190,36 @@ public class AiAppsTests
         apps.State = AiAppState.Connected;
         apps.Change.SetResult(true);
         Assert.Equal(AiAppState.Connected, (await status)[0].State);
-        Assert.Null(await change);
+        Assert.Null((await change).Failure);
         Assert.Null(changes.Missed(await status));
+    }
+
+    /// <summary>KillerMCP can say that it is done while the app's settings file stays as it was.</summary>
+    [Theory]
+    [InlineData(AiAppState.NotConnected)]
+    [InlineData(AiAppState.Connected)]
+    public async Task After_a_change_every_app_stands_where_its_settings_say(AiAppState inTheFile)
+    {
+        var (apps, changes) = (new HeldApps(), new AiAppChanges());
+        var change = changes.ChangeAsync(apps, "Codex", connect: true, stays: () => true);
+        apps.State = inTheFile;
+        apps.Change.SetResult(true);
+
+        var (failure, found) = await change;
+        Assert.Null(failure);
+        Assert.Equal([new AiApp("Codex", inTheFile, null), new AiApp("Cursor", AiAppState.Connected, null)], found);
+    }
+
+    [Fact]
+    public async Task When_nobody_can_look_after_a_change_no_state_is_claimed()
+    {
+        var (apps, changes) = (new HeldApps { Refusal = new("Try again later.") }, new AiAppChanges());
+        var change = changes.ChangeAsync(apps, "Codex", connect: true, stays: () => true);
+        apps.Change.SetResult(true);
+
+        var (failure, found) = await change;
+        Assert.Same(apps.Refusal, failure);
+        Assert.Null(found);
     }
 
     [Fact]
@@ -204,7 +234,7 @@ public class AiAppsTests
         var found = await status;
         Assert.Equal(("Codex", failure), changes.Missed(found));
         Assert.Null(changes.Missed(found));
-        Assert.Same(failure, await change);
+        Assert.Same(failure, (await change).Failure);
     }
 
     [Theory]

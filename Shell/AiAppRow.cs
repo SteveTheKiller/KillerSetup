@@ -11,6 +11,7 @@ public sealed class AiAppRow : INotifyPropertyChanged
     private string? _reason;
     private AiStep? _step;
     private bool _open;
+    private bool _unchanged;
     private Func<string>? _told;
 
     internal AiAppRow(AiApp app) => Known = Take(app);
@@ -61,8 +62,8 @@ public sealed class AiAppRow : INotifyPropertyChanged
     public string CopyName => Name + ": " + LocaleManager.Loc("Str_Ctx_Copy");
     public string OpenName => Name + ": " + LocaleManager.Loc("Str_Ai_OpenFile");
 
-    /// <summary>Why the app needs a look, or why the last change didn't work.</summary>
-    public string Message => Said(_reason);
+    /// <summary>Why the app needs a look, why the last change didn't work, or that it changed nothing.</summary>
+    public string Message => _unchanged ? LocaleManager.Loc("Str_Ai_NotYet") : Said(_reason);
 
     /// <summary>KillerMCP's own words, which are English and read from the left in every language, or that it said none.</summary>
     internal static string Said(string? reason) => BidiText.LeftToRight(reason) ?? LocaleManager.Loc("Str_Ai_NoAnswer");
@@ -70,6 +71,15 @@ public sealed class AiAppRow : INotifyPropertyChanged
     internal void ShowDetails() { _open = !_open; Say(); }
     internal void Now(AiApp app) { Known = Take(app); Say(); }
     internal void Failed(AiAppsException failure) { (_reason, _step, _told, _open) = (failure.Reason, failure.Step, null, failure.Step is null); Say(); }
+
+    /// <summary>A change is over. The row shows what the app's settings say, whatever KillerMCP said about the change.</summary>
+    internal void Ended(AiApp now, AiAppState wanted, AiAppsException? failure)
+    {
+        Known = Take(now);
+        if (State != wanted && failure is not null) { Failed(failure); return; }
+        if (State != wanted && !IsMissing) (_open, _unchanged) = (true, State != AiAppState.NeedsAttention);
+        Say();
+    }
 
     /// <summary>The user hasn't done the step yet. Whether a command was run can't be seen, so nothing is said about that.</summary>
     internal void StillNeedsStep() => Tell(_step?.Kind == AiStepKind.Run ? null : "Str_Ai_NotYet");
@@ -85,7 +95,7 @@ public sealed class AiAppRow : INotifyPropertyChanged
 
     private AiApp Take(AiApp app)
     {
-        (_reason, _step, _told, _open) = (app.Note, app.Step, null, false);
+        (_reason, _step, _told, _open, _unchanged) = (app.Note, app.Step, null, false, false);
         return app;
     }
 
